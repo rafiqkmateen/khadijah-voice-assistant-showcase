@@ -1,0 +1,8 @@
+{
+  "no_codes": true,
+  "military_time": true,
+  "imperial_units": true,
+  "one_question": true,
+  "no_question_after_wrap": true,
+  "matrix_last": true
+}

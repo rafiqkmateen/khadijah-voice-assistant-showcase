@@ -1,0 +1,4 @@
+# The start script must keep Windows line endings: cmd.exe misreads labels in a file with Unix ones.
+*.bat text eol=crlf
+# The git hooks are shell scripts: a checkout that converts line endings would break them.
+scripts/githooks/* text eol=lf

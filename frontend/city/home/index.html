@@ -1,0 +1,188 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Khadijah</title>
+<link rel="icon" type="image/x-icon" sizes="any" href="assistant.ico?v=3">
+<link rel="stylesheet" href="city.css">
+<link rel="stylesheet" href="parts/vendor/leaflet/leaflet.css">
+<link rel="stylesheet" href="parts/vendor/leaflet/MarkerCluster.css">
+<link rel="stylesheet" href="parts/vendor/leaflet/MarkerCluster.Default.css">
+<link rel="stylesheet" href="her-cards.css">
+<link rel="stylesheet" href="her-cards-pieces.css">
+<link rel="stylesheet" href="her-cards-local-news.css">
+<link rel="stylesheet" href="her-cards-forms-and-debate.css">
+<link rel="stylesheet" href="her-cards-network-doctor.css">
+<link rel="stylesheet" href="her-cards-planners.css">
+<link rel="stylesheet" href="her-cards-google-news.css">
+<link rel="stylesheet" href="her-cards-dock-place.css">
+<link rel="stylesheet" href="hookup-frame.css">
+<link rel="stylesheet" href="hookup-cards.css">
+<link rel="stylesheet" href="hookup-mic.css">
+<link rel="stylesheet" href="fit-screen.css">
+<link rel="stylesheet" href="tag-places.css">
+<!--
+  The City: Khadijah's home screen as a living picture of the owner's own drone footage. Requirements and tests: docs/project/city-spec.md.
+  Owner: the owner. Version 1.3.0, 2026-11-16 (1.3.0: her second look, the planet from her old screen in the pill, G switches,
+  assistant-hologram-sphere.js and her-planet.js, R-SCR-85, C71; 1.2.0: one side menu, the readout with the clock at the top center, no Light box,
+  times with no colon, SPEC C24 to C30; 1.1.0: try-out copy with Home in two styles, Khadijah's pill, the System readout,
+  the Today band and the nothing-touches rule, SPEC C15 to C22). Built on "The Window" (opus build 0.1.0) with "The Film"'s type.
+  Her official page since 2026-11-15 (frontend/city/home, served at /city/home/ with her content policy): the frame is
+  permanent; only the footage in the middle keeps being refined. Requirements: docs/project/city-spec.md. No inline script
+  or style block: city.css, app.js (City's own code), her-cards.css, her-seams.js, boot.js (attaches the bridges).
+  Picture = his footage (../assets/*-loop.mp4). Each neighborhood picks its clip by the hour (day, sunset, night).
+  Every click on a node or a neighborhood goes through cityOpenNode / cityOpenSection: inside her app they call her own
+  shOpenNode(node) and shGo(section); on their own they open City's own card panel. With the bridges attached (boot.js) the page shows
+  her real data and sends and saves through her server; City's own sample data is used only without them (?test=1 without &bridges=1).
+  Test parameters: ?view=google&hour=17.2&t=12&still=1&notitle=1&nodrift=1&test=1&panel=<node id>|calendar|tasks|whatsapp&cmd=...&home=map|cards
+-->
+</head>
+<body>
+<div id="stage"></div>
+<div id="toolbg" aria-hidden="true"><img alt=""></div>
+<div class="ov" id="ovMul"></div>
+<div class="ov" id="ovSoft"></div>
+<div class="ov" id="ovGlow"></div>
+<canvas id="fx"></canvas>
+<div class="ov" id="ovVig"></div>
+<div class="ov" id="grain"></div>
+<div class="ov" id="scrim"></div>
+<div id="labels"></div>
+<canvas id="planet" title="Khadijah"></canvas>
+
+<div id="brand" class="chrome">Khadijah</div>
+<div id="fitTop">
+<div id="pill" class="glass chrome" role="status" aria-live="polite" title="Khadijah">
+  <div class="pf"><video id="pillFace" muted loop preload="auto" playsinline></video></div>
+  <div class="pt"><div class="pn">KHADIJAH</div><div class="ps"><b id="pillState">STANDBY</b><canvas id="pillWave" width="160" height="40"></canvas></div>
+  <div class="pm"><span id="pillModel"></span></div></div>
+</div>
+
+<div id="topmid"><div id="sys" class="glass chrome" aria-label="Machine readout"><div id="sysV"></div><div id="sysB"></div><div class="clk"><small id="clkD"></small><b id="clkT">----</b></div></div></div>
+</div>
+<div id="fitSide">
+<nav id="menu" class="chrome" aria-label="Sections"></nav>
+<div id="place" role="button" tabindex="0" title="Open this neighborhood"><div class="o"><i></i><span id="placeO"></span></div><div class="a" id="placeA"></div><div class="b" id="placeB"></div></div>
+<div id="homeHead" class="homeOnly chrome"><div class="o">Home</div><div class="a" id="homeA"></div><div class="b" id="homeB"></div>
+</div>
+</div>
+<div id="fitArea" aria-hidden="true"></div>
+<div id="hpins" class="homeOnly"></div>
+<div id="title"><div class="k">Khadijah</div><div class="r"></div><div class="u"></div></div>
+
+<div id="fitCards">
+<div id="panel" class="glass" aria-live="polite"></div>
+
+<!-- Her card dock (her frontend/index.html): every node but the three tools opens her real card here. -->
+<div id="card-panel" class="glass glass-clear" hidden>
+    <div id="card-bar">
+        <span id="card-title">Node</span>
+        <button id="card-close" type="button" aria-label="Close card" title="Close">&times;</button>
+    </div>
+    <div id="card-body"></div>
+</div>
+
+<!-- Great Debate keeps its own panel (a live typing box and streamed turns); the shell docks it in the same place as the card. -->
+<div id="debate-panel" class="glass" hidden>
+    <div id="debate-bar">
+        <span id="debate-title">Great Debate</span
+        ><button id="debate-close" type="button" aria-label="Close card" title="Close">&times;</button>
+    </div>
+    <div id="debate-body"></div>
+</div>
+</div>
+
+<div id="fitFoot"><div id="fitLog"></div>
+<div id="cmd" class="chrome">
+  <div id="reply"></div>
+  <div id="chips"></div>
+  <form id="bar" class="glass" autocomplete="off">
+    <button type="button" class="ib" id="mic" aria-label="Speak (Space)" title="Speak (Space)">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg>
+    </button>
+    <input id="q" placeholder="Ask Khadijah, or press Space to speak" aria-label="Ask Khadijah">
+    <button type="button" class="ib" id="voice" aria-label="Spoken replies off" title="Spoken replies: off">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M4 9v6h4l5 4V5L8 9H4z"/><path id="vw" d="M16.5 8.5a5 5 0 0 1 0 7" opacity=".35"/></svg>
+    </button>
+    <button type="submit" class="ib" id="send" aria-label="Send">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+    </button>
+  </form>
+</div>
+<div id="fitButtons"><div id="fitStop"></div></div></div>
+
+
+<script src="parts/three.min.js"></script>
+<!-- Her second look (R-SCR-85, C71): her old screen's turning planet, reused as it is, and the file that wears it in the pill. -->
+<script src="parts/assistant-hologram-sphere.js"></script>
+<script src="her-planet.js"></script>
+<script src="template-config.js"></script>
+<script src="parts/graph-nodes.js"></script>
+<script src="own-cards.js"></script>
+<script src="web-address.js"></script>
+<script src="template.js"></script>
+<script src="tracks.js"></script>
+<script src="tracks-4k.js"></script>
+<script src="parts/tag-spots.js"></script>
+<script src="app.js"></script>
+<script src="app-fx-and-planet.js"></script>
+<script src="app-tool-panels.js"></script>
+<script src="app-click-and-talk.js"></script>
+<script src="app-menu-and-home.js"></script>
+<script src="app-today-and-system.js"></script>
+<script src="app-fixed-parts.js"></script>
+<script src="fit-screen.js"></script>
+<script src="tag-places.js"></script>
+<script src="app-loop-and-start.js"></script>
+<script src="app-checks-core.js"></script>
+<script src="app-checks-tags-and-hookup.js"></script>
+<!-- Her real card code, in this window (her server allows one socket per browser; a frame would open a second one).
+     her-seams.js stands in for the few names it expects from files The City does not load (ws-client.js, control-bar.js). -->
+<script src="parts/core.js"></script>
+<script src="parts/shell-seams.js"></script>
+<script src="her-seams.js"></script>
+<script src="parts/card-system.js"></script>
+<script src="parts/companion-card.js"></script>
+<script src="parts/premiere-card.js"></script>
+<script src="parts/vendor/leaflet/leaflet.js"></script>
+<script src="parts/vendor/leaflet/leaflet.markercluster.js"></script>
+<script src="parts/flight-planner.js"></script>
+<script src="parts/mission-planner-card.js"></script>
+<script src="parts/google-news-card.js"></script>
+<script src="parts/llm-assessment.js"></script>
+<script src="parts/cards-market.js"></script>
+<script src="parts/cards-sports.js"></script>
+<script src="parts/cards-server-log.js"></script>
+<script src="parts/cards-storage.js"></script>
+<script src="parts/cards-local-news.js"></script>
+<script src="parts/cards-debate.js"></script>
+<script src="parts/cards-ready-refreshes.js"></script>
+<script src="parts/cards-claude-usage.js"></script>
+<script src="parts/cards-restart-claude.js"></script>
+<script src="parts/cards-gemini-usage.js"></script>
+<script src="parts/cards-flush.js"></script>
+<script src="parts/cards-network-doctor.js"></script>
+<script src="parts/cards-info-llm.js"></script>
+<script src="parts/page-settings.js"></script>
+<script src="parts/cards-cinema.js"></script>
+<script src="parts/cards-reverse-engineer.js"></script>
+<script src="parts/cards.js"></script>
+<script src="parts/ai-usage-card.js"></script>
+<script src="parts/shell-core.js"></script>
+<script src="parts/shell-views.js"></script>
+<!-- The bridges (frontend/city/bridge-*.js), then boot.js attaches them in the order they need. -->
+<script src="../bridge/bridge-her.js"></script>
+<script src="../bridge/bridge-tasks.js"></script>
+<script src="../bridge/bridge-calendar.js"></script>
+<script src="../bridge/bridge-whatsapp.js"></script>
+<script src="../bridge/bridge-home.js"></script>
+<script src="../bridge/bridge-machine.js"></script>
+<script src="../bridge/bridge-menu.js"></script>
+<script src="../bridge/bridge-chat.js"></script>
+<script src="../bridge/bridge-frame.js"></script>
+<script src="../bridge/bridge-cards.js"></script>
+<script src="../bridge/bridge-mic.js"></script>
+<script src="boot.js"></script>
+</body>
+</html>

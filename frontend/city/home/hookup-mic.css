@@ -1,0 +1,27 @@
+/* The City hookup styles (mic): the mic button red while off with her sound meter while on, MIC OFF and VOICE NOT READY on the
+   pill's line under her state word, and the canvas of her live mouth in her face circle. Owner: the owner. Version 1.1.0, 2026-11-15
+   (1.1.0, the join: the button changes colour at once, no fade; 1.0.0: first build, Builder A, CL-182, R-SCR-51, R-SCR-52, R-SCR-76, R-SCR-81). Made by bridge-mic.js as it attaches. */
+
+/* the mic button: red while off (her own Mic off state, Guide 17.27), City's mint while on, with the meter ring inside */
+#mic{position:relative}
+/* on and off show at once: no colour fade that could still read red a moment after the mic went on (CL-182 join) */
+body.cb-mic #mic{transition:none}
+#mic.cb-mic-off{color:#ff6b6b;background:rgba(255,70,70,.14);box-shadow:inset 0 0 0 1px rgba(255,90,90,.5)}
+#mic.cb-mic-off:hover{color:#ff8a8a;background:rgba(255,70,70,.22)}
+#mic .cb-meter{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;border-radius:50%}
+
+/* MIC OFF and VOICE NOT READY: small tags before the model name, on the line under her state word */
+#pill .pm .cb-tag{display:inline-block;font-size:8px;font-weight:600;letter-spacing:.03em;line-height:1;padding:1.5px 4px;margin-right:4px;
+  border-radius:999px;vertical-align:1px}
+/* the longest model name with both tags showing stays inside the pill */
+body.cb-mic #pill .pm{overflow:hidden;text-overflow:ellipsis}
+#pill .pm .cb-tag[hidden]{display:none}
+#micOff{color:#ff9a9a;border:1px solid rgba(255,110,110,.45);background:rgba(255,70,70,.10)}
+#voiceNotReady{color:#ffd59a;border:1px solid rgba(255,213,154,.45);background:rgba(255,190,90,.10)}
+/* her server is not answering: the pill says OFFLINE and Not connected (city.css), nothing else */
+body.cb-wait #pill .pm .cb-tag{display:none}
+/* no sample mark while her parts are hooked up (R-SCR-81) */
+body.cb-mic #pill .pm .sample{display:none}
+
+/* her live mouth (face-live.js): drawn where the loop video sits, the same size and place */
+#pill .pf canvas.kf-vid{position:absolute;left:50%;top:50%;width:132%;height:auto;min-width:0;flex:none;transform:translate(-50%,-47%)}

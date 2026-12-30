@@ -1,0 +1,157 @@
+/* --- Mission Planner (frontend/mission-planner-card.js) --- */
+:is(#card-panel, #debate-panel) .mission-create, :is(#card-panel, #debate-panel) .mission-row-detail {
+    margin-top: 6px;
+}
+:is(#card-panel, #debate-panel) .mission-map-box {
+    position: relative;
+    width: 100%;
+    height: 220px;
+    margin-top: 6px;
+    overflow: hidden;
+    border: 1px solid rgba(74, 158, 255, 0.3);
+    border-radius: 8px;
+    background: #0a1018;
+}
+/* Leaflet owns this box's contents (frontend/vendor/leaflet/leaflet.css, loaded in index.html); .mission-map-box
+   is only the sized, bordered frame .leaflet-container is created inside (frontend/mission-planner-card.js
+   createMissionMap()). */
+/* Pins drawn with L.divIcon (createMissionMap() missionPinIcon()): a 12x12 dot like the project's old pins. Media
+   photo/video pins go into the L.markerClusterGroup (clustered at low zoom, styled by the vendored
+   MarkerCluster*.css); the mission's own point and the picked point stay outside the cluster, in a plain layer. */
+:is(#card-panel, #debate-panel) .mission-leaflet-pin {
+    width: 12px;
+    height: 12px;
+    border-radius: 50%;
+    background: #27d9ff;
+    box-shadow: 0 0 6px #27d9ff;
+    border: 1px solid rgba(5, 10, 18, 0.6);
+}
+:is(#card-panel, #debate-panel) .mission-leaflet-pin.mission-map-pin-pick {
+    background: #ff4fa0;
+    box-shadow: 0 0 8px #ff4fa0;
+}
+:is(#card-panel, #debate-panel) .mission-leaflet-pin.mission-map-pin-mission {
+    width: 14px;
+    height: 14px;
+    background: #ffd24a;
+    box-shadow: 0 0 8px #ffd24a;
+}
+:is(#card-panel, #debate-panel) .mission-leaflet-pin.mission-map-pin-video {
+    background: #ff9d4a;
+    box-shadow: 0 0 6px #ff9d4a;
+}
+/* leaflet.markercluster's default cluster bubbles (MarkerCluster.Default.css) are blue; a light teal tint keeps
+   them closer to this card's own palette (.mission-leaflet-pin) without overriding the plugin's own CSS file. */
+:is(#card-panel, #debate-panel) .marker-cluster-small div, :is(#card-panel, #debate-panel) .marker-cluster-medium div, :is(#card-panel, #debate-panel) .marker-cluster-large div {
+    background-color: rgb(39, 217, 255);
+    color: #04121a; /* the number of the group is readable: contrast over 10 */
+}
+:is(#card-panel, #debate-panel) .marker-cluster-small, :is(#card-panel, #debate-panel) .marker-cluster-medium, :is(#card-panel, #debate-panel) .marker-cluster-large {
+    background-color: rgba(39, 217, 255, 0.28);
+}
+:is(#card-panel, #debate-panel) .mission-row {
+    margin-top: 8px;
+    padding: 6px 0;
+    border-top: 1px solid rgba(255, 255, 255, 0.06);
+}
+:is(#card-panel, #debate-panel) .mission-row-head {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex-wrap: wrap;
+}
+:is(#card-panel, #debate-panel) .mission-row-head .card-btn {
+    margin-left: auto;
+}
+:is(#card-panel, #debate-panel) .mission-file-row {
+    display: flex;
+    align-items: flex-start;
+    gap: 6px;
+    margin: 3px 0;
+    color: #9fb4c8;
+    overflow-wrap: anywhere;
+}
+:is(#card-panel, #debate-panel) .mission-file-row input {
+    flex: none;
+    margin: 2px 0 0;
+    accent-color: #27d9ff;
+}
+:is(#card-panel, #debate-panel) .mission-preview {
+    margin-top: 6px;
+}
+
+/* --- Flight Planner (frontend/flight-planner.js) --- */
+:is(#card-panel, #debate-panel) .fp-box {
+    margin-top: 10px;
+}
+:is(#card-panel, #debate-panel) .fp-tabs, :is(#card-panel, #debate-panel) .fp-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin: 6px 0;
+}
+:is(#card-panel, #debate-panel) .fp-tab-on {
+    border-color: #27d9ff;
+    color: #27d9ff;
+}
+:is(#card-panel, #debate-panel) .fp-map {
+    position: relative;
+    width: 100%;
+    height: 320px;
+    margin-top: 6px;
+    overflow: hidden;
+    border: 1px solid rgba(74, 158, 255, 0.3);
+    border-radius: 8px;
+    background: #0a1018;
+}
+:is(#card-panel, #debate-panel) .fp-map-add .leaflet-container {
+    cursor: crosshair;
+}
+:is(#card-panel, #debate-panel) .fp-pin {
+    display: grid;
+    place-items: center;
+    width: 22px;
+    height: 22px;
+    border-radius: 11px;
+    background: #27d9ff;
+    border: 2px solid rgba(5, 10, 18, 0.8);
+    color: #06101a;
+    font-size: 11px;
+    font-weight: 700;
+    box-shadow: 0 0 6px #27d9ff;
+}
+:is(#card-panel, #debate-panel) .fp-pin-on {
+    background: #ffd24a;
+    box-shadow: 0 0 10px #ffd24a;
+}
+:is(#card-panel, #debate-panel) .fp-pin-poi {
+    background: #ff4fa0;
+    box-shadow: 0 0 8px #ff4fa0;
+}
+:is(#card-panel, #debate-panel) .fp-wp {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin: 3px 0;
+    padding: 3px 4px;
+    border-radius: 6px;
+}
+:is(#card-panel, #debate-panel) .fp-wp-on {
+    background: rgba(255, 210, 74, 0.12);
+}
+:is(#card-panel, #debate-panel) .fp-wp-text {
+    flex: 1 1 14em;
+    color: #9fb4c8;
+}
+:is(#card-panel, #debate-panel) .fp-wp input[type='checkbox'] {
+    accent-color: #27d9ff;
+}
+:is(#card-panel, #debate-panel) .fp-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(11em, 1fr));
+    gap: 6px;
+    margin: 6px 0;
+    align-items: center;
+}
+

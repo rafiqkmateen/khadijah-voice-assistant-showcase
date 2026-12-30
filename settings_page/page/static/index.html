@@ -1,0 +1,297 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<title>Assistant setup</title>
+<link rel="stylesheet" href="/static/page.css">
+<link rel="stylesheet" href="/static/fit-setup.css">
+<script src="/static/fit-setup.js" defer></script>
+<script src="/static/page.js" defer></script>
+<script src="/static/page-base.js" defer></script>
+<script src="/static/page-picker.js" defer></script>
+<script src="/static/page-connect.js" defer></script>
+<script src="/static/page-backdrops.js" defer></script>
+<script src="/static/page-steps.js" defer></script>
+<script src="/static/page-city.js" defer></script>
+<script src="/static/page-start.js" defer></script>
+<script src="/static/page-k2.js" defer></script>
+<script src="/static/page-saved.js" defer></script>
+<script src="/static/page-run.js" defer></script>
+</head>
+<body>
+<a class="skip" href="#panel">Skip to the setup questions</a>
+<div class="wrap">
+  <nav id="menu" aria-label="Setup steps">
+    <div class="brand" id="brand">Setup</div>
+    <div class="mh">Steps</div>
+    <ol>
+      <li><button type="button" data-go="1" class="c1"><b>Name</b><small>What to call it</small></button></li>
+      <li><button type="button" data-go="2" class="c2"><b>Your city</b><small>Where you are</small></button></li>
+      <li><button type="button" data-go="3" class="c7"><b>Your AIs</b><small>Which AIs it thinks with</small></button></li>
+      <li><button type="button" data-go="4" class="c3"><b>What it does</b><small>Sections and nodes</small></button></li>
+      <li><button type="button" data-go="5" class="cr"><b>Get ready</b><small>What to have handy</small></button></li>
+      <li><button type="button" data-go="6" class="c4"><b>Connect</b><small>Your keys and the rest</small></button></li>
+      <li><button type="button" data-go="7" class="c6"><b>Backdrops</b><small>Photos and videos</small></button></li>
+      <li><button type="button" data-go="8" class="c5"><b>Finish</b><small>Check and start</small></button></li>
+    </ol>
+    <div class="bar" aria-hidden="true"><i id="prog"></i></div>
+  </nav>
+
+  <main>
+    <div id="panel" class="glass" tabindex="-1">
+      <div id="live" class="sr" aria-live="polite"></div>
+      <div id="steps"><!-- the step scrolls in here; the row of buttons stands under it (fit-setup.css) -->
+      <div class="notice bad" id="gone" role="alert" hidden>
+        <div><b>This page has stopped</b><span id="gone-words">Setup has closed this page. Close this tab; the setup window asks the questions instead.</span></div>
+      </div>
+
+      <!-- Step 1 -->
+      <section data-step="1" aria-labelledby="h1-1">
+        <div class="grp"><i></i>Step 1 of 8</div>
+        <h1 id="h1-1" tabindex="-1">Let's name your assistant</h1>
+        <p class="lead">This name is how it introduces itself, and it names the app on your computer.</p>
+        <p class="lead" id="settings-lead" hidden>Change what you want, then press Save on the last step. Anything you do not touch stays exactly as it was, backdrops and saved keys too.</p>
+        <div class="notice heads-up" id="earlier" role="note" aria-labelledby="earlier-h" hidden>
+          <svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="#ffe1a0" stroke-width="1.8"><path d="M12 3l10 18H2z"/><path d="M12 10v5"/><path d="M12 18v.5"/></svg>
+          <div><b id="earlier-h">Before you start, please read this</b><span id="earlier-words"></span></div>
+        </div>
+        <div class="notice" id="restored" role="note" hidden>
+          <svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="#7ee2a8" stroke-width="1.8"><path d="M5 12l5 5L20 7"/></svg>
+          <div><b>Your answers from last time are back</b><span>Carry on where you left off, or pick any step in the list. Keys are never kept until you press Finish, so their boxes start empty.</span></div>
+        </div>
+        <div class="notice" role="note">
+          <svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="#9fc6ff" stroke-width="1.8"><path d="M21 12a9 9 0 1 1-3-6.7"/><path d="M21 4v5h-5"/></svg>
+          <div><b>It keeps its programs up to date</b><span>Your assistant keeps the free programs it uses (Node.js and its Python parts) up to date by itself, to close security holes. It does not ask first.</span></div>
+        </div>
+        <label class="f" for="aname">What do you want to call it?</label>
+        <input id="aname" class="in w460" type="text" maxlength="40" autocomplete="off" readonly aria-readonly="true" aria-describedby="aname-hint aname-err">
+        <p class="hint" id="aname-hint">You named it in the Setup window, and that name is on its folder, so it is shown here as it is.</p>
+        <p class="err" id="aname-err" role="alert"></p>
+        <!-- R-INS-88: the icon picture for the Desktop, Start menu and app tab icons -->
+        <fieldset class="icoset" aria-describedby="ico-hint">
+          <legend class="f">Icon<span class="sv none group">Not saved</span></legend>
+          <div class="icocards">
+            <label class="icocard">
+              <span class="icoback">
+                <img src="/static/icon-head-128.png" alt="" width="128" height="128">
+                <span class="icodesk"><img src="/static/icon-head-48.png" alt="" width="48" height="48"><small>Desktop size</small></span>
+              </span>
+              <span class="iconame"><input type="radio" name="app_icon" value="head" checked> Head</span>
+            </label>
+            <label class="icocard">
+              <span class="icoback">
+                <img src="/static/icon-robot-128.png" alt="" width="128" height="128">
+                <span class="icodesk"><img src="/static/icon-robot-48.png" alt="" width="48" height="48"><small>Desktop size</small></span>
+              </span>
+              <span class="iconame"><input type="radio" name="app_icon" value="robot"> Robot</span>
+            </label>
+          </div>
+          <p class="hint" id="ico-hint">Your Desktop, Start menu and app tab icons change; the setup file and Installed apps keep the head. Settings has the same choice.</p>
+        </fieldset>
+      </section>
+
+      <!-- Step 2 -->
+      <section data-step="2" aria-labelledby="h1-2" hidden>
+        <div class="grp"><i></i>Step 2 of 8</div>
+        <h1 id="h1-2" tabindex="-1">Hello. Where are you?</h1>
+        <p class="lead">Weather, local news and films use your city. <span class="aname"></span> fills in the rest; change only what is wrong.</p>
+        <label class="f" for="city">Your city</label>
+        <div class="combo">
+          <input id="city" class="in" type="text" maxlength="60" autocomplete="off" spellcheck="false" placeholder="Start typing your city"
+            role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="city-list" aria-describedby="city-hint city-status city-err">
+          <ul id="city-list" class="clist" role="listbox" aria-label="Places that match" hidden></ul>
+        </div>
+        <p class="hint" id="city-hint">Places that match appear as you type. Pick yours from the list with the arrow keys and Enter, or click it.</p>
+        <p class="hint">Place search by <a href="https://open-meteo.com/" target="_blank" rel="noopener noreferrer">Open-Meteo.com</a> with GeoNames data, <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener noreferrer">CC BY 4.0</a>.</p>
+        <p class="hint" id="city-status" aria-live="polite"></p>
+        <p id="city-picked" hidden></p>
+        <div id="city-manual" class="row3" hidden role="group" aria-label="Type your place by hand">
+          <div><label class="f" for="m-city">City</label><input id="m-city" class="in" maxlength="60" autocomplete="off"></div>
+          <div><label class="f" for="m-region">State or region</label><input id="m-region" class="in" maxlength="60" autocomplete="off"></div>
+          <div><label class="f" for="m-country">Country</label><input id="m-country" class="in" maxlength="60" autocomplete="off"></div>
+        </div>
+        <p class="err" id="city-err" role="alert"></p>
+
+        <h2 id="found-h">About you</h2>
+        <p class="hint tight" id="found-hint">Please check each one.</p>
+        <div class="facts" role="group" aria-labelledby="found-h">
+          <div class="fact"><label for="f-you">Your name</label><input id="f-you" class="in" maxlength="40" autocomplete="off" placeholder="What it calls you"><small>You can leave this out</small></div>
+          <div class="fact"><label for="f-units">Units</label><select id="f-units" class="in"><option value="imperial">Imperial (miles, °F)</option><option value="metric">Metric (km, °C)</option></select><small>Set from Windows, or from the country of your place</small></div>
+          <div class="fact"><label for="f-clock">Clock</label><select id="f-clock" class="in"><option value="12-hour">12-hour (2:30 PM)</option><option value="24-hour">24-hour (1430)</option><option value="computer">Follow Windows</option></select><small>How times are written</small></div>
+          <div class="fact"><label for="f-lang">Languages</label><input id="f-lang" class="in" maxlength="80" autocomplete="off" placeholder="For example English, Spanish"><small>Commas between</small></div>
+          <div class="fact wide" role="group" aria-labelledby="screens-h" aria-describedby="screens-d"><span class="flabel" id="screens-h">Screens</span>
+            <div id="screens"><p class="hint mt0">Looking for your screens…</p></div><small id="screens-d">Pages fit the screens you have. The pixels and scale come from Windows.</small></div>
+        </div>
+        <div id="more" hidden>
+          <h2 id="more-h">More about you, and your to-do folder</h2>
+          <p class="hint tight" id="more-hint">Each one is optional.</p>
+          <div class="facts" role="group" aria-labelledby="more-h">
+            <div class="fact"><label for="f-address">How it addresses you</label><input id="f-address" class="in" maxlength="40" autocomplete="off" placeholder="For example sir, or a name"><small>Ends its spoken replies</small></div>
+            <div class="fact"><label for="f-wake">Other names it answers to</label><input id="f-wake" class="in" maxlength="200" autocomplete="off" placeholder="Commas between"><small>Spoken commands may start with these</small></div>
+            <div class="fact"><label for="f-spell">Ways its name is misheard</label><input id="f-spell" class="in" maxlength="200" autocomplete="off" placeholder="Commas between"><small>Helps it wake when its name is misheard</small></div>
+            <div class="fact wide"><label for="f-todo">To-do folder</label><input id="f-todo" class="in" maxlength="300" autocomplete="off" spellcheck="false" placeholder="For example C:\Users\you\Documents\Tasks"><small>Your tasks are kept in Tasks.md in this folder. It must already exist</small></div>
+          </div>
+        </div>
+        <h2 id="fromcity-h">Found from your city</h2>
+        <p class="hint tight" id="fromcity-wait">Pick your place above and these fill in by themselves.</p>
+        <div class="facts" role="group" aria-labelledby="fromcity-h" id="fromcity">
+          <div class="fact wide"><label for="c-place">Your place</label><input id="c-place" class="in" data-ph="Your city, state or region, country" readonly aria-readonly="true"><small>Change it with the city box above</small></div>
+          <div class="fact"><label for="c-country">Country</label><input id="c-country" class="in" maxlength="60" data-ph="Country"></div>
+          <div class="fact"><label for="c-tz">Time zone</label><input id="c-tz" class="in" maxlength="60" data-ph="For example Europe/London"></div>
+          <div class="fact"><label for="c-pos">Position (for the weather)</label><input id="c-pos" class="in" maxlength="40" data-ph="For example 51.5, -0.12" aria-describedby="c-pos-err"><small id="c-pos-err"></small></div>
+          <div class="fact wide"><label for="c-papers">Local newspapers</label><input id="c-papers" class="in" data-ph="Looked for at Finish" readonly aria-readonly="true"></div>
+          <div class="fact wide"><label for="f-alerts">Water, power and gas alerts</label><input id="f-alerts" class="in" maxlength="300" autocomplete="off" spellcheck="false" data-ph="For example water.example/alerts"><small>Optional: the web address of the page where your water, power or gas company lists its cuts. The news card shows what it finds there. Empty the box to stop</small></div>
+          <div class="fact wide"><label for="c-act">Things-to-do page</label><input id="c-act" class="in" data-ph="Looked for at Finish" readonly aria-readonly="true"></div>
+        </div>
+        <p class="hint">Units above are set from the country of the place you pick. Change anything that is wrong. Local newspapers and a things-to-do page for your city are looked for when you press Finish, unless they are already saved for your place; the Done step says what was found.</p>
+        <!-- films and local news: drawn by page-city.js, hidden while there is no city record to choose -->
+        <div id="cr" hidden></div>
+      </section>
+
+      <!-- Step 3 (setup 1.1.2: the AIs on their own step, before "What it does"; their keys stay on Connect) -->
+      <section data-step="3" aria-labelledby="h1-3" hidden>
+        <div class="grp"><i></i>Step 3 of 8</div>
+        <h1 id="h1-3" tabindex="-1">Pick your AIs</h1>
+        <p class="lead">Tick every AI you want to use. At least one is needed. You type their keys later, on the Connect step.</p>
+        <div class="q tone-ai">
+          <fieldset>
+            <legend>Which AIs should <span class="aname"></span> think with? Tick every one you use.</legend>
+            <div class="ch" id="ai-ch"></div>
+          </fieldset>
+          <p class="hint" id="nocard-hint">Every AI you tick gets a usage card. Claude Usage and Gemini Usage are items you pick on the next step; the card for ChatGPT, Grok, DeepSeek or Muse appears by itself once its key is saved.</p>
+          <p class="err" id="ai-err" role="alert"></p>
+          <p class="hint warn" id="gemini-note" hidden></p>
+          <div class="first" id="first" hidden>
+            <fieldset>
+              <legend>Which one answers first?</legend>
+              <div class="ch" id="first-ch"></div>
+            </fieldset>
+            <p class="hint" id="first-hint">To use another one for a while, say or type "switch to" and its name: "switch to Gemini", "switch to ChatGPT", "switch to Grok", "switch to DeepSeek", "switch to Muse", "switch to Claude" (Haiku), "switch to Sonnet" or "switch to Opus". After 5 minutes with no message, the one that answers first is back.</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- Step 4 -->
+      <section data-step="4" aria-labelledby="h1-4" hidden>
+        <div class="grp"><i></i>Step 4 of 8</div>
+        <h1 id="h1-4" tabindex="-1">What should <span class="aname"></span> do?</h1>
+        <p class="lead">Tick a section to see its nodes, then tick the nodes you want. Only what you tick is used.</p>
+        <div class="notice tpl" role="group" aria-labelledby="tpl-h">
+          <div><b id="tpl-h">Two ways to choose</b><span>Take the whole app as it comes, with every section and node ticked, then untick what you do not want. Or tick them one by one below.</span></div>
+          <div class="btns"><button type="button" class="btn main sm" id="takeall">Take everything as it is</button><button type="button" class="btn sm" id="clearall">Untick everything</button></div>
+        </div>
+        <p class="hint tight" id="limit-note"></p>
+        <p class="err" id="pick-err" role="alert"></p>
+        <h2 id="secs-h">Sections</h2>
+        <div class="secs" id="picker" role="group" aria-labelledby="secs-h"><p class="hint">Loading the sections…</p></div>
+        <div class="nact" id="newsec"></div>
+        <h2 id="tools-h">Everyday tools</h2>
+        <p class="hint tight">Home is always there. Tick the tools you want, and Setup asks for what each needs. Only the ticked ones are in the app and its menu; tick one later in Settings to add it. Settings never installs the voice program: Setup installs it by itself when Voice is ticked with your own voice.</p>
+        <div class="tools" id="tools" role="group" aria-labelledby="tools-h"></div>
+      </section>
+
+      <!-- Step 5 -->
+      <section data-step="5" aria-labelledby="h1-5" hidden>
+        <div class="grp"><i></i>Step 5 of 8</div>
+        <h1 id="h1-5" tabindex="-1">Have these ready</h1>
+        <p class="lead">Get them now, so you are not stopped halfway. Only your AI key is needed to start; the rest can be skipped.</p>
+        <p class="lead" id="ready-when" hidden>You do not type them in yet. Press Install; this page then opens again at Connect, with the boxes for them.</p>
+        <div id="handy4" aria-live="polite"></div>
+        <p class="getlist-lead" id="savelist-lead">Click here to keep a copy of this list.</p>
+        <button type="button" class="getlist" id="savelist" aria-describedby="savelist-note savelist-msg"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11M7 11l5 5 5-5M5 20h14"/></svg>Download this list</button>
+        <p class="getlist-note" id="savelist-note">Goes to your Downloads folder as a text file. It does not print it.</p>
+        <p class="hint getlist-msg" id="savelist-msg"></p>
+        <label class="agree" for="readtick"><input type="checkbox" id="readtick" aria-describedby="readtick-d readtick-err"><span class="agree-t"><b>I have read this list</b><span id="readtick-d">Next works once you tick this.</span></span></label>
+        <p class="err" id="readtick-err" role="alert"></p>
+      </section>
+
+      <!-- Step 6 -->
+      <section data-step="6" aria-labelledby="h1-6" hidden>
+        <div class="grp"><i></i>Step 6 of 8</div>
+        <h1 id="h1-6" tabindex="-1">Connect what you picked</h1>
+        <p class="lead">Only one AI is needed to start: type the key for at least one AI you ticked. Everything else can be skipped.</p>
+        <div class="q tone-ai" role="group" aria-labelledby="keys-h">
+          <h3 class="sub" id="keys-h">Your AI keys</h3>
+          <div id="keys" class="keys"></div>
+          <p class="hint" id="aikey-hint" hidden>Your AI keys: Keys stay hidden, are kept only in Windows' password safe, and are checked when you press Finish.</p>
+          <p class="err" id="key-err" role="alert"></p>
+        </div>
+        <div class="q tone-tool" id="search-q" role="group" aria-labelledby="search-h">
+          <h3 class="sub" id="search-h">Web search (you can leave this out)</h3>
+          <p class="hint">With a web search key, <span class="aname"></span> searches the web quietly, with no window, through Tavily, the first search service it uses. Without it, each search opens a browser window on DuckDuckGo.</p>
+          <label class="f" for="tavilykey">Web search key (Tavily)</label>
+          <div class="keyrow"><input id="tavilykey" class="in w520" type="password" autocomplete="off" spellcheck="false" autocapitalize="off" data-lpignore="true" aria-describedby="tavily-hint">
+          <button type="button" class="btn sm" data-showkey="tavilykey" aria-pressed="false" aria-controls="tavilykey" hidden>Show</button></div>
+          <button type="button" class="link" data-how="tavily" aria-expanded="false" aria-controls="aihow-tavily">Where to get it</button>
+          <div class="how" id="aihow-tavily" hidden></div>
+          <p class="hint" id="tavily-hint">Optional. Leave it empty to skip it; a key saved before stays. It is kept only in Windows' password safe.</p>
+        </div>
+        <div id="qs"></div>
+      </section>
+
+      <!-- Step 7 (R-INS-55: the backdrops on their own step) -->
+      <section data-step="7" aria-labelledby="h1-7" hidden>
+        <div class="grp"><i></i>Step 7 of 8</div>
+        <h1 id="h1-7" tabindex="-1">Backdrops</h1>
+        <p class="lead">A photo for your assistant, then a photo or a video behind each place, or plain. You can leave this out: every place keeps what it has.</p>
+        <div class="q tone-tool" id="ph" role="group" aria-labelledby="ph-h">
+          <h3 class="sub" id="ph-h">A photo for your assistant (optional)</h3>
+          <p class="hint">One photo (.jpg, .jpeg, .png or .webp, 15 MB at most) for the small circle beside its name, which otherwise shows a small turning globe in a circle. It stays on this computer and is never sent to an AI. Setup keeps a copy; your own file is never changed.</p>
+          <p class="hint">With a photo added, the circle by the message box shows your photo. Press G to swap between your photo and the turning globe. It remembers your last choice. With no photo, the circle shows the globe and G does nothing. G does nothing while you are typing.</p>
+          <div id="ph-row"></div>
+        </div>
+        <div class="q tone-tool" id="bd-q" role="group" aria-labelledby="bd-h">
+          <h3 class="sub" id="bd-h">Behind Home, your sections and the tools you ticked</h3>
+          <p class="hint">Put a photo or a video behind Home, each section you ticked, and Calendar, Tasks and WhatsApp when you ticked them, or leave it plain. Setup makes each one into a silent loop after this page, keeping its own shape (a video is cut to its first 30 seconds; nothing is cut from the picture, and the screen trims only what does not fit, evenly from both sides); this needs the free program FFmpeg, which Setup installs if it is missing. Your own file is never changed. A place you leave as it is keeps what it has.</p>
+          <p class="hint" id="bd-ai"></p>
+          <div id="bd"></div>
+        </div>
+        <div class="q tone-tool" id="nw-q" role="group" aria-labelledby="nw-h" hidden>
+          <h3 class="sub" id="nw-h">The small word under each node</h3>
+          <p class="hint">Each node shows a small word under its name. Type your own (30 letters at most), or leave a box empty to show the word it came with. Each one is optional.</p>
+          <div id="nw"></div>
+        </div>
+        <div class="q tone-tool" id="mw-q" role="group" aria-labelledby="mw-h" hidden>
+          <h3 class="sub" id="mw-h">The small line under each menu entry</h3>
+          <p class="hint">Each entry in the side menu shows a small line under its name. Type your own (30 letters at most), or leave a box empty to show the line it came with. Home's line is the name of its backdrop above. Each one is optional.</p>
+          <div id="mw"></div>
+        </div>
+      </section>
+
+      <!-- Step 8 -->
+      <section data-step="8" aria-labelledby="h1-8" hidden>
+        <div class="grp"><i></i>Step 8 of 8</div>
+        <h1 id="h1-8" tabindex="-1">Ready to start <span class="aname"></span></h1>
+        <p class="lead">Check your choices. Press Change to go back to any of them.</p>
+        <div class="notice bad" id="finish-err" role="alert" hidden></div>
+        <div class="notice wait" id="wait" role="status" hidden>
+          <span class="spin" aria-hidden="true"></span>
+          <div><b>Saving. Please wait.</b><span id="wait-words"></span></div>
+        </div>
+        <dl class="sum" id="sum"></dl>
+      </section>
+
+      <!-- Done -->
+      <section data-step="9" aria-labelledby="h1-9" hidden>
+        <div class="grp"><i></i>Done</div>
+        <h1 id="h1-9" tabindex="-1"><span class="aname"></span> says hello</h1>
+        <p class="lead">Setup is finished and your choices are saved.</p>
+        <div id="done-words"></div>
+        <p class="mt14" id="done-close">You can close this tab now. The Setup window carries on by itself.</p>
+      </section>
+
+      </div>
+
+      <div class="nav" id="nav">
+        <button type="button" class="btn" id="back">Back</button>
+        <span class="mid" id="navmid">Your answers stay when you go back.</span>
+        <button type="button" class="btn main" id="next">Next</button>
+      </div>
+    </div>
+  </main>
+</div>
+<p class="foot"><b>This page runs on this computer only.</b> Your answers stay here. To find places and cinemas, Setup asks free online services and sends only what each needs: the text in the city box or your city's position. NFL, MLB, NBA and NHL teams are built in; for the WNBA and soccer teams, Setup asks Highlightly, a sports data service, for the league's table, with your own sports key sent only to Highlightly. When you press Finish it also looks up local newspapers and a things-to-do page by your city's name and position. Your AI key goes only to its maker, to be checked, and is then kept in Windows' password safe.</p>
+</body>
+</html>

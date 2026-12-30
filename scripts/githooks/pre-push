@@ -1,0 +1,8 @@
+#!/bin/sh
+cd "$(git rev-parse --show-toplevel)" || exit 1
+PY="${LEAK_GUARD_PYTHON:-.venv/Scripts/python.exe}"
+[ -x "$PY" ] || [ -n "$LEAK_GUARD_PYTHON" ] || PY=python
+refs=$(cat)
+printf '%s\n' "$refs" | "$PY" scripts/python/leak_guard.py pre-push "$@"; guard=$?
+if [ -f scripts/python/git_hook_checks.py ]; then printf '%s\n' "$refs" | "$PY" scripts/python/git_hook_checks.py pre-push "$@" || exit 1; fi
+exit $guard

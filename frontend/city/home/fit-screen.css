@@ -1,0 +1,184 @@
+/* The page's frame, laid out by the browser from the space it has: any window, any screen (R-INS-118).
+   One grid on <body>. Each part has its own cell, so none can lie over another:
+
+     menu    | readout, name plate (#fitTop)
+     menu    | the card area (#fitArea): what is left; the cards (#fitCards) stand in it and in the title's row
+     menu or its foot | the title
+     the event line   | the typing bar | the buttons
+
+   No rule here names a screen or a window width. Loaded after every other style of the frame, whose fixed places it
+   replaces. Each part stays position:relative: a plain one would be painted under the page's backdrop. The parts it needs
+   from a page are listed in fit-screen.js. */
+:root{
+  --fit-side:clamp(8px,calc(4vw - 10px),24px);    /* the page's left and right edge */
+  --fit-menu:clamp(150px,calc(12vw + 110px),212px); /* the menu's width */
+  --fit-foot:clamp(12px,4.7vh,36px);              /* below the typing bar */
+  --fit-log:min(93px,21vh);                       /* kept for the event line, so the area does not move with each line */
+  --fit-title:clamp(20px,min(2.6vw,5vh),44px);    /* the title's letters */
+  --fit-title-gap:clamp(8px,calc(9vh - 47px),83px);
+}
+/* a window too low for the frame and that much of the card area: the page itself scrolls, never sideways */
+html{overflow:hidden auto;scrollbar-width:thin;scrollbar-color:rgba(255,255,255,.45) transparent}
+body{overflow:clip visible}
+body{display:grid;grid-template-columns:calc(var(--fit-side) + var(--fit-menu)) minmax(0,1fr) auto;
+  grid-template-rows:auto minmax(var(--fit-least),1fr) calc(14px + var(--fit-head-gap) + var(--fit-name,0px) + var(--fit-sub,0px) + var(--fit-more,0px) + var(--fit-title-gap)) auto;
+  --fit-least:88px;                               /* the card area is never lower */
+  --fit-head-gap:clamp(4px,1.25vh,12px);          /* above the title's small label */
+  --fit-room:calc(100vw - var(--fit-side) - var(--fit-menu)); /* the card area's width */
+  --fit-edge:clamp(10px,calc(.0195*var(--fit-room)),28px);    /* right of a card */
+  --fit-card-gap:clamp(8px,calc(.0165*var(--fit-room)),24px); /* between the nodes and a narrow card beside them */
+  --fit-card:min(400px,calc(var(--fit-room) - var(--fit-names,0px) - var(--fit-edge) - var(--fit-card-gap)))} /* a narrow card's width */
+body:not(.home){--fit-title-gap:3px} /* a section's title stands just above the foot */
+/* the title's row is as high as the lines it has: the small label, the name, the words under it, and what those take when they
+   wrap (--fit-more, measured in fit-screen.js) */
+body.home:has(#homeA:not(:empty)),body:not(.home):has(#placeA:not(:empty)){--fit-name:calc(clamp(3px,1.1vh,10px) + 1.1*var(--fit-title))}
+body.home:has(#homeB:not(:empty)),body:not(.home):has(#placeB:not(:empty)){--fit-sub:min(30px,calc(clamp(2px,.65vh,6px) + 1.35*clamp(14px,1.1vw,18px)))}
+
+/* the menu, and the title under it; where the two do not fit one under the other, the title wraps to stand beside the menu */
+#fitSide{grid-area:1/1/4/-1;min-height:0;display:flex;flex-flow:column wrap;align-content:flex-start;gap:var(--fit-head-gap) 28px;
+  padding:clamp(8px,2.4vh,18px) 0 0 var(--fit-side);pointer-events:none}
+#menu{position:relative;inset:auto;flex:0 1 auto;width:var(--fit-menu);min-height:0;max-height:100%;pointer-events:auto}
+#menu.scrolls{pointer-events:auto}
+/* each row is its name; the small line under it shows while the menu with every line leaves the column airy ('lines', fit-screen.js).
+   A line the person typed, and WhatsApp's "Off" beside its name, show always. What is too long takes more rows. */
+#menu button{min-height:40px}
+#menu button b,#menu button small{white-space:normal;overflow-wrap:anywhere;max-width:100%}
+#menu button small{display:none}
+#menu button.own small,#menu.lines button small,#menu button.waOff small{display:block}
+#menu.lines button{min-height:44px}
+/* a low window: the rows draw together, down to the height of their words, before the menu scrolls, so that none is out of sight above
+   the event line ('tight', fit-screen.js) */
+#menu.tight{gap:3px}
+#menu.tight .sep{height:4px}
+#menu.tight button{flex:0 1 40px;min-height:min-content;padding-block:3px}
+#menu:not(.lines) button.waOff{flex-direction:row;align-items:center;justify-content:flex-start;gap:9px}
+#place,#homeHead{position:relative;inset:auto;margin:auto 0 var(--fit-title-gap) 20px;overflow-wrap:anywhere;
+  max-width:calc(100vw - 2*var(--fit-side) - 20px)}
+#place.beside,#homeHead.beside{margin-left:0;max-width:calc(100vw - 2*var(--fit-side) - var(--fit-menu) - 48px)}
+#place .a,#homeHead .a{font-size:var(--fit-title);margin-top:clamp(3px,1.1vh,10px)}
+#homeHead .a{margin-top:clamp(3px,.84vh,8px)}
+#place .b{margin-top:clamp(2px,.65vh,6px)}
+#homeHead .b{margin-top:clamp(1px,.42vh,4px)}
+.oneLine :is(.a,.b){white-space:nowrap}
+#place .a:empty,#homeHead .a:empty,#place .b:empty,#homeHead .b:empty{display:none}
+#homeHead .o{pointer-events:auto}
+
+/* the readout and the name plate; where they do not fit side by side, the readout stands under the plate */
+#fitTop{grid-area:1/2/2/4;min-width:0;display:flex;flex-flow:row-reverse wrap;align-items:flex-start;pointer-events:none}
+#topmid{position:relative;inset:auto;flex:1000 1 330px;min-width:0;margin:clamp(10px,3.9vh,30px) clamp(8px,calc(.011*var(--fit-room)),16px) 0 clamp(8px,calc(.0165*var(--fit-room)),24px)}
+#pill{position:relative;inset:auto;flex:none;width:clamp(210px,22vw,300px);margin:clamp(8px,2.9vh,22px) var(--fit-edge) 0 0;height:auto;min-height:74px;border-radius:37px;pointer-events:auto}
+#pill .pn{overflow-wrap:anywhere;margin-right:32px}
+#pill .pm{white-space:normal;overflow-wrap:anywhere}
+#sys{gap:clamp(8px,calc(2.3vw - 24px),15px);padding:6px clamp(12px,calc(1.3vw - 6px),16px);letter-spacing:clamp(.7px,calc(.2vw - 2px),1.26px);max-width:100%}
+#sys .clk{gap:clamp(7px,calc(1.2vw - 10px),10px);padding-left:clamp(9px,calc(2vw - 19px),15px)}
+/* too narrow for one row (bridge-cards.js): every value, battery and the date on as many rows as they take */
+#sys.hk-d4{flex-wrap:wrap;justify-content:center;row-gap:3px;border-radius:22px}
+#sys.hk-d4 .clk{border-left:0;padding-left:0}
+#sys.hk-d4 #sysV,#sys.hk-d4 #sysB:not(:empty){display:contents}
+
+/* the card area: the room that is left (fit-screen.js tells when it changes) */
+#fitArea{grid-area:2/2/3/4;min-width:0;min-height:0;pointer-events:none}
+
+/* the nodes' two layers, Home's and the sections', stand in the card area and nowhere else (fit-screen.js places the nodes in
+   them). A layer whose nodes do not all fit, spaces closed up, scrolls: wheel, touch and keyboard. */
+#labels,#hpins{position:relative;inset:auto;grid-area:2/2/3/4;min-width:0;min-height:0}
+#labels.scrolls,#hpins.scrolls{overflow:hidden auto;pointer-events:auto;overscroll-behavior:contain;margin-left:4px}
+#labels.scrolls,#hpins.scrolls,#menu.scrolls{scrollbar-width:thin;scrollbar-color:rgba(255,255,255,.45) transparent}
+#labels.scrolls::after,#hpins.scrolls::after{content:"";display:block;width:1px;height:var(--fit-high)}
+#labels:focus-visible,#hpins:focus-visible{outline:1px solid rgba(255,255,255,.4);outline-offset:-2px}
+body.home #labels{pointer-events:none}
+#labels{isolation:isolate} /* a node is never painted over a card */
+/* beside a narrow open card the nodes keep to the room it leaves; too little for both side by side ('fitUnder', fit-screen.js):
+   any card, a wide one too, stands over them, each with its share of the height */
+body:not(.home,.fitUnder):has(#panel.open:not(.wide),#card-panel:not([hidden],[data-size='wide'])) #labels{margin-right:calc(var(--fit-card) + var(--fit-edge) + var(--fit-card-gap))}
+body.fitUnder:not(.home):has(#panel.open:not(.wide),#card-panel:not([hidden]),#debate-panel:not([hidden])) #labels{align-self:end;height:40%}
+body.fitUnder:not(.home):has(#panel.open:not(.wide),#card-panel:not([hidden]),#debate-panel:not([hidden])) #fitCards{grid-area:2/2/3/4;height:58%}
+body.fitUnder:not(.home):has(#panel.open:not(.wide),#card-panel:not([hidden]),#debate-panel:not([hidden])){--fit-least:260px}
+body.fitUnder{--fit-card:calc(var(--fit-room) - 2*var(--fit-edge))}
+
+/* the cards' own room: the card area and the title's row (the title steps aside for a card). Every size of a card is a share of
+   this room (cqw, cqh), so no card reaches past it, and what a card holds scrolls inside it. */
+#fitCards{grid-area:2/2/4/4;position:relative;container-type:size;display:grid;grid-template:minmax(0,1fr)/minmax(0,1fr);pointer-events:none}
+#fitCards>:is(#panel,#card-panel,#debate-panel){position:relative;inset:auto;grid-area:1/1;align-self:start;justify-self:center;margin:var(--top) var(--fit-edge) 0 clamp(8px,1.8cqw,26px);
+  --top:clamp(3px,1.1cqh,8px);--foot:clamp(6px,3.5cqh,25px);--up:clamp(10px,3.9cqh,28px);--in:clamp(12px,1.95cqw,28px);
+  max-height:calc(100% - var(--top) - var(--foot));overflow-wrap:break-word}
+#fitCards>:is(.open,#card-panel,#debate-panel){pointer-events:auto}
+#fitCards{--all:calc(100cqw - var(--fit-edge) - clamp(8px,1.8cqw,26px))} /* the whole width there is for a card */
+#fitCards>:is(#card-panel,#debate-panel){width:min(1040px,var(--all))}
+#fitCards>#card-panel[data-size='wide']{width:min(1180px,var(--all))}
+#fitCards>#panel.wide{--foot:clamp(8px,4.6cqh,33px);height:calc(100% - var(--top) - var(--foot));width:var(--all)}
+#fitCards>#panel.mid{width:min(1040px,var(--all))}
+#fitCards>#panel:not(.wide),body:not(.home) #fitCards>#card-panel:not([data-size='wide']){--top:clamp(3px,2.2cqh,16px);justify-self:end;width:var(--fit-card)}
+#fitCards>#panel{padding:var(--up) var(--in) calc(.786*var(--up));overflow:hidden auto}
+#fitCards>#panel>*{flex-shrink:0}
+#fitCards>#panel>.body{flex:1 1 auto;min-height:90px}
+/* the close button stays at its corner while the card scrolls */
+#fitCards>#panel>.x{--at:calc(.5*var(--up));position:sticky;inset:calc(var(--at) - var(--up)) auto auto;align-self:flex-end;z-index:1;
+  margin:calc(var(--at) - var(--up)) calc(clamp(6px,.98cqw,14px) - var(--in)) calc(var(--up) - var(--at) - 42px) 0}
+#fitCards>#panel :is(.grp,h2){padding-right:clamp(0px,calc(3*(28px - var(--up))),36px)} /* clear of it when the head closes up */
+#fitCards>#panel h2{font-size:clamp(19px,4.1cqh,30px);margin:clamp(2px,1.64cqh,12px) 0 clamp(1px,.55cqh,4px)}
+#fitCards>#panel.wide h2{margin-top:clamp(2px,1.1cqh,8px)}
+#fitCards>#panel .where{margin-bottom:clamp(6px,2.5cqh,18px)}
+#fitCards>#panel .note{margin-top:clamp(5px,2.2cqh,16px);padding-top:clamp(5px,1.95cqh,14px)}
+#fitCards :is(.clean-name,.gn-src-name,.gn-ftile-name){white-space:normal;overflow:visible;overflow-wrap:anywhere;min-width:min(100%,4em)} /* a name in a card takes more lines */
+
+#fitCards .card-log-line{padding-right:1ch} /* the space at a wrapped row's end stays inside the box */
+#fitCards input.card-input{padding-inline:clamp(5px,2.4cqw,10px)}
+#fitCards .card-input::placeholder{font-size:clamp(12px,4cqw,1em)} /* a hint is read whole in a narrow card */
+
+/* a card of two parts, a month beside its day or the chats beside the open one: side by side while there is width for both, else one
+   under the other, and the two scroll together. Where the card is too low for them, the card scrolls as well. */
+#fitCards :is(.calWrap,.waWrap){display:flex;flex-wrap:wrap;overflow:auto !important;scrollbar-width:thin}
+#fitCards>#panel>:is(.calWrap,.waWrap){min-height:min(340px,calc(100cqh - 48px))}
+#fitCards .calTop{flex-wrap:wrap}
+#fitCards .calTop h2{font-size:clamp(20px,calc(1.1cqw + 14px),26px) !important}
+#fitCards .calGrid{flex:100000 1 472px;min-width:472px;height:100%;min-height:240px;overflow:hidden auto;scrollbar-width:thin;grid-template-columns:repeat(7,minmax(0,1fr))}
+#fitCards .cd{overflow:visible;min-height:auto} /* the weeks are alike; one with more events is as high as they need, and the others share what is left */
+#fitCards .cc{white-space:normal;overflow:visible}
+#fitCards .cc b{display:inline-block} /* a line may end after the time */
+#fitCards .calSide{flex:1 1 300px;min-width:0;position:sticky;top:0;left:0;max-height:max(100%,320px)}
+#fitCards .waList{flex:1 1 300px;max-height:100%}
+#fitCards .waConv{flex:100000 1 340px;min-width:0;height:100%;min-height:260px}
+#fitCards .waMsgs{min-height:70px}
+#fitCards .waReply{flex-wrap:wrap}
+#fitCards .waReply input{flex:1 1 230px}
+
+/* a very long name takes more lines; one the keyboard is on is scrolled into view with its dot where there is height for both */
+.hpin .tag,.pin .tag{width:max-content;max-width:min(24em,calc(100vw - var(--fit-side) - var(--fit-menu) - 92px),var(--fit-name-most,24em));white-space:normal;overflow-wrap:anywhere;scroll-margin:6px}
+.pin .tag{scroll-margin-bottom:clamp(6px,calc(20vh - 80px),44px)}
+.pin.fx .stem{transition:none}
+
+/* the foot: the event line, the typing bar in the middle, the buttons. Her reply and the suggestions stand in the bar's own
+   column and take room only while they show. Too little for all three side by side: the buttons take a row of their own. */
+#fitFoot{grid-area:4/1/5/-1;display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:center;gap:12px;
+  padding:0 var(--fit-side) var(--fit-foot);pointer-events:none}
+#fitLog{flex:1 1 170px;min-width:0;min-height:var(--fit-log);display:grid;grid-template-columns:minmax(0,380px);align-content:end}
+#events{position:relative;inset:auto;grid-area:1/1;width:auto;overflow:clip;overflow-clip-margin:content-box;
+  max-height:calc(round(down,var(--fit-log) - 18px,15px) + 18px)} /* whole rows only, never more than is kept for it; the newest is at the top */
+#cbfNarrate{position:relative;inset:auto;grid-area:1/1;place-self:start end;margin:9px 14px 0 0}
+/* every line is read whole: it wraps, the newest round the switch. More rows than there is room for ('scrolls', fit-screen.js): the
+   box scrolls and the switch stands on a row of its own above it, so no line passes under it */
+#events .cbfLine{white-space:normal;overflow-wrap:anywhere;overflow:visible}
+#events .cbfLine:first-child{padding-right:0}
+#events .cbfLine:first-child::before{content:"";float:right;width:76px;height:15px}
+#fitLog.scrolls #events{grid-area:2/1;overflow:hidden auto;pointer-events:auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:rgba(255,255,255,.45) transparent;
+  max-height:calc(round(down,var(--fit-log) - 33px,15px) + 18px)}
+#fitLog.scrolls .cbfLine:first-child::before{content:none}
+#fitLog.scrolls #cbfNarrate{margin:0 14px 0 0;height:15px;line-height:13px}
+#events:focus-visible{outline:1px solid rgba(255,255,255,.4)}
+#cmd{position:relative;inset:auto;transform:none;flex:1000 1 var(--fit-ask,300px);min-width:0;width:auto;max-width:680px}
+/* her reply reaches out past the bar on both sides, up to 820 px in all, as far as the event line (380 px) leaves room */
+#cmd.wide #reply{margin-inline:calc(6px - clamp(0px,calc(50vw - 340px - 12px - 400px - var(--fit-side)),70px))}
+/* the hint is read whole: the bar is never narrower than it (--fit-ask, measured in fit-screen.js) while the row has room */
+#bar input{font-size:clamp(14px,1.64vw,16px);text-overflow:ellipsis}
+#bar .ib{width:clamp(38px,4.6vw,42px);height:clamp(38px,4.6vw,42px)}
+#reply{transition:opacity .6s,display .6s allow-discrete}
+#reply:not([style*="opacity: 1"]){display:none}
+/* beside an open card her reply is read whole too: it wraps, and one longer than its share of the height, whole rows only and never
+   fewer than two, scrolls; the card gives up that room while the reply shows */
+body.panelOpen #reply{white-space:normal;overflow:hidden auto;text-overflow:clip;overflow-wrap:anywhere;pointer-events:auto;overscroll-behavior:contain;
+  scrollbar-width:thin;scrollbar-color:rgba(255,255,255,.45) transparent;max-height:calc(19.3px + max(2lh,round(down,16vh,1lh)))}
+#cmd:not(:focus-within):not(.chipsOn) #chips{display:none}
+#fitButtons{flex:1 1 170px;min-width:min-content;display:flex;flex-wrap:wrap;gap:12px;padding-bottom:11px}
+#fitStop{display:flex;gap:12px}
+#fitButtons .cbfBtn{position:relative;inset:auto;pointer-events:auto;max-width:max(14em,20vw);height:auto;min-height:36px;white-space:normal;overflow-wrap:break-word} /* a very long name takes more lines */

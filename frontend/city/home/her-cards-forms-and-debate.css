@@ -1,0 +1,96 @@
+:is(#card-panel, #debate-panel) .card-input {
+    box-sizing: border-box;
+    width: 100%;
+    min-height: 84px;
+    resize: vertical;
+    padding: 8px;
+    background: rgba(5, 10, 18, 0.55);
+    color: #cfe3f5;
+    border: 1px solid rgba(var(--accent-rgb), 0.3);
+    border-radius: 8px;
+    font: inherit;
+    font-size: 12px;
+    line-height: 1.4;
+    outline: none;
+}
+:is(#card-panel, #debate-panel) .card-input.card-field {
+    min-height: 0;
+    margin-top: 4px;
+    resize: none;
+}
+:is(#card-panel, #debate-panel) .card-confirm {
+    margin-top: 8px;
+    color: #ff8fb8;
+    font-weight: 600;
+    overflow-wrap: anywhere;
+}
+:is(#card-panel, #debate-panel) .card-log {
+    margin-top: 8px;
+    max-height: 46vh;
+    overflow-y: auto;
+}
+:is(#card-panel, #debate-panel) .card-log-line {
+    font:
+        11px/1.5 'Consolas',
+        'Courier New',
+        monospace;
+    color: #9fb4c8;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+    padding: 1px 0;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.04);
+}
+:is(#card-panel, #debate-panel) .card-turn {
+    margin: 6px 0;
+    padding: 6px 8px;
+    border-left: 2px solid var(--accent);
+    background: rgba(255, 255, 255, 0.04);
+    border-radius: 0 6px 6px 0;
+}
+:is(#card-panel, #debate-panel) .card-turn.card-architect {
+    border-color: var(--accent);
+}
+:is(#card-panel, #debate-panel) .card-turn.card-skeptic {
+    border-color: #ff9d4a;
+}
+:is(#card-panel, #debate-panel) .card-turn.card-w, :is(#card-panel, #debate-panel) .card-turn.card-l {
+    background: rgba(255, 255, 255, 0.08);
+}
+:is(#card-panel, #debate-panel) .card-tree, :is(#card-panel, #debate-panel) .card-tree ul {
+    list-style: none;
+    margin: 0;
+    padding-left: 0;
+}
+:is(#card-panel, #debate-panel) .card-tree ul {
+    margin-left: 7px;
+    padding-left: 12px;
+    border-left: 1px solid rgba(var(--accent-rgb), 0.35);
+}
+:is(#card-panel, #debate-panel) .card-tree li {
+    margin: 5px 0;
+    line-height: 1.35;
+    word-break: break-word;
+}
+:is(#card-panel, #debate-panel) .card-tree em {
+    display: block;
+    margin-left: 16px;
+    font-style: normal;
+    font-size: 11px;
+    color: #7a8a9b;
+}
+:is(#card-panel, #debate-panel) .card-dot {
+    display: inline-block;
+    width: 8px;
+    height: 8px;
+    margin-right: 8px;
+    border-radius: 50%;
+    background: #39ff88;
+    box-shadow: 0 0 6px #39ff88;
+}
+:is(#card-panel, #debate-panel) .card-root > .card-dot {
+    background: var(--accent);
+    box-shadow: 0 0 6px var(--accent);
+}
+:is(#card-panel, #debate-panel) .card-alert {
+    color: #ff8a8a;
+}

@@ -1,0 +1,77 @@
+/* The City hookup styles (cards and facts, Builder D). Purpose: the strip's warning colours, the menu's marks, and a task being saved. Owner: the owner. Version 1.3.0, 2026-12-07 (1.3.0: CL-357, a low Bluetooth battery on the strip is red too; 1.2.0, 2026-11-19: CL-283
+   round two, the item's name tag turns red too, and its tile holds the same red made darker under white text and a count;
+   1.1.0: CL-283, the device alert item's one alert style, a bright red blink; 1.0.0, 2026-11-15: CL-182; 0.0.1: empty starter). Made by bridge-cards.js, bridge-machine.js and bridge-tasks.js at attach time. */
+
+/* The top strip: a value drawn amber or red after three high reads in a row (bridge-machine.js, as her hud-telemetry.js);
+   a Bluetooth battery at 20 percent or lower (bridge-her.js) */
+/* Light text on a dark chip, readable on the brightest sky; the warning colour is its edge. Its margins and padding come to
+   the 6 px a plain value has (city.css #sys span b), so the strip is as wide as before; the edge stands 3 px clear of its label,
+   and of what follows it where the gap is smallest (8 px). A limit in the menu (.hk-pct, below) wears the red chip too */
+#sysV b.warn, #sysV b.bad, #sysB b.bad, #menu .hk-pct { margin: 0 -4px 0 4px; padding: 0 3px; border-radius: 999px; background: rgba(40, 6, 12, .9); }
+#sysV b.warn { color: #ffe6c2; box-shadow: 0 0 0 1px #ffb547; }
+#sysV b.bad, #sysB b.bad, #menu .hk-pct { color: #ffd9de; box-shadow: 0 0 0 1px #ff4d5e; }
+/* The menu's marks, as her menu wears them: Claude's percentage near its limit, blinking, on the strip's red-edged
+   chip. Its margins and padding come to the 8 px it always took; the blink dips no lower than 0.6, where it is still readable */
+#menu .hk-pct { margin: 0 -3px 0 5px; font-weight: 600; animation: hkBlink 1.4s ease-in-out infinite; }
+/* The item's alert (R-NET-04, CL-283): an unrecognized device on the Wi-Fi puts one flag on the Network Doctor item (her cards.js
+   sets node.alert), and bridge-cards.js gives the class hk-alert to every place that draws that item or its section: its System menu
+   entry, its pin, and its tile on the System page. This is the one style they all wear: a red blink, solid with reduced motion. */
+/* The one red, as its three channels so the darker shades below are worked from it, never a second red */
+:root {
+    --hk-alert-r: 255; --hk-alert-g: 26; --hk-alert-b: 26;
+    --hk-alert-red: rgb(var(--hk-alert-r), var(--hk-alert-g), var(--hk-alert-b));
+    --hk-alert-dim: rgba(var(--hk-alert-r), var(--hk-alert-g), var(--hk-alert-b), 0.25);
+    /* the tile and the menu entry carry white text, so their fill is the same red made darker: 0.88 of it (white on it about 4.9:1), dipping to 0.6 */
+    --hk-alert-tile: rgb(calc(var(--hk-alert-r) * 0.88), calc(var(--hk-alert-g) * 0.88), calc(var(--hk-alert-b) * 0.88));
+    --hk-alert-tile-dim: rgb(calc(var(--hk-alert-r) * 0.6), calc(var(--hk-alert-g) * 0.6), calc(var(--hk-alert-b) * 0.6));
+}
+/* the pin and the pin's name tag (on Home and in the section's view); the tag keeps its glass sheen and rim on top */
+.hpin.hk-alert .dot, #labels .pin.hk-alert .dot,
+#hpins .hpin.hk-alert .tag, #labels .pin.hk-alert > .tag {
+    background-color: var(--hk-alert-red);
+    animation: hkAlert 1.1s ease-in-out infinite;
+}
+#hpins .hpin.hk-alert .tag, #labels .pin.hk-alert > .tag { color: #fff; }
+/* the tile and the menu entry: the darker red, flat, with every line on it white; on the tile also the count her scan found
+   (bridge-cards.js .hk-count) */
+#menu button.hk-alert, #panel .tile.hk-alert {
+    background: var(--hk-alert-tile);
+    animation: hkAlertTile 1.1s ease-in-out infinite;
+}
+#menu button.hk-alert b, #menu button.hk-alert small, #panel .tile.hk-alert b, #panel .tile.hk-alert span { color: #fff; }
+#panel .tile .hk-count { font-weight: 600; }
+/* a pin is small, so the alert also makes it bigger: a wide red ring (outer size 30 px against a normal pin's 20) */
+.hpin.hk-alert .dot, #labels .pin.hk-alert .dot {
+    box-shadow: 0 0 0 8px rgba(255, 26, 26, 0.45), 0 0 18px rgba(255, 26, 26, 0.9);
+}
+#labels .pin.hk-alert .dot { background-image: none; }
+.hpin.hk-alert .tag { border-left-color: var(--hk-alert-red); }
+@keyframes hkAlert { 0%, 100% { background-color: var(--hk-alert-red); } 50% { background-color: var(--hk-alert-dim); } }
+/* it holds its red a while, then dips, and never goes see-through, so its white text stays readable at every point */
+@keyframes hkAlertTile {
+    0%, 40%, 100% { background-color: var(--hk-alert-tile); }
+    70% { background-color: var(--hk-alert-tile-dim); }
+}
+/* A pulsing dot on the section whose card is fetching its report */
+#menu .hk-work {
+    display: inline-block; width: 7px; height: 7px; margin-left: 8px; border-radius: 50%; vertical-align: middle;
+    background: var(--c, #9fd0ff); box-shadow: 0 0 8px var(--c, #9fd0ff); animation: hkPulse 1.1s ease-in-out infinite;
+}
+@keyframes hkBlink { 0%, 100% { opacity: 1; } 50% { opacity: 0.6; } }
+@keyframes hkPulse { 0%, 100% { transform: scale(0.7); opacity: 0.55; } 50% { transform: scale(1.15); opacity: 1; } }
+
+/* Tasks: a ticked task waits, unstruck, until her save is confirmed (bridge-tasks.js) */
+.tk.busy { opacity: 0.6; }
+@media (prefers-reduced-motion: reduce) {
+    #menu .hk-pct, #menu .hk-work { animation: none; }
+    /* the item's alert stays on, solid red, never nothing */
+    .hpin.hk-alert .dot, #labels .pin.hk-alert .dot,
+    #hpins .hpin.hk-alert .tag, #labels .pin.hk-alert > .tag {
+        animation: none !important;
+        background-color: var(--hk-alert-red) !important;
+    }
+    #menu button.hk-alert, #panel .tile.hk-alert {
+        animation: none !important;
+        background-color: var(--hk-alert-tile) !important;
+    }
+}

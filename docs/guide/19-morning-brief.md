@@ -1,0 +1,50 @@
+# Morning brief
+
+Purpose: tell you what the morning brief is, when it comes, and how to send a test.
+Owner: the owner. Version 0.3.3 (0.3.3: no weather warnings in the brief, CL-396, 2026-12-28; 0.3.2: the brief and the page's clock follow the clock your assistant uses, 2026-12-23; 0.3.1: the saved notes line brought up to date, 2026-11-26; 0.3.0: today's events also come from your other Google calendars, CL-207, not yet agreed, 2026-11-16; 0.2.0: agreed by the owner 2026-11-03, with times in military time and the test command fixed to curl.exe; 0.1.1: draft). Date: 2026-12-28.
+
+Every morning your assistant sends you one WhatsApp message with your day and your city's news. It only reads. It needs WhatsApp paired (see the WhatsApp page) and a place to send to.
+
+## What it holds
+
+- **Today on your calendar:** up to five events, then "and N more". It includes your other Google calendars (see the Tasks and calendar page); one shared only as free or busy shows as Busy.
+- **Open tasks:** up to five, then "and N more".
+- **Your recent notes:** up to two saved notes from the last seven days.
+- **Local alerts:** up to three, such as a water cut or a newspaper's headline about a storm. Your assistant makes no weather warnings of its own.
+- **The exchange rate you chose at Setup, if any:** today's rate and how far it moved since the last reading.
+- **Festivals and events:** up to two.
+
+A part that could not be read is left out. A part with nothing in it says so ("nothing scheduled", "none open", "none today").
+
+## When it comes
+
+1. At 0700.
+2. If your assistant was off at 0700, it sends it when it starts before 1100.
+3. Never twice in one day. If WhatsApp is off, that day counts as tried and your assistant does not send it later.
+4. If the send fails your assistant tries again every minute, up to 15 times.
+
+Times in the brief and the page's own clock follow the clock your assistant uses: `1805`, or `6:05 PM` on the 12-hour choice.
+
+## Where it goes
+
+`config.json` holds `whatsapp_briefing_number` (digits only) or `whatsapp_briefing_invite` (a group's invite link). A group invite wins. Changes need a restart.
+
+## Send a test
+
+In a Terminal tab (PowerShell), from any folder. Type `curl.exe`, with the `.exe`. Plain `curl` is a different PowerShell command and it fails with "A parameter cannot be found that matches parameter name 'X'".
+
+```powershell
+curl.exe -X POST http://localhost:8340/wa/briefing/test
+```
+
+It answers `{"sent":true,"why":""}` when WhatsApp took it, or `sent` false with the reason. A test message has a "(test send)" line under the date. You can send one test a minute. It needs `whatsapp_enabled` to be `true`; otherwise it answers "WhatsApp is switched off." A test never uses up the day's brief.
+
+On 2026-11-03 the owner ran the command above in PowerShell and it answered `{"sent":true,"why":""}`.
+
+## Not tried yet
+
+- The real 0700 send and the start-before-1100 catch-up.
+- A day with real alerts or an event today.
+- A send to a group.
+
+If no brief comes, see **Problems and fixes**.

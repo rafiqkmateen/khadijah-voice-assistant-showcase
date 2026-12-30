@@ -1,0 +1,394 @@
+/* The City's own look (split from index.html: her content policy). Owner: the owner. */
+:root{
+  --ink:#f3f5f8; --ink2:rgba(243,245,248,.66); --ink3:rgba(243,245,248,.66);
+  /* a small grey word has 4.5 to 1 on the brightest picture (WCAG AA): --ink3 on --glass2, or on the glass of a tool's card, whose picture is dimmed */
+  --glass:rgba(12,16,24,.66); --glass2:rgba(12,16,24,.78); --edge:rgba(255,255,255,.14); --edge2:rgba(255,255,255,.07);
+  --tone:#9fc6ff; --font:"Segoe UI Variable Display","Segoe UI Variable Text","Segoe UI",system-ui,-apple-system,sans-serif;
+  --serif:"Sitka Display","Sitka Heading","Sitka Text","Palatino Linotype","Book Antiqua",Georgia,serif;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;background:#05070b;color:var(--ink);font-family:var(--font);overflow:hidden;-webkit-font-smoothing:antialiased}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
+#stage{position:fixed;inset:0;overflow:hidden;will-change:filter}
+.layer{position:absolute;inset:0;opacity:0;will-change:opacity}
+#toolbg{position:fixed;inset:0;overflow:hidden;opacity:0;transition:opacity .8s;pointer-events:none;background:#080c12}
+#toolbg.on{opacity:1}
+#toolbg img{position:absolute;left:0;top:0;width:100%;height:100%;object-fit:cover;transform-origin:50% 50%;animation:tbdrift 80s ease-in-out infinite alternate;will-change:transform}
+#toolbg video{position:absolute;left:0;top:0;width:100%;height:100%;object-fit:cover}
+#toolbg::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(8,14,22,.5),rgba(8,14,22,.34) 30%,rgba(8,14,22,.34) 70%,rgba(8,14,22,.55))}
+@keyframes tbdrift{from{transform:scale(1.08) translate3d(-1.5%,.6%,0)}to{transform:scale(1.08) translate3d(1.5%,-.6%,0)}}
+body.toolbg #labels,body.toolbg #place{opacity:0 !important;pointer-events:none !important}
+.layer video{position:absolute;left:0;top:0;transform-origin:0 0;will-change:transform;display:block}
+/* wide screens: soft edges on the picture, and a blurred copy of the same footage behind it at the sides */
+.ov{position:fixed;inset:0;pointer-events:none}
+#ovMul{mix-blend-mode:multiply}
+#ovSoft{mix-blend-mode:soft-light}
+#ovGlow{mix-blend-mode:screen}
+#fx{position:fixed;inset:0;pointer-events:none;mix-blend-mode:screen}
+#ovVig{}
+#scrim{background:radial-gradient(ellipse 55% 48% at 0% 100%,rgba(3,6,12,.62),rgba(3,6,12,.28) 45%,rgba(3,6,12,0) 75%),radial-gradient(ellipse 30% 30% at 0% 0%,rgba(3,6,12,.5),rgba(3,6,12,.2) 50%,rgba(3,6,12,0) 80%)}
+#grain{mix-blend-mode:overlay;opacity:.07;background-size:256px 256px}
+#labels{position:fixed;inset:0;pointer-events:none}
+#planet{position:fixed;left:0;top:0;pointer-events:auto;cursor:pointer;will-change:transform;filter:drop-shadow(0 0 30px rgba(140,190,255,.12))}
+
+/* pins */
+.pin{position:absolute;left:0;top:0;pointer-events:none;will-change:transform,opacity;opacity:0}
+.pin .dot{position:absolute;left:-4px;top:-4px;width:8px;height:8px;border-radius:50%;background:radial-gradient(circle,#fff 0 28%,rgba(255,255,255,.55) 36%,rgba(255,255,255,0) 70%);box-shadow:0 0 10px 2px var(--c)}
+.pin .ring{position:absolute;left:-11px;top:-11px;width:22px;height:22px;border-radius:50%;border:1px solid rgba(255,255,255,.35);animation:ping 3.6s cubic-bezier(.2,.6,.3,1) infinite}
+@keyframes ping{0%{transform:scale(.4);opacity:.0}15%{opacity:.8}100%{transform:scale(1.9);opacity:0}}
+.pin .stem{position:absolute;left:-.5px;bottom:6px;width:1px;background:linear-gradient(to top,rgba(255,255,255,.75),rgba(255,255,255,.08));transition:height .6s cubic-bezier(.2,.7,.2,1)}
+.pin .tag{position:absolute;left:-14px;white-space:nowrap;pointer-events:auto;cursor:pointer;padding:8px 14px 9px 12px;border-radius:12px;
+  background:linear-gradient(180deg,rgba(255,255,255,.10),rgba(255,255,255,.02)) ,var(--glass);border:1px solid var(--edge);
+  box-shadow:0 10px 30px rgba(0,0,0,.25), inset 0 1px 0 rgba(255,255,255,.12);
+  transition:transform .35s cubic-bezier(.2,.7,.2,1), background .3s, border-color .3s;transform-origin:14px 100%}
+/* the click area round each building: much bigger than the dot, invisible until hovered */
+.pin .hit{position:absolute;left:-46px;top:-46px;width:92px;height:92px;border-radius:50%;pointer-events:auto;cursor:pointer;transition:box-shadow .3s,background .3s}
+.pin .hit:hover{background:radial-gradient(circle,rgba(255,255,255,.10),rgba(255,255,255,0) 70%);box-shadow:inset 0 0 0 1px rgba(255,255,255,.22)}
+.pin .tag:hover,.pin.sel .tag{background:linear-gradient(180deg,rgba(255,255,255,.18),rgba(255,255,255,.04)),var(--glass2);border-color:rgba(255,255,255,.3);transform:translateY(-2px)}
+.pin .tag:focus,.hpin .tag:focus{outline:none}
+.pin .tag:focus-visible,.hpin .tag:focus-visible{outline:1px solid rgba(255,255,255,.55);outline-offset:2px} /* a keyboard-focused tag, in a section (R-NOD-10) or on Home (R-NOD-09); the unfocused look is unchanged */
+.pin .tag b{display:block;font-weight:500;font-size:14px;letter-spacing:.01em}
+.pin .tag span{display:flex;align-items:center;gap:7px;font-size:10.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--ink2);margin-top:3px}
+.pin .tag span i{width:6px;height:6px;border-radius:50%;background:var(--c);box-shadow:0 0 8px var(--c)}
+.pin.edge .tag{left:auto}
+.ptr{position:absolute;pointer-events:auto;cursor:pointer;display:flex;align-items:center;gap:12px;padding:10px 16px 10px 12px;border-radius:14px;
+  background:linear-gradient(180deg,rgba(255,255,255,.10),rgba(255,255,255,.02)),var(--glass);border:1px solid var(--edge);opacity:0;will-change:transform,opacity}
+.ptr svg{flex:none}
+.ptr b{display:block;font-weight:500;font-size:14px}
+.ptr span{display:block;font-size:11px;letter-spacing:.08em;color:var(--ink2);margin-top:2px}
+.beam{position:absolute;width:240px;height:240px;margin:-120px 0 0 -120px;border-radius:50%;pointer-events:none;opacity:0;
+  background:radial-gradient(ellipse at center,rgba(255,214,160,.55),rgba(255,170,90,.18) 30%,rgba(255,150,80,0) 65%);mix-blend-mode:screen}
+
+/* chrome */
+.glass{background:linear-gradient(180deg,rgba(255,255,255,.26) 0,rgba(255,255,255,.07) 26px,rgba(255,255,255,0) 90px),var(--glass);border:1px solid rgba(255,255,255,.22);
+  box-shadow:0 20px 60px rgba(0,0,0,.34),inset 0 1px 0 rgba(255,255,255,.34),inset 0 0 0 1px rgba(255,255,255,.05)}
+#brand{position:fixed;right:34px;top:34px;font-size:11px;letter-spacing:.42em;text-transform:uppercase;color:var(--ink2);pointer-events:none}
+/* the one menu, on the left, in her real order (SPEC C24): Home, the eight sections, a line, Calendar, Tasks, WhatsApp */
+#menu{position:fixed;left:24px;top:18px;width:212px;display:flex;flex-direction:column;gap:6px}
+#menu .mh{font-size:10px;letter-spacing:.3em;text-transform:uppercase;color:var(--ink3);padding:0 12px 8px}
+#menu button{position:relative;display:flex;flex-direction:column;justify-content:center;align-items:flex-start;gap:1px;width:100%;text-align:left;white-space:nowrap;padding:5px 12px 5px 12px;border-radius:12px;font-size:13.5px;color:var(--ink2);border:1px solid rgba(255,255,255,.2);border-left:5px solid var(--c,rgba(255,255,255,.55));background:linear-gradient(180deg,rgba(255,255,255,.24) 0,rgba(255,255,255,.06) 12px,rgba(255,255,255,0) 40px),var(--glass);box-shadow:0 8px 22px rgba(0,0,0,.3),inset 0 1px 0 rgba(255,255,255,.3);transition:color .3s,background .3s,transform .25s;outline:0;overflow:hidden}
+#menu button b{font-weight:500;color:var(--ink)}
+#menu button small{font-size:10.5px;letter-spacing:.08em;color:rgba(243,245,248,.95)} /* readable on a bright sky, 4.5 to 1 (WCAG AA) */
+#menu button.tool b,#menu button[data-v=home] b{display:flex;align-items:center;gap:9px}
+#menu button:hover,#menu button.hl{color:var(--ink);transform:translateX(4px);background:linear-gradient(180deg,rgba(255,255,255,.34) 0,rgba(255,255,255,.12) 12px,rgba(255,255,255,.04) 40px),var(--glass2)}
+#menu button:focus-visible{box-shadow:inset 0 0 0 1px rgba(255,255,255,.4)}
+#menu button.on{color:var(--ink);background:linear-gradient(180deg,rgba(255,255,255,.36) 0,rgba(255,255,255,.14) 12px,rgba(255,255,255,.06) 40px),var(--glass2);border-top-color:rgba(255,255,255,.4);border-right-color:rgba(255,255,255,.4);border-bottom-color:rgba(255,255,255,.4)}
+#menu button .d{width:7px;height:7px;border-radius:50%;background:var(--c);box-shadow:0 0 8px var(--c);flex:none;margin:0 3px}
+#menu button svg{flex:none;opacity:.85}
+#menu button .n{position:absolute;right:10px;top:50%;margin-top:-9px;min-width:18px;height:18px;padding:0 5px;border-radius:9px;background:#3ccf6e;color:#06140b;font-size:11px;font-weight:600;display:grid;place-items:center}
+/* a changed list: the row goes from the darker glass, without its sheen, to that glass under 20 percent white, still readable on a
+   bright sky; three edges light up with it, the coloured one stays */
+#menu button.blink{background:var(--glass2);animation:mblink 2.2s ease-in-out infinite}
+@keyframes mblink{0%,100%{color:var(--ink2)}50%{color:var(--ink);background-color:rgba(71,74,80,.82);border-top-color:rgba(255,255,255,.7);border-right-color:rgba(255,255,255,.7);border-bottom-color:rgba(255,255,255,.7)}}
+#menu .sep{height:10px;flex:none}
+/* Setup has no section limit (1.0.3): app.js fitMenu adds .scrolls when the menu is taller than its room; rows never squash */
+#menu button{flex:none}
+#menu.scrolls{overflow-y:auto;overflow-x:hidden;scrollbar-width:thin;padding:0 8px 0 0;overscroll-behavior:contain}
+#place{position:fixed;left:44px;bottom:40px;pointer-events:auto;cursor:pointer;text-shadow:0 2px 24px rgba(0,0,0,.55);transition:opacity 1s;max-width:min(46vw,620px,calc(50vw - 340px - 62px))} /* ends before the typing bar starts */
+#place .o{font-size:10.5px;letter-spacing:.42em;text-transform:uppercase;color:var(--ink2);display:flex;gap:12px;align-items:center}
+#place .o i{width:6px;height:6px;border-radius:50%;background:var(--c,#fff);box-shadow:0 0 8px var(--c,#fff)}
+#place .a{font-family:var(--serif);font-weight:400;font-size:clamp(28px,2.6vw,44px);line-height:1.06;margin-top:10px}
+#place .b{font-family:var(--serif);font-style:italic;font-size:clamp(14px,1.1vw,18px);color:rgba(243,245,248,.78);margin-top:6px}
+#place.hush,#homeHead.hush{opacity:0 !important;pointer-events:none;transition:opacity .3s}
+#place:hover .a{text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:6px;text-decoration-color:rgba(255,255,255,.35)}
+/* the opening title, low on the screen where the place name then sits (never across the middle) */
+#title{position:fixed;left:44px;bottom:40px;pointer-events:none;opacity:0;text-shadow:0 2px 30px rgba(0,0,0,.6)}
+#title .k{font-weight:300;font-size:clamp(30px,3.4vw,58px);letter-spacing:.56em;text-transform:uppercase}
+#title .r{width:54px;height:1px;background:var(--ink);opacity:.5;margin:20px 0 16px}
+#title .u{font-family:var(--serif);font-style:italic;font-size:clamp(15px,1.3vw,21px);color:var(--ink2);letter-spacing:.03em}
+.chrome{transition:opacity 1.6s ease}
+body.intro .chrome{opacity:0 !important;pointer-events:none !important}
+body.introOut #menu,body.introOut #homeHead,body.introOut #place{opacity:0 !important;pointer-events:none !important}
+body.intro #place{opacity:0 !important}
+#labels{transition:opacity 1.8s ease}
+body.intro #labels{opacity:0}
+body.intro #labels *{pointer-events:none !important}
+/* a section's list of nodes, like her own section page */
+.tiles{display:grid;gap:10px;margin-top:4px}
+.tile{display:flex;gap:14px;align-items:flex-start;text-align:left;padding:14px 14px 13px;border-radius:14px;border:1px solid var(--edge2);background:rgba(255,255,255,.035);transition:background .25s,border-color .25s}
+.tile:hover{background:rgba(255,255,255,.09);border-color:var(--edge)}
+.tile:hover span{color:var(--ink)}
+.tile i{width:8px;height:8px;border-radius:50%;background:var(--c);box-shadow:0 0 10px var(--c);flex:none;margin-top:6px}
+.tile b{display:block;font-weight:500;font-size:15px}
+.tile span{display:block;font-size:12.5px;line-height:1.45;color:var(--ink3);margin-top:3px}
+
+#cmd{position:fixed;left:50%;bottom:36px;transform:translateX(-50%);width:min(820px,calc(100vw - 32px));pointer-events:none} /* only the bar and the shown suggestions take clicks; the space above them is the city's */
+#cmd #bar{pointer-events:auto}
+#reply{pointer-events:none}
+#bar{max-width:680px;margin:0 auto}
+#reply{min-height:24px;margin:0 6px 12px;font-size:16px;font-weight:300;line-height:1.45;text-shadow:0 2px 16px rgba(0,0,0,.55);opacity:0;transition:opacity .6s}
+#reply small{display:block;width:fit-content;padding:0 8px;border-radius:5px;background:var(--glass2);text-shadow:none;font-size:10.5px;letter-spacing:.2em;text-transform:uppercase;color:var(--ink3);margin-bottom:4px}
+#chips{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-bottom:12px;opacity:0;pointer-events:none;transform:translateY(6px);transition:opacity .35s,transform .35s}
+#cmd:focus-within #chips,#cmd.chipsOn #chips{opacity:1;pointer-events:auto;transform:none}
+/* While a card is open her reply sits right above the typing bar and keeps to one line, so every card can end clear of it (SPEC C22) */
+body.panelOpen #chips{display:none}
+body.panelOpen #reply{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#chips button{padding:7px 13px;border-radius:999px;font-size:12.5px;color:var(--ink2);background:rgba(16,20,28,.28);border:1px solid var(--edge2);transition:all .25s}
+#chips button:hover{color:var(--ink);border-color:var(--edge);background:rgba(255,255,255,.08)}
+#bar{--glass:var(--glass2);display:flex;align-items:center;gap:8px;padding:7px 7px 7px 8px;border-radius:999px}
+#bar input{flex:1;min-width:0;background:none;border:0;outline:0;color:var(--ink);font:inherit;font-size:16px;font-weight:300;padding:10px 6px}
+#bar input::placeholder{color:rgba(243,245,248,.72)}
+.ib{width:42px;height:42px;border-radius:50%;display:grid;place-items:center;flex:none;color:var(--ink2);transition:all .25s}
+.ib:hover{color:var(--ink);background:rgba(255,255,255,.08)}
+#mic.on{color:#071014;background:#8ff0d8;box-shadow:0 0 0 6px rgba(143,240,216,.18),0 0 24px rgba(143,240,216,.5)}
+#voice.on{color:var(--ink);background:rgba(255,255,255,.12)}
+#send{background:rgba(255,255,255,.12);color:var(--ink)}
+
+
+#panel{position:fixed;right:28px;top:112px;max-height:calc(100vh - 266px);width:400px;border-radius:22px;padding:28px 28px 22px;transform:translateX(440px);opacity:0;transition:transform .7s cubic-bezier(.2,.75,.2,1),opacity .5s;display:flex;flex-direction:column;overflow:hidden}
+#panel:not(.open){pointer-events:none} /* a closed card is invisible and must not catch clicks (the wide ones stay partly on screen) */
+#panel.open{transform:none;opacity:1}
+#panel[data-tool='']{--glass:var(--glass2)} /* a section's card lies on the film itself; a tool's card keeps its see-through glass (CL-188) */
+#panel{scrollbar-color:rgba(139,147,255,.28) transparent} /* every list in it: the dark bar of her other cards (--line-strong in her-cards.css) */
+#panel .x{position:absolute;right:14px;top:14px}
+#panel .grp{display:flex;align-items:center;gap:9px;font-size:10.5px;letter-spacing:.2em;text-transform:uppercase;color:var(--ink2)}
+#panel .grp i{width:7px;height:7px;border-radius:50%;background:var(--c);box-shadow:0 0 10px var(--c)}
+#panel h2{font-size:30px;font-weight:300;letter-spacing:-.005em;margin:12px 0 4px;line-height:1.15}
+#panel .where{font-size:13px;color:var(--ink3);margin-bottom:18px}
+#panel .body{flex:1;overflow-y:auto;scrollbar-width:thin;padding-right:4px}
+#panel p{font-size:15px;line-height:1.6;font-weight:300;color:rgba(243,245,248,.86)}
+#panel h3{font-size:10.5px;letter-spacing:.2em;text-transform:uppercase;color:var(--ink3);font-weight:500;margin:24px 0 10px}
+#panel .links{display:flex;flex-wrap:wrap;gap:8px}
+#panel .links button{display:flex;align-items:center;gap:8px;padding:7px 12px;border-radius:999px;font-size:12.5px;border:1px solid var(--edge);background:rgba(255,255,255,.04);transition:all .25s}
+#panel .links button:hover{background:rgba(255,255,255,.12)}
+#panel .links button i{width:6px;height:6px;border-radius:50%;background:var(--c)}
+#panel .note{font-size:11.5px;color:var(--ink3);margin-top:16px;padding-top:14px;border-top:1px solid var(--edge2);line-height:1.5}
+.sample{display:inline-block;font-size:9.5px;letter-spacing:.2em;text-transform:uppercase;color:#ffd59a;border:1px solid rgba(255,213,154,.35);padding:2px 7px;border-radius:999px;margin-left:8px;vertical-align:middle}
+.row{display:flex;gap:14px;padding:12px 0;border-bottom:1px solid var(--edge2);align-items:flex-start}
+.row:last-child{border-bottom:0}
+.row .tm{width:52px;flex:none;font-size:14px;font-variant-numeric:tabular-nums;color:var(--ink);font-weight:400}
+.row .tm small{display:block;font-size:11px;color:var(--ink3)}
+.row .tx{flex:1;font-size:14.5px;font-weight:300;line-height:1.4}
+.row .tx small{display:block;font-size:12px;color:var(--ink3);margin-top:2px}
+.bar2{width:2px;align-self:stretch;border-radius:2px;background:var(--c)}
+.chk{width:18px;height:18px;border-radius:6px;border:1px solid rgba(255,255,255,.35);flex:none;margin-top:1px;display:grid;place-items:center;transition:all .25s}
+.chk.on{background:#9ff0d8;border-color:#9ff0d8}
+.chk.on::after{content:"";width:8px;height:4px;border-left:1.5px solid #0a1a16;border-bottom:1.5px solid #0a1a16;transform:rotate(-45deg) translate(1px,-1px)}
+.done .tx{color:var(--ink3);text-decoration:line-through;text-decoration-color:rgba(255,255,255,.3)}
+.fld{display:flex;gap:8px;margin-top:12px}
+.fld input{flex:1;min-width:0;background:rgba(255,255,255,.05);border:1px solid var(--edge2);border-radius:12px;color:var(--ink);font:inherit;font-size:14px;padding:10px 12px;outline:0}
+.fld input:focus{border-color:var(--edge)}
+.fld button{padding:0 14px;border-radius:12px;background:rgba(255,255,255,.1);font-size:13px}
+.av{width:36px;height:36px;border-radius:50%;flex:none;display:grid;place-items:center;font-size:13px;font-weight:500;background:linear-gradient(135deg,rgba(120,220,180,.35),rgba(60,120,140,.35));border:1px solid var(--edge)}
+.bub{max-width:82%;padding:9px 12px;border-radius:14px;font-size:14px;font-weight:300;line-height:1.4;margin:6px 0;background:rgba(255,255,255,.07)}
+.bub.me{margin-left:auto;background:rgba(120,220,180,.16)}
+.bub small{display:block;font-size:10.5px;color:rgba(243,245,248,.78);margin-top:3px;text-align:right}
+/* the wide card: WhatsApp and Calendar, like her full screens (SPEC C31, C32); clear of the menu, the pill and the typing bar */
+#panel.wide{height:calc(100vh - 258px);top:104px} /* ends 6 px above her one-line reply (SPEC C22) */
+#panel.full{left:262px;right:28px;width:auto}
+.gnWrap{flex:1;overflow-y:auto;scrollbar-width:thin;padding-right:4px;min-height:0}
+.gn{margin:6px 0 0;padding:6px 26px 20px;border-radius:16px;background:#202124;color:#e8eaed}
+#panel .gn-tabs,#panel .gn-cats{display:flex;gap:6px;flex-wrap:wrap;border-bottom:1px solid rgba(255,255,255,.1)}
+#panel .gn-cats{margin-bottom:6px}
+#panel .gn-tab{padding:12px 10px 10px;font-size:14px;color:#bdc1c6;border-bottom:3px solid transparent;margin-bottom:-1px}
+#panel .gn-cats .gn-tab{font-size:12.5px;padding:10px 8px 8px}
+#panel .gn-tab.on{color:#8ab4f8;border-bottom-color:#8ab4f8}
+#panel .gn-h{font-size:24px;font-weight:300;color:#e8eaed;margin:18px 0 12px;letter-spacing:0;text-transform:none}
+#panel .gn-story{background:#2a2b2e;border-radius:14px;padding:16px 18px;margin-bottom:12px}
+#panel .gn-topic{font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:#9aa0a6;margin-bottom:6px}
+#panel .gn-head{display:block;font-size:20px;line-height:1.3;color:#e8eaed;text-decoration:none}
+#panel .gn-lead{display:flex;align-items:center;gap:12px;margin-top:8px;font-size:12.5px;color:#9aa0a6}
+#panel .gn-src{display:flex;align-items:center;gap:7px;font-size:12.5px;color:#bdc1c6}
+#panel .gn-mark{width:16px;height:16px;border-radius:50%;background:#5f6368;color:#fff;font-style:normal;font-size:9px;display:grid;place-items:center}
+#panel .gn-related{list-style:none;margin:14px 0 10px;padding:12px 0 0;border-top:1px solid rgba(255,255,255,.1);display:grid;grid-template-columns:repeat(3,1fr)}
+#panel .gn-rel{padding:0 14px;border-left:1px solid rgba(255,255,255,.1);display:flex;flex-direction:column;gap:6px}
+#panel .gn-rel:first-child{padding-left:0;border-left:0}
+#panel .gn-rel-title{font-size:13.5px;line-height:1.35;color:#8ab4f8;text-decoration:none}
+#panel .gn-more{display:inline-block;padding:7px 14px;border:1px solid rgba(255,255,255,.2);border-radius:999px;font-size:13px;color:#8ab4f8;text-decoration:none}
+#panel .gn-follow{display:flex;flex-wrap:wrap;gap:8px;align-items:center}.gn-follow b{width:100%;font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:#9aa0a6;margin-top:8px}.gn-follow span{padding:6px 12px;border-radius:999px;background:#2a2b2e;font-size:13px}
+#panel.mid{left:262px;right:28px;width:min(1040px,calc(100vw - 290px));margin:0 auto}
+#panel.wide:not(.open){transform:translateX(110%)}
+#panel.wide h2{margin-top:8px}
+#panel .empty{font-size:13px;color:var(--ink3);padding:14px 2px}
+#panel .ib.sm{width:24px;height:24px;display:inline-grid;place-items:center;vertical-align:middle;margin-left:4px;opacity:.75}
+#panel .ib.sm:hover{opacity:1}
+.waWrap{display:grid;grid-template-columns:300px 1fr;gap:0;overflow:hidden !important;padding-right:0 !important;border-top:1px solid var(--edge2);min-height:0}
+.waList{overflow-y:auto;scrollbar-width:thin;border-right:1px solid var(--edge2);padding:6px 8px 6px 0}
+.waRow{display:flex;align-items:center;gap:11px;width:100%;text-align:left;padding:7px 10px;border-radius:12px;transition:background .2s}
+.waRow:hover{background:rgba(255,255,255,.06)}
+.waRow.on{background:rgba(142,230,168,.14)}
+.av{width:36px;height:36px;border-radius:50%;flex:none;display:grid;place-items:center;font-size:12.5px;font-weight:600;letter-spacing:.04em;background:rgba(142,230,168,.18);color:#c9f5d6}
+.waRow .wm{flex:1;min-width:0;display:flex;flex-direction:column}
+.waRow .wm b{font-weight:500;font-size:14px}
+.waRow .wm span{font-size:12.5px;color:var(--ink3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:2px}
+.waRow.new .wm span{color:var(--ink)}
+.waRow .ws{display:flex;flex-direction:column;align-items:flex-end;gap:4px;flex:none}
+.waRow .wt{font-size:11px;color:var(--ink3);font-variant-numeric:tabular-nums}
+.waRow.new .wt{color:#3ccf6e}
+.waRow.on .wm span,.waRow.on .wt{color:rgba(243,245,248,.78)}
+.wb{min-width:18px;height:18px;padding:0 5px;border-radius:9px;background:#3ccf6e;color:#06140b;font-size:11px;font-weight:600;display:grid;place-items:center}
+.waConv{display:flex;flex-direction:column;min-height:0;padding-left:18px}
+.waHead{display:flex;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid var(--edge2)}
+.waHead .who{flex:1;min-width:0}
+.waHead .who b{font-weight:500;font-size:15px}
+.waHead .lang{font-size:12px;color:var(--ink3);margin-top:1px}
+.waMsgs{flex:1;overflow-y:auto;scrollbar-width:thin;padding:10px 6px 10px 0;display:flex;flex-direction:column}
+.waMsgs .bub{max-width:70%;margin:4px 0}
+.waMsgs .bub:not(.me){margin-right:auto}
+.waMsgs .bub.me{margin-left:auto}
+.bub.ph{font-style:italic;color:var(--ink2)}
+.waReply{display:flex;align-items:center;gap:8px;padding-top:10px;border-top:1px solid var(--edge2)}
+.waReply input{flex:1;min-width:0;background:rgba(255,255,255,.05);border:1px solid var(--edge2);border-radius:12px;color:var(--ink);font:inherit;font-size:14px;padding:10px 12px;outline:0}
+.waReply input:focus{border-color:var(--edge)}
+.waReply .cnt{font-size:11px;color:var(--ink3);font-variant-numeric:tabular-nums;flex:none}
+.waReply .cnt.limit{color:#ff7a7a}
+.waReply.failed input{border-color:#ff7a7a}.waReply button:disabled{opacity:.5}
+.waReply button{padding:10px 16px;border-radius:12px;background:rgba(142,230,168,.2);font-size:13px}
+.calTop{display:flex;align-items:center;gap:8px;margin-top:8px}
+.calTop h2{margin:0 6px !important;font-size:26px !important;min-width:0}
+.calTop .gap{flex:1}
+.cs{min-width:32px;height:32px;padding:0 10px;border-radius:10px;border:1px solid var(--edge2);background:rgba(255,255,255,.05);font-size:16px;line-height:1}
+.cs.tb{font-size:12.5px;letter-spacing:.04em}
+.cs:hover:not(:disabled){background:rgba(255,255,255,.12)}
+.cs:disabled{opacity:.35;cursor:default}
+.calWrap{display:grid;grid-template-columns:1fr 300px;gap:20px;overflow:hidden !important;padding-right:0 !important;min-height:0}
+.calGrid{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;min-height:0}
+.calGrid .dow{font-size:10.5px;letter-spacing:.2em;color:var(--ink3);text-align:center;padding:2px 0 4px}
+.cd{border-radius:10px;background:rgba(255,255,255,.035);padding:4px 5px;display:flex;flex-direction:column;gap:2px;min-height:0;overflow:hidden;cursor:pointer;transition:background .2s}
+.cd:hover{background:rgba(255,255,255,.08)}
+.cd.blank{background:none;cursor:default}
+.cd.today{box-shadow:inset 0 0 0 1.5px #9fd0ff}
+.cd.today .cn{background:#9fd0ff;color:#071422}
+.cd.picked{background:rgba(159,208,255,.14)}
+.cn{align-self:flex-start;min-width:22px;height:22px;padding:0 5px;border-radius:11px;font-size:12px;font-variant-numeric:tabular-nums}
+.cn:hover{background:rgba(255,255,255,.15)}
+.cc{display:block;width:100%;text-align:left;font-size:11.5px;line-height:1.3;padding:2px 5px;border-radius:5px;background:rgba(159,208,255,.16);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cc b{font-weight:600;margin-right:4px;font-variant-numeric:tabular-nums}
+.cc.past{opacity:.45}
+.cc.more{background:none;color:var(--ink2)}
+.calSide{overflow-y:auto;scrollbar-width:thin;border-left:1px solid var(--edge2);padding-left:16px;min-height:0}
+.calSide .ch{display:flex;justify-content:space-between;align-items:center;font-size:10.5px;letter-spacing:.2em;text-transform:uppercase;color:var(--ink3);margin:2px 0 6px}
+.calSide .lnk{font-size:11px;letter-spacing:.1em;color:var(--ink2);text-transform:uppercase}
+.row.ev{width:100%;text-align:left}
+.row.ev:hover .tx{text-decoration:underline;text-underline-offset:3px;text-decoration-color:rgba(255,255,255,.3)}
+.row.ev.past{opacity:.5}
+.addEv{margin-top:10px;width:100%;padding:9px;border-radius:12px;border:1px dashed var(--edge);font-size:13px;color:var(--ink2)}
+.calForm{display:flex;flex-direction:column;gap:9px}
+.calForm label{display:flex;flex-direction:column;gap:4px;font-size:10.5px;letter-spacing:.16em;text-transform:uppercase;color:var(--ink3)}
+.calForm label.ck{flex-direction:row;align-items:center;gap:8px;letter-spacing:.06em;text-transform:none;font-size:13px;color:var(--ink2)}
+.calForm input:not([type=checkbox]),.calForm textarea{background:rgba(255,255,255,.05);border:1px solid var(--edge2);border-radius:10px;color:var(--ink);font:inherit;font-size:14px;letter-spacing:0;text-transform:none;padding:8px 10px;outline:0;color-scheme:dark}
+/* Notes pulled taller by its corner takes the room that is left in the column, never that of the red line and the buttons */
+.calForm{max-height:100%}
+.calForm label:has(textarea){min-height:70px}
+.calForm textarea{min-height:52px;resize:vertical}
+.calForm .err{flex:none}
+.calForm .ck input{color-scheme:dark;accent-color:#9fd0ff} /* the box itself: dark, and the calendar's blue when ticked; the browser draws the tick and the focus ring to suit */
+.calForm input:disabled{opacity:.35}
+.calForm .two{display:grid;grid-template-columns:1fr 78px;gap:8px}
+.calForm .err{font-size:12.5px;color:#ff9a9a;min-height:0}
+.calForm .acts{display:flex;gap:6px;flex-wrap:wrap} /* 6: "Press again to delete" stays in the row of Save and Cancel */
+.calForm .acts button{padding:8px 14px;border-radius:10px;background:rgba(255,255,255,.08);font-size:13px}
+.calForm .acts .pri{background:rgba(159,208,255,.25)}
+.calForm .acts .del{margin-left:auto;color:#ff9a9a}
+/* the form of a repeating event has one line more: closer together, so its buttons stay in the column, also under a refusal */
+.calForm:has(> .where){gap:6px}
+.calForm:has(> .where) label:not(.ck){gap:2px}
+.calForm:has(> .where) input:not([type=checkbox]),.calForm:has(> .where) textarea{padding-top:7px;padding-bottom:7px}
+#panel .calForm > .where{margin-bottom:0}
+.tk .tx{padding-top:1px;cursor:pointer}
+.tk.done .tx{text-decoration:line-through;color:var(--ink3)}
+.tka{display:flex;gap:2px;flex:none;opacity:.55;transition:opacity .2s}
+.tk:hover .tka,.tka:focus-within{opacity:1}
+.tkb{width:26px;height:26px;border-radius:8px;display:grid;place-items:center}
+.tkb:hover{background:rgba(255,255,255,.1)}
+.tkEdit{flex:1;min-width:0;background:rgba(255,255,255,.06);border:1px solid var(--edge);border-radius:8px;color:var(--ink);font:inherit;font-size:14px;padding:6px 8px;outline:0}
+.tkev .calm{flex:none;width:18px;display:grid;place-items:center;color:#9fd0ff;margin-top:1px}
+.undo{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:10px;padding:9px 12px;border-radius:12px;background:rgba(255,213,154,.1);border:1px solid rgba(255,213,154,.3);font-size:13px}
+.undo[hidden]{display:none}
+.undo button{font-weight:600;color:#ffd59a;letter-spacing:.06em}
+.draft{border:1px dashed rgba(255,213,154,.45)}
+/* ---- try-out copy: Home, Khadijah's pill, the System readout, the Today band (SPEC C15 to C22) ---- */
+#planet{display:none !important}
+#brand{display:none !important}
+#pill{position:fixed;right:28px;top:22px;width:300px;height:74px;border-radius:999px;display:flex;align-items:center;gap:13px;padding:8px 20px 8px 9px;--sc:rgb(139,147,255)}
+#pill .pf{width:56px;height:56px;border-radius:50%;overflow:hidden;flex:none;position:relative;background:radial-gradient(circle at 50% 38%,rgba(255,255,255,.16),rgba(255,255,255,.03));box-shadow:0 0 0 1.5px var(--sc),0 0 16px -2px var(--sc);transition:box-shadow .5s}
+#pill .pf video{position:absolute;left:50%;top:50%;width:132%;height:auto;transform:translate(-50%,-47%)}
+/* Her second look (R-SCR-85, C71, her-planet.js): the planet fills the face circle; #pill.her-look-planet swaps the looks with a fade. */
+#pill .pf video,#pill .pf canvas.kf-vid{transition:opacity .45s}
+#pill .pf canvas.her-planet{position:absolute;left:0;top:0;width:100%;height:100%;min-width:0;flex:none;opacity:0;pointer-events:none;transition:opacity .45s}
+#pill.her-look-planet .pf canvas.her-planet{opacity:1}
+#pill.her-look-planet .pf video,#pill.her-look-planet .pf canvas.kf-vid{opacity:0 !important} /* face-live.js writes the live canvas's opacity inline */
+/* A copy made by Setup: the assistant's photo (template.js) fills the face circle, over the planet; the G key shows one and hides the other. */
+#pill .pf img.tpl-face{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;border-radius:50%;transition:opacity .45s}
+#pill.her-look-planet .pf img.tpl-face{opacity:0}
+#pill.tpl-photo:not(.her-look-planet) .pf canvas.her-planet,#pill.tpl-photo .pf video{opacity:0 !important}
+#pill .pt{flex:1;min-width:0}
+#pill .pn{font-size:10px;letter-spacing:.42em;color:var(--ink2)}
+#pill .ps{display:flex;align-items:center;gap:10px;margin-top:3px}
+#pill .ps b{font-size:14.5px;font-weight:600;letter-spacing:.14em;color:var(--sc);text-shadow:0 0 12px var(--sc);transition:color .4s}
+#pill.thinking .ps b{animation:pthink 2.4s ease-in-out infinite}
+@keyframes pthink{0%,100%{opacity:.5}50%{opacity:1}}
+#pill canvas{flex:1;min-width:0;width:80px;height:20px}
+#pill .pm{font-size:11px;color:var(--ink2);margin-top:3px;letter-spacing:.04em;white-space:nowrap}
+body.cb-chat #pill .sample{display:none} /* her real chat path is live (bridge-chat.js) */
+/* attached but her server is not answering (bridge-chat.js cb-wait): say so, never a sample "LISTENING · voice ready" */
+body.cb-wait #pill .sample, body.cb-wait #pillWave{display:none}
+body.cb-wait #pill .ps b{font-size:0;--sc:rgba(255,255,255,.45)}
+body.cb-wait #pill .ps b::after{content:'OFFLINE';font-size:14.5px}
+body.cb-wait #pill .pm{font-size:0}
+body.cb-wait #pill .pm::after{content:'Not connected';font-size:11px}
+/* the warnings around her (bridge-her.js), as her globe's red moons */
+#pill{--her-red:#ff2244}
+#pill.cb-her-warn .pf{box-shadow:0 0 0 2.5px var(--her-red),0 0 16px 1px var(--her-red);animation:herwarn 2.4s ease-in-out infinite}
+@keyframes herwarn{0%,100%{box-shadow:0 0 0 2.5px var(--her-red),0 0 10px 0 var(--her-red)}50%{box-shadow:0 0 0 2.5px var(--her-red),0 0 22px 4px var(--her-red)}}
+#cbHerWarn{position:absolute;right:16px;top:calc(100% - 4px);display:flex;align-items:center;gap:5px;white-space:nowrap}
+#cbHerWarn .w{font:600 10px/14px Consolas,'Segoe UI',monospace;letter-spacing:.08em;color:#ffd9de;background:rgba(40,6,12,.9);border:1px solid var(--her-red);border-radius:999px;padding:0 7px;box-shadow:0 0 10px -2px var(--her-red)}
+#cbHerWarn .w.mic{font-size:12px;line-height:16px;padding:0 9px;color:#fff}
+#cbHerFlash{position:fixed;inset:0;pointer-events:none;z-index:60;opacity:0;box-shadow:inset 0 0 160px 40px rgba(255,34,68,.75)}
+#cbHerFlash.on{animation:herflash 1.5s ease-in-out}
+@keyframes herflash{0%,33%,66%,100%{opacity:0}16%,50%,83%{opacity:1}}
+@media (prefers-reduced-motion:reduce){#pill.cb-her-warn .pf{animation:none}#cbHerFlash.on{animation:none}#toolbg img{animation:none;transform:scale(1.08)} /* the picture behind a tool stands still, as large as it drifts; a changed list keeps its lit edges */
+#menu button.blink{animation:none;border-top-color:rgba(255,255,255,.7);border-right-color:rgba(255,255,255,.7);border-bottom-color:rgba(255,255,255,.7)}}
+#topmid{position:fixed;left:260px;right:344px;top:30px;display:flex;flex-direction:column;align-items:center;gap:10px;pointer-events:none}
+#topmid>*{pointer-events:auto}
+#sys{background:linear-gradient(180deg,rgba(255,255,255,.26) 0,rgba(255,255,255,.06) 12px,rgba(255,255,255,0) 34px),var(--glass);display:flex;align-items:center;gap:15px;padding:6px 16px;border-radius:999px;font-size:10.5px;letter-spacing:.12em;color:rgba(243,245,248,.95);white-space:nowrap}
+#sys.hk-d4{--glass:var(--glass2)} /* two rows: the upper one stands in the bright part of the sheen */
+#sys span b{font-weight:500;color:var(--ink);letter-spacing:.02em;margin-left:6px}
+#sys .sample{margin-left:0}
+#sysV,#sysB{display:flex;align-items:center;gap:inherit}
+#sysB:empty{display:none} /* the Bluetooth batteries (bridge-her.js), hidden while none is shown */
+/* the date and clock at the readout's right end, as on her real screen (SPEC C29) */
+#sys .clk{display:flex;align-items:baseline;gap:10px;padding-left:15px;border-left:1px solid var(--edge)}
+#sys .clk small{font-size:10.5px;letter-spacing:.14em}
+#sys .clk b{font-size:15px;font-weight:500;color:var(--ink);letter-spacing:.06em;font-variant-numeric:tabular-nums}
+#homeHead{position:fixed;left:44px;bottom:212px;text-shadow:0 2px 24px rgba(0,0,0,.55)}
+#homeHead .o{font-size:10.5px;letter-spacing:.42em;text-transform:uppercase;color:var(--ink2)}
+#homeHead .a{font-family:var(--serif);font-size:clamp(30px,2.6vw,44px);line-height:1.06;margin-top:8px}
+#homeHead .b{font-family:var(--serif);font-style:italic;font-size:clamp(14px,1.05vw,17px);color:rgba(243,245,248,.8);margin-top:4px}
+/* the template's link to the sample video, beside the word Home (template.js); it only exists in the template */
+/* a template section with no node in it yet */
+#panel .tiles .empty{color:var(--ink2);font-size:14px;padding:4px 2px 10px}
+#homeHead .tplLink{margin-left:18px;letter-spacing:.2em;font-size:10px;color:var(--ink);text-decoration:none;border-bottom:1px solid rgba(243,245,248,.45);padding-bottom:1px;pointer-events:auto;cursor:pointer}
+#homeHead .tplLink:hover,#homeHead .tplLink:focus-visible{border-bottom-color:#fff;color:#fff;outline:none}
+#hpins{position:fixed;inset:0;pointer-events:none;transition:opacity .6s}
+.pin.fx .hit{display:none}
+.hgroup{position:absolute;left:0;top:0;width:0;height:0;opacity:0;will-change:transform,opacity}
+.hpin{position:absolute;left:var(--dx);top:var(--dy);width:0;height:0}
+.hpin .dot{position:absolute;left:-7px;top:-7px;width:14px;height:14px;border-radius:50%;background:var(--c);box-shadow:0 0 0 3px rgba(255,255,255,.55),0 0 14px var(--c);transition:transform .25s}
+/* the name's middle is on its dot at every letter size; by margins, as a chosen name is lifted by transform */
+.hpin .tag{position:absolute;left:14px;top:0;bottom:0;height:fit-content;margin:auto 0;white-space:nowrap;padding:7px 13px 7px 12px;border-radius:10px;font-size:clamp(13px,.55vw,20px);pointer-events:none;border:1px solid rgba(255,255,255,.24);border-left:3px solid var(--c);background:linear-gradient(180deg,rgba(255,255,255,.26) 0,rgba(255,255,255,.06) 12px,rgba(255,255,255,0) 34px),var(--glass);box-shadow:0 8px 20px rgba(0,0,0,.34),inset 0 1px 0 rgba(255,255,255,.32);transition:transform .25s,background .25s}
+.hpin .tag b{font-weight:500}
+
+.hgroup.live .hpin .tag{pointer-events:auto;cursor:pointer}
+.hpin.sel .dot{transform:scale(1.35)}
+.hpin.sel .tag{transform:translateY(-2px);background:linear-gradient(180deg,rgba(255,255,255,.4) 0,rgba(255,255,255,.14) 12px,rgba(255,255,255,.04) 34px),var(--glass2);border-color:rgba(255,255,255,.5);border-left-color:var(--c)}
+.hpin.is-limit .dot{box-shadow:0 0 0 2px rgba(255,90,110,.6),0 0 16px 3px rgba(255,90,110,.45)} /* her Claude limit at 90% or more (bridge-home.js) */
+#peek{position:fixed;left:0;top:0;width:248px;border-radius:14px;overflow:hidden;border:1px solid rgba(255,255,255,.3);box-shadow:0 18px 40px rgba(0,0,0,.5);opacity:0;pointer-events:none;transition:opacity .25s}
+#peek.on{opacity:1}
+#peek video{width:100%;height:140px;object-fit:cover;display:block;background:#0b0f16}
+#peek p{padding:8px 12px 9px;font-size:12px;color:var(--ink2);background:rgba(12,16,24,.88)}
+#peek p b{display:block;font-size:13.5px;font-weight:500;color:var(--ink)}
+#cards{position:fixed;left:430px;right:28px;bottom:206px;display:flex;justify-content:center;gap:12px;pointer-events:none}
+#cards .hc{pointer-events:auto}
+body.intro #cards .hc{pointer-events:none !important}
+.hc{width:150px;border-radius:12px;overflow:hidden;text-align:left;transition:transform .3s cubic-bezier(.2,.7,.2,1),border-color .3s,box-shadow .3s;padding:0}
+.hc video{width:100%;height:84px;object-fit:cover;display:block;background:#0b0f16}
+.hc p{padding:7px 10px 8px;font-size:12px;font-weight:600;border-top:3px solid var(--c)}
+.hc p small{display:block;font-weight:400;color:var(--ink2);font-size:10.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.hc:hover{transform:translateY(-8px) scale(1.06);border-color:rgba(255,255,255,.45);box-shadow:0 14px 30px rgba(0,0,0,.5)}
+.homeOnly{transition:opacity .6s}
+body:not(.home) .homeOnly{display:none !important}
+body.home #place{display:none}
+body.panelOpen #hpins{opacity:0 !important;pointer-events:none}
+body.panelOpen #homeHead{opacity:0 !important;pointer-events:none !important}
+body.panelOpen #hpins *{pointer-events:none !important}

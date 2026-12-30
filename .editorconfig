@@ -1,0 +1,19 @@
+# Added 08-OCT-26 (review row 3, finding #107). Editors that honour this file save new text as UTF-8 / LF.
+root = true
+
+[*]
+charset = utf-8
+end_of_line = lf
+insert_final_newline = true
+trim_trailing_whitespace = true
+indent_style = space
+indent_size = 4
+
+[*.{js,mjs,json,css,html}]
+indent_size = 4
+
+[*.md]
+trim_trailing_whitespace = false
+
+[*.{bat,cmd,ps1}]
+end_of_line = crlf

@@ -1,0 +1,43 @@
+# Where your assistant keeps things
+
+Purpose: tell you which files your assistant writes, where they are, and which you may delete.
+Owner: the owner. Version 0.1.4 (0.1.4: a `.part` file that can stay in the media folder, 2026-12-26; 0.1.2: the folder list brought up to date, 2026-11-26; 0.1.1: agreed by the owner, 2026-11-02). Date: 2026-12-26.
+
+Everything is inside your assistant's folder, `<your assistant's folder>`.
+
+The videos and pictures the home screen plays are in the `home-media` folder inside your assistant's folder. The setting `home_media_live_dir` in `data\config.json` can point it at another folder instead; to go back, remove that line and restart your assistant. If Settings or Setup is closed while a backdrop is being made, a file with `.part` in its name can stay in that folder. It is never played. You can delete it once Settings is closed.
+
+When your assistant saves a file, it writes it to a temporary file first and then swaps it in. A crash cannot leave half a file.
+
+## What is where
+
+| What | Where | Notes |
+|---|---|---|
+| Your assistant's settings | `data\config.json` | Yours. Do not paste it anywhere. |
+| Your tasks | `user-tasks\Tasks.md` | Yours. |
+| Your notes | `data\notes` | Yours. Notes saved with "remember that" are in `captures`. |
+| What your assistant heard when you wake it | `data\activation-heard.txt` | Keeps the newest 200 lines. Shows how your assistant mishears you. |
+| Web search count | `data\tavily-usage.json` | Holds only the month and the count. |
+| Your assistant's listening model | `data\whisper-models` | About 460 MB. Downloaded the first time you use it. |
+| Your assistant's voice sample | `voice\personal-voice` | `sample.wav` and `sample.txt`. Kept out of Git. |
+| Your assistant's pictures and face video | `frontend\backgrounds`, `frontend\logos`, `frontend\faces` | Kept out of Git. |
+| Your WhatsApp names and reply languages | `data\wa-contacts.json`, `data\wa-lang.json` | Yours. Do not delete the names. |
+| Your trusted network devices | `C:\ProgramData\NetworkDoctor\known-devices.txt` | Network Doctor's own file. Without it every device looks new. |
+| Your saved missions | `data\missions.json` | Yours. |
+| What you follow in Google News | `data\google-news-follow.json` | Yours. |
+| The exchange-rate history (the pair you chose at Setup, if any) | `data\fx-history.json` | Built again if deleted. |
+| The morning brief and patch check records | `data\briefing_state.json`, `data\patch-check-state.json`, `data\patch-check-history.json`, `data\patch-snapshots`, `data\patch-update-notice.json` | Built again if deleted. |
+| Your assistant's log | `logs\assistant_server.log` | See below. |
+
+## The log
+
+The log keeps a copy of everything the server prints. It helps you find out what went wrong after a restart.
+
+- When it reaches 5 MB, it is renamed and a new one starts.
+- Three older logs are kept. The oldest is dropped.
+
+**Safe to delete:** yes. Stop your assistant first. Your assistant makes a new one.
+
+## Do not delete
+
+Do not delete your notes, your tasks file, your settings, your assistant's voice sample or its pictures, unless you mean to. They are yours, and some cannot be remade from the project.

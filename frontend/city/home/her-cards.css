@@ -1,0 +1,264 @@
+/* Her card and Great Debate dock inside The City. Purpose: her real cards (cards.js, card-system.js) keep their own look,
+   and nothing of hers reaches The City's frame. Built from frontend/style.css by the integration (2026-11-15): her tokens,
+   primitives, dock, card pieces and Google News card, every rule scoped to #card-panel / #debate-panel. Owner: the owner. */
+:is(#card-panel, #debate-panel) {
+    color-scheme: dark;
+
+    /* Stacking order (always use these tokens). */
+    --z-bg: 0;
+    --z-scene: 1;
+    --z-panel: 2;
+    --z-face: 3;
+    --z-ui: 10;
+    --z-wa: 20;
+    --z-overlay: 100;
+    --z-hud: 30;
+    --z-home-words: 5;
+    --z-under: -1;
+
+    --bg: #081e29;
+    --surface: #0a212d;
+    --raised: #123642;
+    --line: rgba(255, 255, 255, 0.09);
+    --line-strong: rgba(var(--accent-rgb), 0.28);
+
+    --text: #f4fbfc;
+    --text-2: rgba(220, 247, 250, 0.66);
+    --text-3: rgba(220, 247, 250, 0.42);
+
+    --accent-rgb: 139, 147, 255;
+    --accent: rgb(var(--accent-rgb));
+    --accent-soft: rgba(var(--accent-rgb), 0.14);
+    --ok: #6ecb9e;
+    --warn: #e8b05a;
+    --bad: #ff5a6e;
+
+    /* Glass is tint only. These are the dials. */
+    --glass: rgba(8, 30, 41, 0.66);
+    --glass-clear: rgba(8, 30, 41, 0.44);
+    --glass-edge: rgba(var(--accent-rgb), 0.2);
+    --glass-bg: var(--glass);
+    --glass-clear-bg: var(--glass-clear);
+    --glass-bar-bg: rgba(13, 22, 34, 0.5);
+    --glass-panel-bg: rgba(8, 30, 41, 0.86);
+
+    --r: 10px;
+    --r-sm: 6px;
+    --gap: 14px;
+    --font: 'DM Sans', 'Segoe UI', system-ui, -apple-system, sans-serif;
+    --mono: 'JetBrains Mono', ui-monospace, 'Cascadia Mono', Consolas, monospace;
+
+    --menu-w: 212px;
+    --panel-w: 344px;
+    --top-h: clamp(28px, 1.8vw, 40px); /* the top bar grows with the window: a slim strip, 28px on a small one; 56px from 2200 px wide */
+    --dock-h: 96px; /* the bottom dock: the events row above the command box */
+    --gv-list-w: 250px; /* the group view's node list; the dock (card, Great Debate) starts beside it */
+    --wa: #25d366;
+    --globe: #4aa3ff;
+    --t: 160ms; /* the only transition length */
+    --boot-dim: 0.22;
+}
+/* ---------- shared primitives ---------- */
+:is(#card-panel, #debate-panel) .mono {
+    font-family: var(--mono);
+}
+:is(#card-panel, #debate-panel) .caps {
+    text-transform: uppercase;
+    letter-spacing: 0.12em;
+    font-size: 11px;
+    color: var(--text-2);
+    font-family: var(--mono);
+}
+:is(#card-panel, #debate-panel) .muted {
+    color: var(--text-2);
+}
+:is(#card-panel, #debate-panel) .faint {
+    color: var(--text-3);
+}
+:is(#card-panel, #debate-panel) .glass {
+    background: var(--glass-bg);
+    border: 1px solid var(--glass-edge);
+    border-radius: var(--r);
+}
+:is(#card-panel, #debate-panel) .glass-clear {
+    background: var(--glass-clear-bg);
+}
+:is(#card-panel, #debate-panel) .kv {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    gap: 6px 16px;
+    margin: 0;
+}
+:is(#card-panel, #debate-panel) .kv dt {
+    color: var(--text-2);
+}
+:is(#card-panel, #debate-panel) .kv dd {
+    margin: 0;
+    text-align: right;
+    font-family: var(--mono);
+}
+:is(#card-panel, #debate-panel) .pill {
+    display: inline-block;
+    padding: 1px 8px;
+    border: 1px solid var(--line-strong);
+    border-radius: 999px;
+    font: 11px var(--mono);
+    color: var(--text-2);
+}
+:is(#card-panel, #debate-panel) .gdot {
+    display: inline-block;
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var(--gc, var(--accent));
+    flex: none;
+}
+:is(#card-panel, #debate-panel) .btn {
+    font: inherit;
+    color: var(--text);
+    background: var(--accent-soft);
+    border: 1px solid var(--line-strong);
+    border-radius: var(--r-sm);
+    padding: 7px 14px;
+    cursor: pointer;
+    transition: background var(--t);
+}
+:is(#card-panel, #debate-panel) .btn:hover {
+    background: rgba(var(--accent-rgb), 0.24);
+}
+:is(#card-panel, #debate-panel) .btn.ghost {
+    background: transparent;
+}
+:is(#card-panel, #debate-panel) button:focus-visible, :is(#card-panel, #debate-panel) a:focus-visible, :is(#card-panel, #debate-panel) input:focus-visible, :is(#card-panel, #debate-panel) [tabindex]:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+}
+:is(#card-panel, #debate-panel) input[type='text'], :is(#card-panel, #debate-panel) :is(.card-nd-name, .card-nd-copy) {
+    font: inherit;
+    color: var(--text);
+    background: rgba(255, 255, 255, 0.05);
+    border: 1px solid var(--line);
+    border-radius: var(--r-sm);
+    padding: 8px 10px;
+}
+:is(#card-panel, #debate-panel) * {
+    scrollbar-width: thin;
+    scrollbar-color: var(--line-strong) transparent;
+}
+:is(#card-panel, #debate-panel) ::-webkit-scrollbar {
+    width: 6px;
+    height: 6px;
+}
+:is(#card-panel, #debate-panel) ::-webkit-scrollbar-thumb {
+    background: var(--line-strong);
+    border-radius: 3px;
+}
+
+/* ===== The dock: a card (or the Great Debate panel) fills the stage beside the group's node list ===== */
+#card-panel, #debate-panel {
+    position: absolute;
+    left: calc(var(--gv-list-w) + var(--gap) * 2);
+    top: var(--gap);
+    z-index: var(--z-ui);
+    width: min(680px, calc(100% - var(--gv-list-w) - var(--gap) * 3));
+    max-height: calc(100% - var(--gap) * 2);
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    text-align: left;
+    pointer-events: auto;
+    background: var(--glass-panel-bg);
+    border-radius: var(--r);
+    transform: none;
+}
+#card-panel[data-size='wide'] {
+    width: min(1180px, calc(100% - var(--gv-list-w) - var(--gap) * 3));
+}
+#card-panel[hidden], #debate-panel[hidden] {
+    display: none;
+}
+/* A broker report: the iframe takes the report's own height once loaded (cards.js reportFrame), and the card's body scrolls it. */
+#card-body iframe {
+    display: block;
+    width: 100%;
+    height: 50vh;
+    border: none;
+    background: transparent; /* clear glass; the report's own page background is cleared in cards.js REPORT_BASE_CSS */
+}
+#card-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 10px 14px;
+    color: var(--accent);
+    font-size: 15px;
+    border-bottom: 1px solid var(--line);
+}
+#card-close, #debate-close {
+    background: none;
+    border: none;
+    color: inherit;
+    font-size: 22px;
+    line-height: 1;
+    cursor: pointer;
+}
+#card-body {
+    flex: 1;
+    min-height: 0;
+    overflow-y: auto;
+    padding: 10px 14px 12px;
+    font-size: 13px;
+    color: #cfe3f5;
+}
+#debate-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 10px 14px;
+    font-size: 15px;
+    background: rgba(25, 13, 42, 0.8);
+    color: #c98bff;
+}
+#debate-body {
+    flex: 1;
+    min-height: 0;
+    overflow-y: auto;
+    padding: 10px 14px 12px;
+    font-size: 13px;
+    color: #cfe3f5;
+}
+/* Logo chips: the card chip (#card-logo, card-system.js openPanel) and the WhatsApp chip (#wa-logo). */
+#card-logo, :is(#card-panel, #debate-panel) #wa-logo {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex: 0 0 auto;
+    border-radius: 50%;
+    background: #0a1426;
+    border: 2px solid var(--chip-ring);
+    overflow: hidden;
+}
+#card-logo {
+    --chip-ring: var(--accent);
+    width: 26px;
+    height: 26px;
+    margin-right: 8px;
+}
+:is(#card-panel, #debate-panel) #wa-logo {
+    --chip-ring: #25d366;
+    width: 22px;
+    height: 22px;
+    margin-right: 7px;
+}
+#card-logo.light {
+    background: #eef2f6;
+}
+#card-logo img, :is(#card-panel, #debate-panel) #wa-logo img {
+    width: 82%;
+    height: 82%;
+    object-fit: contain;
+}
+#card-logo + #card-title {
+    margin-right: auto;
+}
+

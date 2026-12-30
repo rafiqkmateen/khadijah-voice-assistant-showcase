@@ -1,0 +1,71 @@
+{
+ "claude-usage": {
+  "reason": "not in this package yet: the picture is retaken on a plain install"
+ },
+ "restart-claude": {
+  "reason": "not in this package: the picture shows a mark like Claude's, so it stays out"
+ },
+ "server-info": {
+  "reason": "not in this package yet: the picture is retaken on a plain install"
+ },
+ "storage-auditor": {
+  "reason": "not in this package yet: the picture is retaken on a plain install"
+ },
+ "flush-resources": {
+  "picture": "flush-resources.png"
+ },
+ "network-doctor-devices": {
+  "reason": "not in this package yet: the picture is retaken on a plain install"
+ },
+ "network-doctor": {
+  "reason": "not in this package yet: the picture is retaken on a plain install"
+ },
+ "network-doctor-fix": {
+  "reason": "not in this package yet: the picture is retaken on a plain install"
+ },
+ "your-github": {
+  "reason": "a link, not a card: it opens your own GitHub page in a new tab, so there is no card to picture"
+ },
+ "great-debate": {
+  "picture": "great-debate.png"
+ },
+ "local-llm": {
+  "reason": "not in this package yet: the picture is retaken on a plain install"
+ },
+ "reverse-engineer": {
+  "picture": "reverse-engineer.png"
+ },
+ "google-news": {
+  "reason": "not in this package yet: the picture is retaken on a plain install"
+ },
+ "ibkr-tracker": {
+  "reason": "not in this package yet: the picture is retaken on a plain install"
+ },
+ "webull-main": {
+  "reason": "not in this package yet: the picture is retaken on a plain install"
+ },
+ "webull-crypto": {
+  "reason": "not in this package yet: the picture is retaken on a plain install"
+ },
+ "portfolio-status": {
+  "reason": "not in this package yet: the picture is retaken on a plain install"
+ },
+ "mission-planner": {
+  "reason": "not in this package yet: the picture is retaken on a plain install"
+ },
+ "drs-companion": {
+  "reason": "not in this package yet: the picture shows Companion's icon, but your card shows the letters DRS; it is retaken on a plain install"
+ },
+ "premiere-pro": {
+  "reason": "it only opens Adobe Premiere Pro for now, so there is no card to picture"
+ },
+ "tasks": {
+  "reason": "not in this package yet: the picture is retaken on a plain install"
+ },
+ "calendar": {
+  "reason": "not in this package yet: the picture is retaken on a plain install"
+ },
+ "whatsapp": {
+  "reason": "not in this package yet: the picture is retaken on a plain install"
+ }
+}

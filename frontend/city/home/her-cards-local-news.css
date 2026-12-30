@@ -1,0 +1,57 @@
+/* The local news card's rate row (cards.js fxSparkline): "Past 14 days 1.05 [line] now 1.08 up 0.03 USD, about 2%".
+   These rules were only in the retired page's style.css, so on The City the row was plain inline text and the drawing had the
+   browser's default black fill and no stroke: no line, and "now 3,320" ran into "up 75" (his screenshot, 2026-11-19). The
+   words sit close to the line (the drawing's own 2 px edge is taken back with a negative margin), and a narrow card drops
+   the movement words to a second line, left aligned. */
+:is(#card-panel, #debate-panel) .fx-spark-row {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 2px 6px;
+    margin: 2px 0 6px;
+}
+:is(#card-panel, #debate-panel) .fx-spark {
+    flex: 0 0 auto;
+    margin: 0 -2px;
+}
+:is(#card-panel, #debate-panel) .fx-spark-line {
+    fill: none;
+    stroke: var(--accent);
+    stroke-width: 1.5;
+    stroke-linejoin: round;
+    stroke-linecap: round;
+}
+:is(#card-panel, #debate-panel) .fx-spark-dot {
+    fill: var(--accent);
+}
+:is(#card-panel, #debate-panel) .fx-spark-end,
+:is(#card-panel, #debate-panel) .fx-spark-days {
+    font-size: 11px;
+    opacity: 0.75;
+}
+:is(#card-panel, #debate-panel) .card-bullets {
+    margin: 0;
+    padding: 4px 0 0 16px;
+    line-height: 1.5;
+}
+:is(#card-panel, #debate-panel) .card-bullets li {
+    margin-bottom: 8px;
+    color: #dff3ff;
+    overflow-wrap: anywhere;
+}
+/* A bulleted headline with its own real link (17-OCT-26 local news links rework; 17-OCT-26, made more visibly
+   clickable -- the same-colour-as-plain-text version read as plain text to the owner): the card's own cyan accent
+   (`var(--accent)`, already used for `.card-bar i`) so a linked headline reads differently from a plain one at a glance,
+   with a visible underline at rest and a solid one on hover/focus -- never the browser's default blue/visited-
+   purple, which would clash with everything else on this card. */
+:is(#card-panel, #debate-panel) .card-bullets li a {
+    color: var(--accent);
+    text-decoration: underline;
+    text-decoration-color: rgba(var(--accent-rgb), 0.55);
+}
+:is(#card-panel, #debate-panel) .card-bullets li a:hover, :is(#card-panel, #debate-panel) .card-bullets li a:focus-visible {
+    text-decoration-color: currentColor;
+}
+:is(#card-panel, #debate-panel) .card-bullets li a:visited {
+    color: var(--accent);
+}

@@ -1,0 +1,100 @@
+# Her pictures, video and voice, copied from the earlier app: this laptop only
+frontend/backgrounds/
+frontend/faces/
+frontend/logos/
+frontend/city/home/logos/
+voice/khadijah-voice/
+voice/personal-voice/
+sources/
+
+# Your own files, copied from the earlier app by name: never committed
+user-tasks/
+Missions/
+.cache/
+whatsapp-baileys/auth_state/
+whatsapp-baileys/auth_state.*/
+whatsapp-baileys/node_modules/
+rea-tool/node_modules/
+
+# Private inputs and secrets: never committed
+conf/
+config.json
+.env
+.env.*
+*.env
+*Key*.txt
+*token*.txt
+thesis_*.txt
+*.key
+*.pem
+*.pfx
+*service_account*.json
+*credentials*.json
+
+# Downloaded models
+models/
+
+# Environments and caches
+.venv/
+.venv-voice/
+venv/
+node_modules/
+__pycache__/
+*.pyc
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# Local to one laptop: where its programs are and its settings (no secret in either)
+config/paths.json
+config/settings.json
+config/live-data.json
+config/personal.json
+data/*
+!data/config.example.json
+
+# Local output
+logs/
+*.log
+backup/
+# The owner's protected copies (history bundle, parked installer): private, never saved to Git
+protected/
+results*.txt
+*.bak_*
+
+
+# Screenshots that show private chats, birthdays and tasks: this laptop only
+reference/look/**/*PRIVATE*
+
+# Claude Code local settings
+.claude/
+
+# Your real positions, saved by the IBKR check: this laptop only
+market/ibkr_last_report.json
+market/ibkr_last_report.json.tmp
+market/ibkr_fail_*
+*.log.*
+
+# The private add-on never goes into git
+*private-addon*
+Khadijah private add-on/
+
+# Khadijah's own private and machine files (folder layout job, step C, Tier 3): never committed
+home-media/
+sources/
+voice/personal-voice/
+voice/khadijah-voice/
+frontend/city/home/logos/
+frontend/backgrounds/
+whatsapp-baileys/auth_state/
+chrome-profile/
+logs/
+backup/
+user-tasks/
+Missions/
+protected/
+config/paths.json
+unins000.*
+/Install Personal Assistant.bat
+/assistant.ico
+scripts/private/setup_page/

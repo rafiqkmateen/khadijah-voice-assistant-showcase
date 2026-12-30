@@ -1,0 +1,1 @@
+Typo.js commit 1d594ebd9a12f922fa4884324cfb67ae569e4095 (Sat Apr 11 03:40:57 2026 +0000), package version 1.3.1, https://github.com/cfinke/Typo.js

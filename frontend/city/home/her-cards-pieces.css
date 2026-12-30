@@ -1,0 +1,290 @@
+/* ===== Cards: the cinema list, the card pieces every node uses, the Mission Planner. Kept from the previous page; the old cyan, blue
+   and gold accents are the section's accent now. ===== */
+:is(#card-panel, #debate-panel) .cine-day {
+    color: var(--accent);
+    font-size: 13px;
+    letter-spacing: 0.04em;
+    margin-bottom: 6px;
+}
+/* A saved choice that could not be used: the amber and the size of a small warning, as Network Doctor's .card-nd-warn. */
+:is(#card-panel, #debate-panel) .cine-note {
+    color: var(--warn);
+    font-size: 13px;
+    margin-bottom: 8px;
+}
+:is(#card-panel, #debate-panel) .cine-film {
+    padding: 8px 0;
+    border-bottom: 1px solid rgba(255, 215, 0, 0.18);
+}
+:is(#card-panel, #debate-panel) .cine-with-poster {
+    display: grid;
+    grid-template-columns: 64px minmax(0, 1fr);
+    column-gap: 10px;
+    align-items: start;
+}
+:is(#card-panel, #debate-panel) .cine-with-poster > :not(.cine-poster) {
+    grid-column: 2;
+}
+:is(#card-panel, #debate-panel) .cine-poster {
+    grid-column: 1;
+    grid-row: 1 / span 6;
+    width: 64px;
+    height: auto;
+    border-radius: 4px;
+    border: 1px solid rgba(255, 215, 0, 0.3);
+}
+:is(#card-panel, #debate-panel) .cine-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 4px 10px;
+}
+:is(#card-panel, #debate-panel) .cine-title {
+    color: #fff;
+    font-size: 14px;
+    font-weight: 600;
+}
+:is(#card-panel, #debate-panel) .cine-title-btn {
+    padding: 0;
+    border: 0;
+    background: none;
+    font-family: inherit;
+    text-align: left;
+    cursor: pointer;
+}
+:is(#card-panel, #debate-panel) .cine-title-btn::after {
+    content: ' \25BE';
+    color: var(--accent);
+    font-size: 10px;
+}
+:is(#card-panel, #debate-panel) .cine-title-btn[aria-expanded='true']::after {
+    content: ' \25B4';
+}
+:is(#card-panel, #debate-panel) .cine-title-btn:hover {
+    color: var(--accent);
+}
+:is(#card-panel, #debate-panel) .cine-syn {
+    margin-top: 4px;
+    color: #cfe3f5;
+    font-size: 12px;
+    line-height: 1.4;
+}
+:is(#card-panel, #debate-panel) .cine-syn[hidden] {
+    display: none;
+}
+:is(#card-panel, #debate-panel) .cine-meta, :is(#card-panel, #debate-panel) .cine-es {
+    color: #8aa4bd;
+    font-size: 11px;
+}
+:is(#card-panel, #debate-panel) .cine-times {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-top: 6px;
+}
+:is(#card-panel, #debate-panel) .cine-time {
+    display: inline-flex;
+    align-items: baseline;
+    gap: 6px;
+    padding: 3px 8px;
+    border: 1px solid #1a3a5c;
+    border-radius: 6px;
+    background: rgba(13, 27, 42, 0.7);
+}
+:is(#card-panel, #debate-panel) a.cine-time {
+    color: inherit;
+    text-decoration: none;
+    cursor: pointer;
+}
+:is(#card-panel, #debate-panel) a.cine-time:hover {
+    border-color: var(--accent);
+    background: rgba(42, 29, 5, 0.85);
+}
+:is(#card-panel, #debate-panel) .cine-time b {
+    color: var(--accent);
+    font-weight: 600;
+}
+:is(#card-panel, #debate-panel) .cine-time i {
+    color: #8aa4bd;
+    font-style: normal;
+    font-size: 11px;
+}
+:is(#card-panel, #debate-panel) .cine-foot {
+    margin-top: 8px;
+}
+
+:is(#card-panel, #debate-panel) .card-team {
+    padding: 8px 0;
+    border-top: 1px solid rgba(255, 210, 74, 0.18);
+}
+/* no second gold line right under the card's heading, a button or a line of text */
+:is(#card-panel, #debate-panel) .card-team:first-child, :is(#card-panel, #debate-panel) .card-team.card-noline {
+    border-top: 0;
+}
+:is(#card-panel, #debate-panel) .card-team h4 {
+    margin: 0 0 4px;
+    color: #ffe9a6;
+    font-size: 13px;
+}
+:is(#card-panel, #debate-panel) .card-game {
+    display: flex;
+    gap: 6px;
+    margin: 2px 0;
+}
+:is(#card-panel, #debate-panel) .card-lbl {
+    flex: 0 0 34px;
+    color: #7fb8e6;
+}
+:is(#card-panel, #debate-panel) .card-txt {
+    flex: 1;
+}
+:is(#card-panel, #debate-panel) .card-w {
+    color: #39ff88;
+}
+:is(#card-panel, #debate-panel) .card-l {
+    color: #ff8a8a;
+}
+:is(#card-panel, #debate-panel) .card-live {
+    color: var(--accent);
+}
+:is(#card-panel, #debate-panel) .card-dim {
+    color: #7a8a9b;
+}
+/* Reverse Engineer's program or app report: headings and lists, every long line wrapped (no sideways scrolling). */
+:is(#card-panel, #debate-panel) .rea-report { overflow-wrap: anywhere; line-height: 1.45; }
+:is(#card-panel, #debate-panel) .rea-report p { margin: 2px 0; }
+:is(#card-panel, #debate-panel) .rea-report .card-div { margin: 12px 0 2px; }
+:is(#card-panel, #debate-panel) .rea-report ul { margin: 2px 0; padding-left: 18px; }
+:is(#card-panel, #debate-panel) .rea-report li.rea-sub { margin-left: 18px; }
+:is(#card-panel, #debate-panel) .rea-report pre {
+    margin: 4px 0;
+    padding: 8px 10px;
+    white-space: pre-wrap;
+    background: rgba(0, 0, 0, 0.35);
+    border-radius: 6px;
+}
+:is(#card-panel, #debate-panel) .card-div {
+    margin-top: 6px;
+    color: var(--accent);
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+}
+:is(#card-panel, #debate-panel) .card-row {
+    display: flex;
+    justify-content: space-between;
+    color: #9fb4c8;
+}
+:is(#card-panel, #debate-panel) .card-row.card-me {
+    color: var(--accent);
+    font-weight: 600;
+}
+
+/* --- Module panel extras (storage, compactor, digest, oracle, network) --- */
+:is(#card-panel, #debate-panel) .card-btn {
+    margin: 8px 6px 0 0;
+    padding: 5px 12px;
+    background: rgba(255, 210, 74, 0.12);
+    color: #ffe9a6;
+    border: 1px solid rgba(255, 210, 74, 0.45);
+    border-radius: 8px;
+    font: inherit;
+    cursor: pointer;
+}
+:is(#card-panel, #debate-panel) .card-btn:hover:not(:disabled) {
+    background: rgba(255, 210, 74, 0.25);
+}
+:is(#card-panel, #debate-panel) .card-btn:disabled {
+    opacity: 0.5;
+    cursor: default;
+}
+:is(#card-panel, #debate-panel) .card-purge {
+    display: block;
+    margin: 14px auto 2px;
+    padding: 9px 22px;
+    font: inherit;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    color: #fff;
+    background: rgba(255, 40, 120, 0.25);
+    border: 1px solid #ff4fa0;
+    border-radius: 10px;
+    cursor: pointer;
+    box-shadow: 0 0 14px rgba(255, 79, 160, 0.7);
+}
+:is(#card-panel, #debate-panel) .card-purge:hover:not(:disabled) {
+    background: rgba(255, 40, 120, 0.45);
+}
+:is(#card-panel, #debate-panel) .card-purge:disabled {
+    opacity: 0.5;
+    cursor: default;
+}
+:is(#card-panel, #debate-panel) .clean-item {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-top: 6px;
+    color: #9fb4c8;
+    cursor: pointer;
+}
+:is(#card-panel, #debate-panel) .clean-item input {
+    flex: none;
+    margin: 0;
+    accent-color: #ff4fa0;
+}
+:is(#card-panel, #debate-panel) .clean-name {
+    flex: 1;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+:is(#card-panel, #debate-panel) .clean-size {
+    flex: none;
+    color: var(--accent);
+    font-weight: 600;
+}
+:is(#card-panel, #debate-panel) .clean-sub {
+    margin: 0 0 2px 24px;
+    color: #7a8a9b;
+    font-size: 11px;
+    overflow-wrap: anywhere;
+}
+:is(#card-panel, #debate-panel) .clean-total {
+    margin-top: 10px;
+    color: var(--accent);
+    font-weight: 600;
+}
+:is(#card-panel, #debate-panel) .clean-confirm {
+    margin-top: 6px;
+    text-align: center;
+    color: #ff8fb8;
+    font-weight: 600;
+}
+:is(#card-panel, #debate-panel) .clean-action .card-btn, :is(#card-panel, #debate-panel) .clean-nav .card-btn {
+    margin-top: 6px;
+}
+:is(#card-panel, #debate-panel) .card-bar {
+    height: 6px;
+    margin: 4px 0;
+    background: rgba(255, 255, 255, 0.08);
+    border-radius: 3px;
+    overflow: hidden;
+}
+:is(#card-panel, #debate-panel) .card-bar.thin {
+    height: 3px;
+    margin: 1px 0 5px;
+}
+:is(#card-panel, #debate-panel) .card-bar i {
+    display: block;
+    height: 100%;
+    background: var(--accent);
+}
+/* A Claude plan limit at 90% or more (cards.js claudeUsageBox): its percentage and its bar are red. */
+:is(#card-panel, #debate-panel) .card-row.card-limit {
+    color: var(--bad);
+    font-weight: 700;
+}
+:is(#card-panel, #debate-panel) .card-bar.card-limit i {
+    background: var(--bad);
+}

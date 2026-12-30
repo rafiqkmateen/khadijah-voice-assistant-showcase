@@ -1,0 +1,88 @@
+/* The setup page laid out by the browser from the room it has: any window, any screen. Loaded after page.css.
+
+     the menu | the step: its content scrolls in #steps, the row Back / Next stands under it
+     the foot
+
+   The page fills the window and does not scroll itself. Where the menu and a step do not fit side by side, the menu stands
+   above the step with a share of the height. No rule names a screen, and there is no width query: --fs-spare is the width
+   that is left once the menu and the least a step needs (470px) are in, and every "beside or above" below follows its sign. */
+:root{
+  --fs-side:clamp(14px,2.5vw,24px);               /* the page's left and right edge */
+  --fs-top:clamp(8px,calc(4vh - 6px),22px);       /* above the menu and the step, below the foot */
+  --fs-menu:212px;
+  --fs-spare:calc(100vw - 2*var(--fs-side) - var(--fs-menu) - 28px - 470px);
+  --fs-share:min(26vh,clamp(165px,calc(605px - 60vw),270px)); /* the menu's height above a step: its rows, 26% of the window at most */
+  --fs-above:clamp(0px,calc(var(--fs-spare)*-9999999),var(--fs-share)); /* that height, or 0 beside a step */
+  --fs-pad:clamp(16px,calc(5vw - 18px),32px);     /* the panel's left and right edge */
+}
+html{height:100%;min-height:0}
+body{display:flex;flex-direction:column;height:100vh;height:100dvh;min-height:0}
+
+/* the frame */
+.wrap{flex:0 1 auto;width:100%;min-height:0;flex-wrap:wrap;align-content:flex-start;gap:12px 28px;padding:var(--fs-top) var(--fs-side) clamp(6px,calc(2.6vh - 2px),16px)}
+#menu,#steps,.foot{overflow:hidden auto;scrollbar-width:thin;scrollbar-color:rgba(255,255,255,.4) transparent}
+/* 8px round the entries, so the box they scroll in cuts neither the focus ring nor the step to the right under the mouse */
+#menu{position:relative;top:auto;padding:0 8px 2px;margin:0 -8px;width:calc(clamp(var(--fs-menu),calc(var(--fs-spare)*-9999999),100%) + 16px);
+  min-height:var(--fs-above);max-height:clamp(var(--fs-share),calc(var(--fs-spare)*9999999),100%)}
+#menu > *{flex:none}
+#menu ol{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,170px),1fr))}
+#menu button{white-space:normal;height:100%;scroll-margin-block:5px}
+#menu .brand{white-space:normal;overflow:visible;overflow-wrap:anywhere}
+main{flex:1 1 0;display:flex;flex-direction:column;max-height:calc(100% - var(--fs-above) - clamp(0px,calc(var(--fs-spare)*-9999999),12px))}
+#panel{flex:0 1 auto;min-height:0;display:flex;flex-direction:column;padding:0;overflow-wrap:break-word}
+#steps{position:relative;flex:0 1 auto;min-height:0;margin-top:12px;padding:clamp(2px,calc(5vh - 18px),16px) var(--fs-pad) clamp(12px,3vh,24px)}
+.nav{flex:none;margin:0 var(--fs-pad);padding:clamp(8px,2vh,16px) 0 clamp(8px,calc(3vh - 2px),22px)}
+.nav .btn{flex:none}
+.nav .mid{min-width:0;overflow-wrap:anywhere}
+.foot{flex:none;width:100%;margin-bottom:var(--fs-top);padding:0 var(--fs-side);line-height:20px;max-height:round(down,max(40px,13vh),20px)} /* whole lines only */
+
+/* what the keyboard or an error brings into view keeps a little room round it */
+#steps :is(input,select,textarea,button,a),#steps .err,#steps .notice{scroll-margin-block:12px}
+#city{scroll-margin-bottom:calc(min(300px,38vh) + 16px)} /* with room for its open list */
+.clist{max-height:min(300px,38vh)}
+
+/* boxes side by side: as many as fit, never more than page.css had */
+fieldset{min-width:0}
+.facts{grid-template-columns:repeat(auto-fill,minmax(min(100%,max(236px,33% - 12px)),1fr))}
+#cr .facts{grid-template-columns:repeat(auto-fill,minmax(min(100%,max(240px,49% - 6px)),1fr))}
+.ngrid{grid-template-columns:repeat(auto-fill,minmax(min(100%,max(218px,33% - 8px)),1fr))}
+.tools{grid-template-columns:repeat(auto-fill,minmax(min(100%,max(178px,24% - 7.5px)),1fr))}
+.row2{grid-template-columns:repeat(auto-fill,minmax(min(100%,max(200px,49% - 6px)),1fr))}
+.row3{grid-template-columns:repeat(auto-fill,minmax(min(100%,max(180px,33% - 12px)),1fr))}
+.scr{display:flex;flex-wrap:wrap}
+.scr legend,.scr .err{flex:1 1 100%}
+.scr > div{flex:999 1 220px;min-width:0}
+.scr > div + div{flex:1 1 262px}
+.sum{grid-template-columns:clamp(88px,21%,200px) minmax(0,1fr) auto}
+.sum dt,.sum dd{min-width:0;overflow-wrap:anywhere}
+.nodes{padding-left:clamp(16px,calc(14% - 48px),50px)}
+.sech{flex-wrap:wrap}
+.sech label{flex:1 1 160px}
+.btns,.keyrow{flex-wrap:wrap}
+.keyrow .svwrap{flex:1 1 200px}
+.own .in{max-width:100%}
+
+/* long names wrap, and what stands beside words keeps its size */
+h1,.lead,.need li,.chip,.sub,legend,label{overflow-wrap:anywhere}
+.notice > div,.sech label,.node label,.node .grow,.tool label,.agree-t,.fact,.own div{min-width:0}
+.notice svg,.notice .btns{flex:none}
+.notice .btns{max-width:100%}
+
+/* the "Saved" mark of a box: inside it at the right end where the box is at least --in wide, so that its hint and the mark both
+   fit; under it, at the left, where it is not. 100% is the width of the box itself; the .3 keeps any box from being exactly --in wide, neither one nor the other. */
+.svwrap{display:flow-root;--in:400.3px}
+.fact .svwrap{--in:270.3px}
+.scr .svwrap{--in:255.3px}
+.svwrap:has(> #c-tz,> #f-lang,> #f-address){--in:322.3px} /* longer hints */
+.svwrap:has(> #c-pos){--in:283.3px}
+.svwrap.w120{--in:214.3px}
+#nw .svwrap,#mw .svwrap{--in:474.3px;max-width:480px}
+.svwrap:not(.svsel,.svarea){--mark:106px}
+.svwrap:not(.svsel,.svarea):has(> .sv.saved){--mark:78px}
+.svwrap:not(.svsel,.svarea) > .in{display:block;padding-right:clamp(10px,calc((100% - var(--in))*9999999),132px);margin-bottom:clamp(0px,calc((var(--in) - 100%)*9999999),38px)}
+.fact .svwrap:not(.svsel,.svarea) > .in{padding-right:clamp(10px,calc((100% - var(--in))*9999999),122px)}
+.svwrap:not(.svsel,.svarea):has(> .sv[hidden]) > .in{margin-bottom:0}
+.svwrap:not(.svsel,.svarea) > .sv{top:auto;right:auto;bottom:0;left:0;transform:none;margin-left:clamp(0px,calc((100% - var(--in))*9999999),calc(100% - var(--mark) - 8px));margin-bottom:clamp(0px,calc((100% - var(--in))*9999999),7px)}
+.fact .svwrap:not(.svsel,.svarea) > .sv{margin-bottom:clamp(0px,calc((100% - var(--in))*9999999),2px)}
+/* a link in a hint is light enough to read on the dark page */
+:where(.hint a){color:var(--tone)}

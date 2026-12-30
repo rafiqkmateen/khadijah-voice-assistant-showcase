@@ -1,0 +1,19 @@
+{
+  "name": "assistant-whatsapp-baileys-bridge",
+  "private": true,
+  "version": "1.0.0",
+  "description": "Baileys (direct WhatsApp protocol) sidecar for the assistant: forwards incoming messages to the FastAPI server at /wa/incoming and exposes /send and /qr on 127.0.0.1:3101",
+  "type": "module",
+  "main": "bridge.mjs",
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "start": "node bridge.mjs"
+  },
+  "dependencies": {
+    "@whiskeysockets/baileys": "7.0.2",
+    "pino": "^9.0.0",
+    "qrcode": "^1.5.4"
+  }
+}

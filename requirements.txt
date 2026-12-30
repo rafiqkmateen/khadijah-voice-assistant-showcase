@@ -1,0 +1,36 @@
+# Python packages for Assistant's main environment (.venv), Python 3.14 on Windows (3.12 until 2026-11-12, CL-100).
+# These are the candidates from docs/project/software-list.md, section 3.2. A version marked == is one that was seen
+# installed on this laptop.
+# Install: .venv\Scripts\python.exe -m pip install -r requirements.txt
+fastapi==0.142.2
+uvicorn==0.54.0
+websockets==16.1.1
+anthropic==1.11.0
+requests==2.34.2
+google-auth==2.59.1
+psutil==7.2.2
+faster-whisper==1.2.1
+ctranslate2==4.8.3
+onnxruntime==1.31.0
+numpy==2.5.3
+markdown-it-py==4.3.0  # the reply checker reads replies as Markdown with it (plain Python, nothing compiled)
+# The sorter (CL-067). Brings scipy, joblib and threadpoolctl. Load-tested under Smart App Control 2026-11-05.
+scikit-learn==1.9.1
+playwright==1.63.0
+soundfile==0.14.0
+sounddevice==0.5.6
+ruff==0.16.10
+pytest
+httpx>=0.28.1
+Pillow>=12.3.0
+icalendar>=7.3.0
+recurring-ical-events>=3.8.2
+tzdata
+webull-openapi-python-sdk>=3.0.2
+# 1.85.1's compiled file is blocked by Smart App Control; only Webull's unused push client needs grpc.
+grpcio==1.85.0
+pip-audit>=2.9.0
+# faster-whisper's audio decoder. Version 19 fails with faster-whisper 1.2 and its files are blocked.
+av>=11,<19
+# Windows credential store (D4). Pure Python, so there is nothing compiled for Smart App Control to block.
+keyring==25.7.0

@@ -1,0 +1,264 @@
+/* The setup page's look: the app's own (frontend\city\home\city.css): dark glass, Segoe UI, serif titles, each section's
+   colour on a left edge. Every file is served by the setup server; nothing loads from the internet. */
+:root{
+  --ink:#f3f5f8; --ink2:rgba(243,245,248,.78); --ink3:rgba(243,245,248,.64);
+  --glass:rgba(12,16,24,.66); --glass2:rgba(12,16,24,.78); --edge:rgba(255,255,255,.22); --edge2:rgba(255,255,255,.12);
+  --tone:#9fc6ff; --bad:#ff8a9a; --good:#7ee2a8;
+  --font:"Segoe UI Variable Display","Segoe UI Variable Text","Segoe UI",system-ui,sans-serif;
+  --serif:"Sitka Display","Sitka Heading","Sitka Text","Palatino Linotype","Book Antiqua",Georgia,serif;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{min-height:100%;background:#05070b;color:var(--ink);font-family:var(--font);-webkit-font-smoothing:antialiased}
+body{background:radial-gradient(ellipse 70% 60% at 80% 0%,rgba(80,110,170,.22),rgba(5,7,11,0) 70%),radial-gradient(ellipse 60% 50% at 0% 100%,rgba(60,90,120,.18),rgba(5,7,11,0) 70%),#05070b;background-repeat:no-repeat;min-height:100vh}
+button,input,select{font:inherit;color:inherit}
+button{background:none;border:0;cursor:pointer}
+:focus-visible{outline:2px solid #cfe2ff;outline-offset:2px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.skip{position:absolute;left:-999px;top:8px;background:#fff;color:#000;padding:8px 12px;border-radius:8px;z-index:9}
+.skip:focus{left:8px}
+.glass{background:linear-gradient(180deg,rgba(255,255,255,.20) 0,rgba(255,255,255,.06) 26px,rgba(255,255,255,0) 90px),var(--glass);border:1px solid var(--edge);
+  box-shadow:0 20px 60px rgba(0,0,0,.34),inset 0 1px 0 rgba(255,255,255,.3)}
+.wrap{display:flex;gap:28px;align-items:flex-start;max-width:1320px;margin:0 auto;padding:22px 24px 16px}
+/* the step list, in the style of the app's left menu */
+#menu{position:sticky;top:18px;width:212px;flex:none;display:flex;flex-direction:column;gap:6px}
+#menu .mh{font-size:10.5px;letter-spacing:.3em;text-transform:uppercase;color:var(--ink3);padding:0 12px 8px}
+#menu .brand{font-size:11px;letter-spacing:.42em;text-transform:uppercase;color:var(--ink2);padding:0 12px 14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#menu ol{list-style:none;display:flex;flex-direction:column;gap:6px}
+#menu button{display:flex;flex-direction:column;align-items:flex-start;gap:1px;width:100%;text-align:left;white-space:nowrap;padding:6px 12px;border-radius:12px;font-size:13.5px;color:var(--ink2);
+  border:1px solid rgba(255,255,255,.2);border-left:5px solid var(--c,rgba(255,255,255,.55));background:linear-gradient(180deg,rgba(255,255,255,.22) 0,rgba(255,255,255,.06) 12px,rgba(255,255,255,0) 40px),var(--glass);
+  box-shadow:0 8px 22px rgba(0,0,0,.3),inset 0 1px 0 rgba(255,255,255,.3);transition:transform .25s,background .3s}
+#menu button.c1{--c:#9fc6ff}
+#menu button.c2{--c:#e8c64a}
+#menu button.c3{--c:#4fd98a}
+#menu button.c4{--c:#f09a3e}
+#menu button.c5{--c:#ee5fb7}
+#menu button.c6{--c:#b9a7ff}
+#menu button.cr{--c:#e8c64a}
+#menu button.c7{--c:#5fd0e8} /* Your AIs (1.1.2) */
+#menu button b{font-weight:500;color:var(--ink)}
+#menu button small{font-size:11px;letter-spacing:.06em;color:var(--ink3)}
+#menu button:hover:not(:disabled){transform:translateX(4px)}
+#menu button[aria-current=step]{background:linear-gradient(180deg,rgba(255,255,255,.36) 0,rgba(255,255,255,.14) 12px,rgba(255,255,255,.06) 40px),var(--glass2);border-color:rgba(255,255,255,.45);border-left-color:var(--c)}
+#menu button:disabled{opacity:.55;cursor:default}
+#menu .bar{height:4px;border-radius:4px;background:rgba(255,255,255,.12);margin:12px 12px 0;overflow:hidden}
+#menu .bar i{display:block;height:100%;background:var(--tone);width:20%;transition:width .4s}
+#menu .bar i.p1{width:12.5%} #menu .bar i.p2{width:25%} #menu .bar i.p3{width:37.5%} #menu .bar i.p4{width:50%} #menu .bar i.p5{width:62.5%} #menu .bar i.p6{width:75%} #menu .bar i.p7{width:87.5%} #menu .bar i.p8{width:100%}
+/* the main panel, in the style of the app's card panel */
+main{flex:1;min-width:0}
+#panel{border-radius:22px;padding:28px 32px 22px}
+.grp{display:flex;align-items:center;gap:9px;font-size:11px;letter-spacing:.2em;text-transform:uppercase;color:var(--ink2)}
+.grp i{width:7px;height:7px;border-radius:50%;background:var(--tone);box-shadow:0 0 10px var(--tone)}
+h1{font-family:var(--serif);font-weight:400;font-size:clamp(28px,2.4vw,40px);line-height:1.1;margin:10px 0 6px}
+h1:focus{outline:none}
+.lead{font-family:var(--serif);font-style:italic;font-size:17px;color:var(--ink2);margin-bottom:20px}
+h2{font-size:11px;letter-spacing:.2em;text-transform:uppercase;color:var(--ink3);font-weight:600;margin:24px 0 10px}
+h3{font-size:16px;font-weight:500}
+p{line-height:1.55}
+label.f{display:block;font-weight:500;margin-bottom:6px}
+.hint{font-size:13.5px;color:var(--ink3);margin-top:6px;line-height:1.45}
+.hint.tight{margin-top:-4px;margin-bottom:10px}
+.hint.warn{color:#ffe1a0}
+.hint a{color:#bcd6ff} /* as .link: the browser's own blue is dark on dark */
+#ph-row .hint + .ch{margin-top:10px}
+.in,select.in{width:100%;background:rgba(255,255,255,.06);border:1px solid var(--edge);border-radius:12px;padding:11px 14px;font-size:16px;color:var(--ink)}
+.in::placeholder{color:rgba(243,245,248,.5)}
+/* R-INS-54: a box holding something saved is outlined and its words are bright */
+.in.saved{border:2px solid var(--good);background:rgba(126,226,168,.08)}
+.in.saved::placeholder{color:var(--ink);font-weight:600;opacity:1}
+/* R-INS-59: one large mark, "Saved" or "Not saved", inside every answer box and on every saved radio button or tick */
+span.sv.sv{display:inline-block;margin-top:0;padding:3px 12px;border-radius:999px;font-size:16px;font-weight:700;line-height:1.35;letter-spacing:.01em;white-space:nowrap;text-transform:none;vertical-align:middle;font-style:normal}
+.sv.saved{color:#06140c;background:var(--good);border:2px solid var(--good)}
+.sv.none{color:var(--ink);background:rgba(255,255,255,.08);border:2px solid rgba(255,255,255,.5)}
+.svwrap{position:relative;display:block;min-width:0}
+.keyrow .svwrap{flex:1}
+.svwrap > .in{padding-right:132px}
+.fact .svwrap > .in{padding-right:122px}
+.svwrap > .sv{position:absolute;right:10px;top:50%;transform:translateY(-50%);pointer-events:none}
+.svwrap.svarea > .sv{top:10px;transform:none}
+.svwrap.svsel > .sv{right:34px}
+.svwrap.svsel > .in{padding-right:150px}
+.fact .svwrap.svsel > .in{padding-right:10px} /* 1.0.5: a choice box's mark sits under it, so it never covers the choice */
+.fact .svwrap.svsel > .sv{position:static;transform:none;margin-top:6px}
+.svwrap.w120{max-width:260px} /* a three-letter box keeps room to type beside its mark */
+label .sv,legend .sv,h2 .sv,b .sv{margin-left:10px}
+.in:focus{border-color:rgba(255,255,255,.55);background:rgba(255,255,255,.09)}
+.in[readonly]{background:rgba(255,255,255,.03);color:var(--ink2)}
+#aname[readonly]{color:var(--ink)}
+select.in option{background:#10151e;color:var(--ink)}
+.in[aria-invalid=true]{border-color:var(--bad)}
+.w460{max-width:460px} .w520{max-width:520px} .w360{max-width:360px} .w320{max-width:320px} .w120{max-width:120px}
+.mt8{margin-top:8px} .mt10{margin-top:10px} .mt12{margin-top:12px} .mt14{margin-top:14px} .mt0{margin-top:0}
+.err{color:var(--bad);font-size:14px;margin-top:6px;min-height:0}
+.notice{display:flex;gap:12px;align-items:flex-start;padding:14px 16px;border-radius:14px;border:1px solid var(--edge2);background:rgba(159,198,255,.08);margin-bottom:22px}
+.notice b{display:block;font-weight:500;margin-bottom:2px}
+.notice span{color:var(--ink2);font-size:14.5px}
+.notice.tpl{align-items:center;justify-content:space-between;flex-wrap:wrap}
+.notice.bad{border-color:rgba(255,138,154,.5);background:rgba(255,138,154,.08);flex-direction:column;gap:4px}
+.notice.bad ul{margin:4px 0 0 20px;font-size:14.5px;color:var(--ink2)}
+.notice.heads-up{border-color:rgba(255,225,160,.55);background:rgba(255,225,160,.09)}
+.notice.wait{align-items:center;margin-top:14px}
+/* DRS Companion's notice (R-INS-78): stands out, with a coloured edge and a bold first line */
+.notice-strong{grid-column:1/-1;border:1px solid rgba(255,225,160,.6);border-left:6px solid #ffc857;background:rgba(255,200,87,.1);margin:6px 0 16px}
+.notice-strong b{font-weight:700;font-size:16px;margin-bottom:6px}
+.notice-strong .must{font-weight:600;margin:0 0 6px}
+.notice-strong ul{margin:4px 0 0 20px;font-size:14.5px;color:var(--ink2)}
+.spin{width:22px;height:22px;flex:none;border-radius:50%;border:3px solid rgba(159,198,255,.3);border-top-color:#9fc6ff;animation:spin 1s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+textarea.in{resize:vertical;min-height:84px;line-height:1.45;display:block}
+input[type=file].in{padding:8px 10px;font-size:14.5px}
+.btns{display:flex;gap:8px}
+.btn{padding:10px 20px;border-radius:999px;font-weight:500;font-size:15px;background:rgba(255,255,255,.12);border:1px solid var(--edge);transition:background .2s}
+.btn:hover{background:rgba(255,255,255,.2)}
+.btn.main{background:#dbe8ff;color:#0a1220;border-color:#dbe8ff}
+.btn.main:hover{background:#fff}
+.btn.sm{padding:6px 14px;font-size:13.5px}
+.btn:disabled{opacity:.45;cursor:default}
+.link{color:#bcd6ff;text-decoration:underline;text-underline-offset:3px;font-size:14px;padding:2px 0}
+.facts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+#k2-bd .q>.in~.facts{margin-top:16px}
+.fact{border:1px solid var(--edge2);border-radius:14px;padding:10px 12px;background:rgba(255,255,255,.035)}
+.fact.wide{grid-column:1/-1}
+.fact label{display:block;font-size:12px;letter-spacing:.06em;color:var(--ink3);margin-bottom:4px}
+.fact .in{padding:7px 10px;font-size:15px}
+.fact small{display:block;font-size:12px;color:var(--ink3);margin-top:4px}
+.fact small.bad{color:var(--bad)}
+.fact .flabel{display:block;font-size:12px;letter-spacing:.06em;color:var(--ink3);margin-bottom:4px}
+#cr .facts{grid-template-columns:repeat(2,minmax(0,1fr))} /* films and local news: two boxes a row */
+#cr .in:disabled{opacity:.5;cursor:default}
+/* a greyed control never bears the green mark; the long one stands under its box. The tick's says "Saved": a saved "off" counts */
+.sv.idle,#cr .off .sv.saved{color:var(--ink2);background:none;border:2px solid var(--edge)}
+.fact .svwrap > .sv.idle{position:static;transform:none;margin-top:6px}
+#cr-suggest{margin-bottom:12px}
+#cr small{max-width:90ch} /* its hints hold several sentences: lines a person can read */
+.scr{border:0;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,240px);gap:4px 12px;margin-top:8px}
+.scr + .scr{border-top:1px solid var(--edge2);padding-top:10px}
+.scr legend{font-size:13.5px;color:var(--ink2);margin-bottom:4px;padding:0}
+.scr .err{grid-column:1/-1;margin-top:0}
+.scr .err:empty{display:none}
+#done-words h2{margin-top:18px}
+#done-words ul.warn li{color:#ffe1a0}
+/* section cards; each section's colour by its id */
+.secs{display:flex;flex-direction:column;gap:10px}
+.sec{border-radius:14px;border:1px solid var(--edge2);border-left:5px solid var(--c,var(--tone));background:rgba(255,255,255,.035)}
+.sec.on{background:rgba(255,255,255,.07);border-color:var(--edge);border-left-color:var(--c,var(--tone))}
+.tone-financial{--c:#4fd98a} .tone-research{--c:#d4dce4} .tone-system{--c:#c2455a} .tone-personal{--c:#4da8ff}
+.tone-claude,.tone-ai{--c:#f09a3e} .tone-google{--c:#ee5fb7} .tone-city{--c:#e8c64a} .tone-drone{--c:#3fd6c0}
+.tone-own{--c:#b9a7ff} .tone-tool{--c:#9fc6ff} .tone-wa{--c:#3ccf6e}
+.sech{display:flex;align-items:center;gap:14px;padding:12px 16px}
+.sech input,.node input,.tool input{width:20px;height:20px;flex:none;accent-color:#9fc6ff}
+.sech label{flex:1;cursor:pointer}
+.sech label b{display:block;font-weight:500;font-size:16px}
+.sech label span{display:block;font-size:13.5px;color:var(--ink2);margin-top:2px}
+.cnt{font-size:12.5px;letter-spacing:.08em;color:var(--ink2);white-space:nowrap;border:1px solid var(--edge2);border-radius:999px;padding:3px 10px}
+.cnt.full{color:#ffe1a0;border-color:rgba(255,225,160,.5)}
+.nodes{padding:0 16px 14px 50px}
+.nodes fieldset{border:0}
+.ngrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.node{display:flex;gap:10px;align-items:flex-start;padding:10px 12px;border-radius:12px;border:1px solid var(--edge2);background:rgba(255,255,255,.03)}
+.node.picked{border-color:rgba(255,255,255,.4);background:rgba(255,255,255,.08)}
+.node.dim{opacity:.55}
+.node label{cursor:pointer;flex:1}
+.node b{display:block;font-weight:500;font-size:14.5px}
+.node span{display:block;font-size:13px;line-height:1.4;color:var(--ink2);margin-top:2px}
+.node small{display:block;font-size:12.5px;color:var(--ink3);margin-top:5px}
+.node small em{font-style:normal;color:var(--ink2)}
+.node small.later{color:#ffe1a0}
+.node .plus{width:20px;flex:none;text-align:center;color:var(--ink2)}
+.node .grow{flex:1}
+.node .x{font-size:12.5px;color:#bcd6ff;text-decoration:underline;margin-top:6px}
+.nact{display:flex;flex-wrap:wrap;gap:10px;align-items:flex-end;margin-top:10px}
+.own{display:flex;gap:8px;align-items:flex-end;flex-wrap:wrap}
+.own div{display:flex;flex-direction:column}
+.own label{font-size:12.5px;color:var(--ink3);margin-bottom:3px}
+.own .in{padding:7px 10px;font-size:14.5px;width:190px}
+.full-note{font-size:13.5px;color:#ffe1a0;margin-top:8px}
+.tools{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.tool{display:flex;gap:10px;align-items:flex-start;padding:12px 14px;border-radius:14px;border:1px solid var(--edge2);background:rgba(255,255,255,.035)}
+.tool label{cursor:pointer}
+#k2-picks input:disabled + label{cursor:default}
+.tool b{display:block;font-weight:500}
+.tool span{display:block;font-size:13px;color:var(--ink2);margin-top:2px}
+.tool small{display:block;font-size:12px;color:#ffe1a0;margin-top:4px}
+/* step 5, "Have these ready" (the approved mock-up) */
+.need{list-style:none;margin:0;border-radius:16px;background:rgba(232,198,74,.09);border:1px solid rgba(232,198,74,.45);padding:4px 20px}
+.need li{display:flex;gap:14px;align-items:baseline;padding:11px 0;font-size:17px;line-height:1.4}
+.need li + li{border-top:1px solid rgba(232,198,74,.2)}
+.need li::before{content:"";width:8px;height:8px;border-radius:50%;background:#e8c64a;flex:none;transform:translateY(-2px)}
+.getlist-lead{text-align:center;font-size:17px;margin-top:18px}
+.getlist{display:flex;align-items:center;gap:10px;margin:10px auto 0;padding:14px 34px;border-radius:999px;border-bottom:4px solid #5b8fd6;background:#9fc6ff;color:#0a1220;font-size:19px;font-weight:600}
+.getlist:hover{background:#bcd8ff}
+.getlist:focus-visible{outline:2px solid #fff;outline-offset:3px}
+.getlist svg{flex:none}
+.getlist-note{text-align:center;font-size:13.5px;color:var(--ink3);margin-top:10px}
+.getlist-msg{text-align:center}
+.agree{display:flex;gap:16px;align-items:center;margin-top:18px;padding:18px 20px;border-radius:16px;border:2px solid #ffe1a0;background:rgba(255,225,160,.12);cursor:pointer}
+.agree input{width:28px;height:28px;flex:none;accent-color:#9fc6ff}
+.agree b{display:block;font-size:19px;font-weight:600}
+.agree-t > span{display:block;font-size:14px;color:var(--ink2);margin-top:2px}
+.agree:focus-within{outline:2px solid #9fc6ff;outline-offset:3px}
+/* step 6: one key box per ticked AI; step 3: which one answers first */
+.keys{display:grid;gap:14px;margin-top:16px}
+.keys .kb[hidden]{display:none}
+#k2-keys .kb + .kb{margin-top:18px} /* a gap between one key's note and the next key's name (screenshot fix 6) */
+.first{margin-top:18px;padding-top:14px;border-top:1px solid var(--edge2)}
+.first label[hidden]{display:none}
+/* questions */
+.q{border-radius:14px;border:1px solid var(--edge2);border-left:5px solid var(--c,var(--tone));background:rgba(255,255,255,.035);padding:14px 18px;margin-bottom:12px}
+.qh{display:flex;justify-content:space-between;gap:12px;align-items:baseline;margin-bottom:8px}
+.qh p{font-size:13.5px;color:var(--ink2)}
+.q fieldset{border:0}
+.q .hint + fieldset{margin-top:12px}
+.q legend{font-weight:500;margin-bottom:8px}
+.ch{display:flex;flex-wrap:wrap;gap:8px}
+.bdrow{margin-top:14px}
+.bdrow legend small{font-weight:400;margin-left:6px}
+.ch label{display:flex;align-items:center;gap:8px;padding:8px 14px;border-radius:12px;border:1px solid var(--edge);cursor:pointer;font-size:14.5px}
+.ch label:has(input:checked){background:rgba(159,198,255,.16);border-color:rgba(159,198,255,.7)}
+.ch label.later{opacity:.6;cursor:default}
+.ch label.off{opacity:.5;cursor:default}
+.ch input{accent-color:#9fc6ff}
+.ch.teams label{padding:6px 12px;font-size:14px}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:10px}
+.keyrow{display:flex;gap:8px;align-items:center}
+.keyrow .in{flex:1}
+.how{margin-top:8px;padding:10px 14px;border-radius:12px;background:rgba(255,255,255,.05);font-size:14px;color:var(--ink2)}
+.skipped{color:var(--ink3);font-size:14px}
+.league{margin-top:12px}
+.league h4{font-size:14px;font-weight:500;margin-bottom:6px;color:var(--ink2)}
+.sub{font-size:15px;font-weight:600;margin:0 0 4px}
+.combo{position:relative;max-width:560px}
+.clist{list-style:none;position:absolute;left:0;right:0;top:calc(100% + 4px);z-index:5;max-height:300px;overflow-y:auto;border-radius:12px;border:1px solid var(--edge);background:#121823;box-shadow:0 16px 40px rgba(0,0,0,.5);padding:4px}
+.clist li{padding:9px 12px;border-radius:9px;cursor:pointer;font-size:15px}
+.clist li small{display:block;color:var(--ink2);font-size:13px}
+.clist li[aria-selected=true],.clist li:hover{background:rgba(159,198,255,.2)}
+#city-picked{margin-top:8px;padding:8px 12px;border-radius:10px;border:1px solid rgba(126,226,168,.45);background:rgba(126,226,168,.08);font-size:14.5px;max-width:560px}
+.row3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-top:10px;max-width:760px}
+/* summary */
+.sum{display:grid;grid-template-columns:200px 1fr auto;gap:8px 16px;align-items:start}
+.sum dt{color:var(--ink3);font-size:14px;padding-top:2px}
+.sum dd{font-size:15px;line-height:1.5}
+.sum dd ul{margin-left:18px}
+.chip{display:inline-block;font-size:12px;border-radius:999px;padding:2px 10px;margin:2px 4px 2px 0;border:1px solid var(--edge2);background:rgba(255,255,255,.05)}
+.warn{color:#ffe1a0}
+#done-words p{margin-top:10px}
+#done-words ul{margin:6px 0 0 20px}
+/* footer of the panel */
+.nav{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-top:24px;padding-top:16px;border-top:1px solid var(--edge2)}
+.nav .mid{font-size:13px;color:var(--ink3);text-align:center}
+.foot{max-width:1320px;margin:0 auto;padding:0 24px 22px;font-size:13px;color:var(--ink2);text-align:center}
+.foot b{color:var(--ink)}
+/* step 1: the icon pick (R-INS-88): both pictures on one light backing, so the near-white head and
+   the near-black robot both show */
+.icoset{border:0;padding:0;margin:22px 0 0}
+.icoset legend{margin-bottom:8px}
+.icocards{display:flex;gap:14px;flex-wrap:wrap}
+.icocard{display:flex;flex-direction:column;gap:10px;padding:12px;border-radius:14px;border:2px solid var(--edge2);background:rgba(255,255,255,.035);cursor:pointer}
+.icocard:has(input:checked){border-color:#7fb4ff;background:rgba(127,180,255,.16)}
+.icoback{display:flex;align-items:flex-end;gap:14px;padding:12px 14px;border-radius:10px;background:#93a3b8}
+.icoback img{display:block}
+.icodesk{display:flex;flex-direction:column;align-items:center;gap:6px;min-width:76px}
+.icodesk small{font-size:12px;font-weight:600;color:#0a1220;white-space:nowrap}
+.iconame{display:flex;gap:8px;align-items:center;justify-content:center;font-weight:500}
+.iconame input{accent-color:#9fc6ff}
+[hidden]{display:none !important}
+@media (prefers-reduced-motion:reduce){*{transition:none !important}.spin{animation-duration:3s}}

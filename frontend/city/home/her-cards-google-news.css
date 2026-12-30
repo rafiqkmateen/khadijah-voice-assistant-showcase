@@ -1,0 +1,318 @@
+/* ===== The Google News card (google-news-card.js): Google News's dark page look inside the card, built with this project's own names.
+   The card's frame (bar, close, glass) is the dashboard's; inside it, the page colours, sizes and fonts follow Google's dark theme.
+   Google Sans Text is used when it is installed on the PC, else Roboto, else the dashboard's own font (no font is downloaded). ===== */
+:is(#card-panel, #debate-panel) .gn {
+    --gn-bg: rgb(41, 42, 45);
+    --gn-card: rgb(32, 33, 36);
+    --gn-line: rgba(255, 255, 255, 0.1);
+    --gn-head: #c2e7ff;
+    --gn-title: #e3e3e3;
+    --gn-link: #8ab4f8;
+    --gn-meta: #c4c7c5;
+    container-type: inline-size;
+    margin: 0 -4px;
+    padding: 4px 12px 14px;
+    border-radius: 12px;
+    background: var(--gn-bg);
+    color: var(--gn-title);
+    font-family: 'Google Sans Text', 'Google Sans', Roboto, var(--font);
+    overflow-wrap: anywhere;
+}
+:is(#card-panel, #debate-panel) .gn-col {
+    min-width: 0; /* as wide as the card */
+}
+:is(#card-panel, #debate-panel) .gn-tabs, :is(#card-panel, #debate-panel) .gn-cats, :is(#card-panel, #debate-panel) .gn-subtabs {
+    display: flex;
+    flex-wrap: wrap; /* never a sideways scroll: a row that does not fit wraps */
+    gap: 2px 4px;
+    border-bottom: 1px solid var(--gn-line);
+}
+:is(#card-panel, #debate-panel) .gn-cats[hidden] {
+    display: none;
+}
+:is(#card-panel, #debate-panel) .gn-cats {
+    margin-top: 2px;
+}
+:is(#card-panel, #debate-panel) .gn-tab {
+    position: relative;
+    padding: 10px 10px 9px;
+    border: 0;
+    background: none;
+    color: var(--gn-meta);
+    font:
+        500 14px/20px 'Google Sans',
+        'Google Sans Text',
+        Roboto,
+        var(--font);
+    cursor: pointer;
+    white-space: nowrap;
+}
+:is(#card-panel, #debate-panel) .gn-cats .gn-tab, :is(#card-panel, #debate-panel) .gn-subtabs .gn-tab {
+    font-size: 13px;
+    padding: 8px 8px 7px;
+}
+:is(#card-panel, #debate-panel) .gn-tab:hover {
+    color: var(--gn-title);
+}
+:is(#card-panel, #debate-panel) .gn-tab[aria-selected='true'] {
+    color: var(--gn-link);
+}
+:is(#card-panel, #debate-panel) .gn-tab[aria-selected='true']::after {
+    content: '';
+    position: absolute;
+    left: 8px;
+    right: 8px;
+    bottom: -1px;
+    height: 3px;
+    border-radius: 3px 3px 0 0;
+    background: var(--gn-link);
+}
+:is(#card-panel, #debate-panel) .gn-tab:focus-visible, :is(#card-panel, #debate-panel) .gn a:focus-visible, :is(#card-panel, #debate-panel) .gn-ftile:focus-visible, :is(#card-panel, #debate-panel) .gn-back:focus-visible {
+    outline: 2px solid var(--gn-link);
+    outline-offset: 2px;
+}
+:is(#card-panel, #debate-panel) .gn-body {
+    min-width: 0;
+}
+:is(#card-panel, #debate-panel) .gn-note {
+    padding: 18px 4px;
+    color: var(--gn-meta);
+}
+:is(#card-panel, #debate-panel) .gn-heading {
+    display: flex;
+    align-items: baseline;
+    gap: 12px;
+    padding: 14px 4px 6px;
+}
+:is(#card-panel, #debate-panel) .gn-heading-title {
+    color: var(--gn-head);
+    font:
+        400 22px/28px 'Google Sans',
+        'Google Sans Text',
+        Roboto,
+        var(--font);
+}
+:is(#card-panel, #debate-panel) .gn-back {
+    border: 0;
+    background: none;
+    color: var(--gn-link);
+    font-family: inherit;
+    font-size: 14px;
+    font-weight: 500;
+    line-height: 20px;
+    cursor: pointer;
+    white-space: nowrap;
+}
+
+/* One story group: the headline, the lead story on the left, three related headlines on the right, the "see more" link. */
+:is(#card-panel, #debate-panel) .gn-story {
+    margin-top: 12px;
+    padding: 16px 16px 12px;
+    border-radius: 16px;
+    background: var(--gn-card);
+    min-width: 0;
+}
+:is(#card-panel, #debate-panel) .gn a {
+    color: inherit;
+    text-decoration: none;
+}
+:is(#card-panel, #debate-panel) .gn a:hover {
+    text-decoration: underline;
+}
+:is(#card-panel, #debate-panel) .gn-topic {
+    margin-bottom: 4px;
+    color: var(--gn-meta);
+    font-size: 12px;
+    line-height: 16px;
+}
+:is(#card-panel, #debate-panel) .gn .gn-head {
+    display: block;
+    color: var(--gn-head);
+    font:
+        400 22px/28px 'Google Sans',
+        'Google Sans Text',
+        Roboto,
+        var(--font);
+}
+/* Under the headline: the lead story's source mark, name and time on one line. */
+:is(#card-panel, #debate-panel) .gn-lead {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 4px 10px;
+    min-width: 0;
+    margin-top: 8px;
+}
+:is(#card-panel, #debate-panel) .gn-lead .gn-src, :is(#card-panel, #debate-panel) .gn-lead .gn-time {
+    margin-top: 0;
+}
+:is(#card-panel, #debate-panel) .gn-mark, :is(#card-panel, #debate-panel) .gn-ftile-mark {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex: 0 0 auto;
+    border-radius: 50%;
+    background: hsl(var(--gn-hue, 210) 38% 36%);
+    color: #fff;
+    font-weight: 600;
+    line-height: 1;
+}
+:is(#card-panel, #debate-panel) .gn-mark {
+    width: 14px;
+    height: 14px;
+    font-size: 9px;
+}
+:is(#card-panel, #debate-panel) .gn-src {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    min-width: 0;
+    margin-top: 10px;
+    color: var(--gn-title);
+    font-size: 12px;
+    line-height: 16px;
+}
+:is(#card-panel, #debate-panel) .gn-src-name {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+:is(#card-panel, #debate-panel) .gn-time, :is(#card-panel, #debate-panel) .gn-meta {
+    margin-top: 6px;
+    color: var(--gn-meta);
+    font-size: 12px;
+    line-height: 16px;
+}
+/* The related headlines: three side by side under a rule, each with its source, headline and time. */
+:is(#card-panel, #debate-panel) .gn-related {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    list-style: none;
+    min-width: 0;
+    margin-top: 14px;
+    padding-top: 12px;
+    border-top: 1px solid var(--gn-line);
+}
+:is(#card-panel, #debate-panel) .gn-rel {
+    min-width: 0;
+    padding: 0 16px;
+}
+:is(#card-panel, #debate-panel) .gn-rel:first-child {
+    padding-left: 0;
+}
+:is(#card-panel, #debate-panel) .gn-rel:last-child {
+    padding-right: 0;
+}
+:is(#card-panel, #debate-panel) .gn-rel + .gn-rel {
+    border-left: 1px solid var(--gn-line);
+}
+:is(#card-panel, #debate-panel) .gn-rel .gn-src {
+    margin-top: 0;
+}
+:is(#card-panel, #debate-panel) .gn .gn-rel-title {
+    display: block;
+    margin-top: 6px;
+    color: var(--gn-link);
+    font-size: 14px;
+    line-height: 20px;
+}
+:is(#card-panel, #debate-panel) .gn .gn-more {
+    display: inline-flex;
+    align-items: center;
+    margin-top: 10px;
+    padding: 6px 14px;
+    border: 1px solid rgb(68, 71, 70);
+    border-radius: 18px;
+    color: var(--gn-link);
+    font:
+        500 14px/20px 'Google Sans',
+        'Google Sans Text',
+        Roboto,
+        var(--font);
+}
+:is(#card-panel, #debate-panel) .gn .gn-more:hover {
+    text-decoration: none;
+    background: rgba(138, 180, 248, 0.08);
+}
+:is(#card-panel, #debate-panel) .gn-foot {
+    margin-top: 10px;
+}
+
+/* Following: sub-tabs, then tiles under Topics, Local and Sources (the picture or mark left, the name, a small arrow right). */
+:is(#card-panel, #debate-panel) .gn-subtabs {
+    margin-top: 10px;
+}
+:is(#card-panel, #debate-panel) .gn-fgroup {
+    margin-top: 16px;
+}
+:is(#card-panel, #debate-panel) .gn-fgroup-h {
+    margin: 0 4px 8px;
+    color: var(--gn-title);
+    font:
+        400 16px/24px 'Google Sans',
+        'Google Sans Text',
+        Roboto,
+        var(--font);
+}
+:is(#card-panel, #debate-panel) .gn-ftiles {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 220px), 1fr));
+    gap: 8px;
+}
+:is(#card-panel, #debate-panel) .gn-ftile {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    min-width: 0;
+    padding: 12px 14px;
+    border: 1px solid var(--gn-line);
+    border-radius: 12px;
+    background: var(--gn-card);
+    color: var(--gn-title);
+    font-family: inherit;
+    font-size: 14px;
+    line-height: 20px;
+    text-align: left;
+    cursor: pointer;
+}
+:is(#card-panel, #debate-panel) .gn-ftile:hover {
+    background: rgb(48, 49, 52);
+}
+:is(#card-panel, #debate-panel) .gn-ftile-mark {
+    width: 36px;
+    height: 36px;
+    border-radius: 8px;
+    font-size: 16px;
+}
+:is(#card-panel, #debate-panel) .gn-ftile-name {
+    flex: 1;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+:is(#card-panel, #debate-panel) .gn-ftile-arrow {
+    color: var(--gn-meta);
+    font-size: 20px;
+    line-height: 1;
+}
+
+/* A narrow card (a narrow window): the related headlines stack, one under another. */
+@container (max-width: 560px) {
+    .gn-related {
+        grid-template-columns: minmax(0, 1fr);
+    }
+    .gn-rel,
+    .gn-rel:first-child,
+    .gn-rel:last-child {
+        padding: 10px 0;
+    }
+    .gn-rel:first-child {
+        padding-top: 0;
+    }
+    .gn-rel + .gn-rel {
+        border-left: 0;
+        border-top: 1px solid var(--gn-line);
+    }
+}
+

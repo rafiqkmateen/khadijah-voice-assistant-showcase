@@ -1,0 +1,14 @@
+Leaflet 1.9.4 (BSD-2-Clause), tag v1.9.4, https://github.com/Leaflet/Leaflet
+  commit d15112c9e8ac339f0f74f563959d0423d291308d
+  leaflet.js: bundled locally with esbuild from src/Leaflet.js (the project's own
+  Rollup build needs npm devDependencies not available in this session; esbuild
+  does the same single-entry bundle into one IIFE, global `L`). Unmodified upstream
+  source, bundled only.
+  leaflet.css and images/*: unmodified, copied from dist/.
+
+Leaflet.markercluster 1.5.3 (MIT), tag v1.5.3, https://github.com/Leaflet/Leaflet.markercluster
+  commit e5124b27a8374d7037c31bf81235f9ba007a715e
+  leaflet.markercluster.js: bundled locally with esbuild from src/index.js for the
+  same reason as above (the plugin's own dist/ is not committed to the repo; it is
+  built from src/ at release time). Unmodified upstream source, bundled only.
+  MarkerCluster.css, MarkerCluster.Default.css: unmodified, copied from dist/.

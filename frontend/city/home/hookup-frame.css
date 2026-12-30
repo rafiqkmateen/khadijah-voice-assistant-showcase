@@ -1,0 +1,76 @@
+/* The City hookup styles (frame, Builder B): the edge glow, the event line and its narrate switch, the two lights in her pill,
+   RESTART and STOP KHADIJAH, their confirm box and the paused page. Places from the hookup joins sheet; colours and timings from her
+   style.css (#mood-edge, #mood-sweep, #sh-glow, #orbit-toggle, #ear, #ask-box, #paused-overlay). Owner: the owner, designed and
+   directed by the owner, built with Claude. Version 1.0.0, 2026-11-15 (CL-182). The elements are made by bridge-frame.js. */
+
+/* ---- the edge glow: the whole screen edge, no clicks; painted just before the frame, so above the city and below the frame ---- */
+#edgeGlow{position:fixed;inset:0;pointer-events:none;overflow:hidden;
+  box-shadow:inset 0 0 90px 12px rgba(139,147,255,.24);opacity:1;transition:box-shadow .6s ease,opacity .6s ease}
+#edgeGlow.micoff{opacity:.42}                                         /* dimmer with the mic off */
+#edgeGlow.alert{opacity:1;box-shadow:inset 0 0 110px 20px rgba(255,52,68,.5);transition:opacity .6s ease} /* red at once; it fades back */
+/* a new WhatsApp message: five soft green pulses (her #sh-glow); the colour is there only while it runs */
+#edgeGlow .cbfWa{position:absolute;inset:0;opacity:0}
+#edgeGlow .cbfWa.go{box-shadow:inset 0 0 90px 18px rgba(37,211,102,.55);animation:cbfWaPulse 1.1s ease-in-out 5}
+@keyframes cbfWaPulse{0%,100%{opacity:0}45%{opacity:1}}
+/* she wakes: one sweep of light across the screen (her #mood-sweep) */
+#edgeGlow .cbfSweep{position:absolute;top:0;bottom:0;left:-45vw;width:45vw;opacity:0}
+#edgeGlow .cbfSweep.go{background:linear-gradient(100deg,transparent 0%,rgba(139,147,255,.3) 50%,transparent 100%);animation:cbfSweep 1.6s ease-out forwards}
+@keyframes cbfSweep{0%{transform:translateX(0);opacity:0}20%{opacity:1}100%{transform:translateX(150vw);opacity:0}}
+
+/* ---- the event line: at the lower left under the menu, left of the typing bar (C70, R-SCR-83), newest at the top, four lines at
+   most; the narrate switch sits on its top row at the right. fit-screen.css gives it its place. ---- */
+#events{position:fixed;left:24px;bottom:36px;width:300px;min-height:33px;padding:8px 14px; /* border-box: one 15 px row + padding + border, so the empty box holds the narrate switch */
+border-radius:14px;
+  background:var(--glass2);border:1px solid rgba(255,255,255,.12);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);
+  font-size:11.5px;line-height:15px;color:var(--ink2);pointer-events:none;transition:opacity .6s}
+#events .cbfLine:first-child{padding-right:72px} /* room for the narrate switch on the top row */
+#events .cbfLine{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#events .cbfLine.cbfWhole{white-space:normal;overflow-wrap:anywhere} /* a notice that must be read whole */
+#events .cbfLine:first-child{color:var(--ink)}
+#events .cbfT{font-variant-numeric:tabular-nums;color:var(--ink3);margin-right:4px}
+#cbfNarrate{position:fixed;left:0;top:0;padding:1px 2px;font-size:10.5px;letter-spacing:.06em;color:var(--ink3);
+  border-radius:4px;transition:color .25s,opacity .6s}
+#cbfNarrate:hover,#cbfNarrate:focus-visible{color:var(--ink)}
+#cbfNarrate:focus-visible{outline:1px solid var(--edge);outline-offset:2px}
+#cbfNarrate[aria-pressed="true"]{color:var(--ink)}
+#fitLog.scrolls #cbfNarrate{padding:1px 6px;background:var(--glass2)} /* it stands above the box then, on the film: a dark ground of its own */
+
+/* ---- the two lights: 10 px dots at her pill's top right, beside the name line (her #orbit-toggle and #ear) ---- */
+#cbfLights{position:absolute;right:22px;top:12px;display:flex;gap:6px;pointer-events:none}
+#cbfLights .cbfDot{width:10px;height:10px;border-radius:50%;background:rgba(255,255,255,.16);transition:background .3s,box-shadow .3s}
+#lightGold.flash{animation:cbfGold .6s ease-in-out 4}
+@keyframes cbfGold{0%,100%{background:rgba(255,255,255,.16);box-shadow:none}50%{background:#e8b05a;box-shadow:0 0 7px #e8b05a}}
+#lightListen.on{background:rgb(120,214,255);box-shadow:0 0 7px rgb(120,214,255)}
+
+/* ---- RESTART and STOP KHADIJAH: right of the message bar, placed there by bridge-frame.js ---- */
+.cbfBtn{position:fixed;left:-999px;top:-999px;height:36px;padding:0 18px;border-radius:999px;white-space:nowrap;
+  font-size:12px;font-weight:600;letter-spacing:.12em;color:var(--ink);background:rgba(12,16,24,.66);
+  border:1px solid rgba(232,176,90,.75);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);
+  transition:background .25s,border-color .25s,opacity .6s}
+.cbfBtn:hover{background:rgba(40,44,56,.8)}
+#stopBtn{background:rgba(120,16,28,.72)}
+#stopBtn:hover{background:rgba(150,22,36,.85)}
+.cbfBtn:focus-visible{outline:2px solid rgba(232,176,90,.9);outline-offset:2px}
+.cbfBtn:disabled{opacity:.6;cursor:default}
+
+/* ---- the confirm box (her #ask-box): one small glass card in the middle ---- */
+#cbf-ask{position:fixed;inset:0;z-index:1000;display:flex;align-items:center;justify-content:center;padding:16px;background:rgba(4,8,14,.5)}
+#cbf-ask[hidden]{display:none}
+#cbf-ask .cbfAskCard{width:min(420px,100%);padding:18px 20px;border-radius:18px;background:rgba(12,16,24,.96)} /* nearly solid: no name tag shines through the question */
+#cbf-ask .cbfAskT{font-size:13px;font-weight:600;letter-spacing:.14em;color:var(--ink)}
+#cbf-ask .cbfAskX{margin-top:10px;font-size:14px;line-height:1.45;color:var(--ink2)}
+#cbf-ask .cbfAskB{display:flex;justify-content:flex-end;gap:10px;margin-top:16px}
+#cbf-ask .cbfAskB button{font-size:11.5px;font-weight:600;letter-spacing:.12em;padding:7px 16px;border-radius:999px;
+  background:rgba(255,255,255,.08);border:1px solid var(--edge)}
+#cbf-ask .cbfAskB button:hover{background:rgba(255,255,255,.16)}
+#cbf-ask .cbfAskB button:focus-visible{outline:2px solid rgba(232,176,90,.9);outline-offset:2px}
+
+/* ---- another tab has her: this page is paused (her #paused-overlay) ---- */
+#paused-overlay{position:fixed;inset:0;z-index:1001;display:flex;align-items:center;justify-content:center;padding:24px;
+  background:rgba(5,8,12,.94);color:#eafcff;font-size:20px;line-height:1.4;text-align:center}
+
+@media (prefers-reduced-motion:reduce){
+  #edgeGlow{transition:none}
+  #edgeGlow .cbfWa,#edgeGlow .cbfSweep{display:none}
+  #lightGold.flash{animation:none}
+}

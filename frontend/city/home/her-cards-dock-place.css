@@ -1,0 +1,19 @@
+/* Where the dock sits in The City: the space beside the side menu, like City's own wide card (#panel.mid), above the
+   footage and below the typing bar. City's own glass look (index city.css .glass) stays on it. */
+#card-panel, #debate-panel {
+    position: fixed; left: 262px; right: 28px; top: 104px; margin: 0 auto; z-index: auto;
+    width: min(1040px, calc(100vw - 290px)); border-radius: 22px;
+    /* ends 6 px above her one-line reply (city.css: while a card is open the suggestions make way and the reply keeps to one line) */
+    max-height: calc(100vh - 258px);
+    --glass-panel-bg: var(--glass2); /* City's own darker glass, not her teal one */
+}
+#card-panel[data-size='wide'] { width: min(1180px, calc(100vw - 290px)); }
+/* In a neighborhood her card stands where City's own card does (city.css #panel), at the right, the space the tags keep free
+   (app.js updateLabels; SPEC C52), so no tag is under it. Beside a wide card and the Great Debate panel too, only a tag the card lies on goes away (fit-screen.js, SPEC C56). */
+body:not(.home) #card-panel:not([data-size='wide']) {
+    left: auto; right: 28px; top: 112px; margin: 0; width: 400px; max-height: calc(100vh - 266px);
+}
+
+:is(#card-panel, #debate-panel) .card-nd-why {
+    margin-bottom: 6px;
+}

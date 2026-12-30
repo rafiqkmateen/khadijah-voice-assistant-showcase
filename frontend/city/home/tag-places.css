@@ -1,0 +1,35 @@
+/* What Khadijah's page adds to fit-screen.css. For tag-places.js (R-SCR-90): while the names are measured, her reply and the suggestions
+   take no room, and an empty block as high as her reply can be stands there instead ('brim'). Nothing is painted in between. */
+#cmd.quiet :is(#reply,#chips){position:absolute !important}
+#cmd.brim::before{content:"";display:block;font-size:16px;line-height:1.45;height:calc(var(--her-most) + 12px)}
+/* the names' two layers keep the room that is left beside a reply of that height, also while she is quiet: no name moves when she speaks.
+   With no width for names and card side by side the two share that room, as in fit-screen.css */
+#labels,#hpins{align-self:start;height:var(--her-names,100%)}
+body.fitUnder:not(.home):has(#panel.open:not(.wide),#card-panel:not([hidden]),#debate-panel:not([hidden])) #labels{align-self:start;margin-top:calc(.6*var(--her-names));height:calc(.4*var(--her-names))}
+body.fitUnder:not(.home):has(#panel.open:not(.wide),#card-panel:not([hidden]),#debate-panel:not([hidden])) #fitCards{align-self:start;height:calc(.58*var(--her-names))}
+/* her reply is two lines high, beside an open card too, three where the window has the height, and a longer one scrolls: the names keep clear
+   of that much (R-STP-58) */
+body{--her-most:calc(19.3px + clamp(2lh,round(down,9vh,1lh),3lh))}
+body #reply,body.panelOpen #reply{max-height:var(--her-most);overflow:hidden auto;overflow-wrap:anywhere;overscroll-behavior:contain;
+  scrollbar-width:thin;scrollbar-color:rgba(255,255,255,.45) transparent}
+/* it takes the mouse only while it scrolls (tag-places.js), else what is behind it does */
+body #reply:not(.scrolls){pointer-events:none}
+body #reply.scrolls{pointer-events:auto}
+/* the foot lets clicks through, this switch takes them */
+#cbfNarrate{pointer-events:auto}
+/* her warning badge hangs 13 px under her pill: while it is lit the strip leaves room for it, above the cards (R-SCR-89) */
+#pill:has(#cbHerWarn){margin-bottom:12px}
+/* the calendar's form of a repeating event keeps its buttons in sight on the laptop: no room under its small heading, as in city.css,
+   and a little less between its rows while a line says what became of a change (R-SCR-79) */
+#fitCards>#panel .calForm>.where{margin-bottom:0}
+#fitCards .calForm:has(>.err:not(:empty)){gap:7px}
+#fitCards .calForm:has(>.where):has(>.err:not(:empty)){gap:5px}
+/* the notice of a WhatsApp leftover is read whole, without scrolling (R-WA-27): while it is on the event line the box grows to a third
+   of the window; under an open Calendar or WhatsApp card the newest notice stands alone, so the card keeps its height but for a row */
+#fitLog:has(.cbfWhole) #events{max-height:calc(round(down,max(var(--fit-log),34vh) - 18px,15px) + 18px)}
+body:has(#panel.open.full) #events .cbfWhole:first-child ~ .cbfLine{display:none}
+/* WhatsApp's card is as wide as its list of chats (300) and a conversation of 1,100 px, in the middle of the room beside the menu; with
+   less room it fills it, as the Calendar always does (C31). The whole card, as with a cap on the conversation the list would take the rest */
+#fitCards>#panel.wide[data-tool='whatsapp']{width:min(calc(1400px + 2*var(--in)),var(--all))}
+/* An open card fades Home's names out (city.css): once they are gone their layer is no Tab stop either, also when it scrolls */
+body.panelOpen #hpins { visibility: hidden; transition: opacity .6s, visibility 0s .6s; }

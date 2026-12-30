@@ -1,0 +1,2 @@
+# Only for the private add-on builder (scripts/python/make_private_addon.py --lock). Not shipped in the plain package.
+pyzipper>=0.3.6
