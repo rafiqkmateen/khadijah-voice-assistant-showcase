@@ -5,7 +5,7 @@
 # Run:   powershell -File scripts\powershell\demo\city_take_english.ps1 -Third 1   (then 2, then 3)
 #        extra switches: -IncludeNetworkDoctor, -IncludeReverseEngineer, -IncludeWhatsApp (all off by default)
 # Third 1: her title (plays on a reload), opening look, greeting, what can you do, the place walk.
-# Third 2: [Network Doctor], [Reverse Engineer], Philly Sports, Cartagena News with the weather line, Calendar with its
+# Third 2: [Network Doctor], [Reverse Engineer], Sports Teams, Local News with the weather line, Calendar with its
 #          line, Tasks with its line.
 # Third 3: Google News, Claude Usage, [WhatsApp], the Flush list look (nothing typed, no "go"), Home with the model line, the
 #          Swahili line and the goodbye.
@@ -63,7 +63,7 @@ function Invoke-Third1 {
     Hold 6
     Add-Mark 'home-look-starts'
     Hold 8.5      # the opening text (3 s) and the day-and-night caption (4 s) are added over this stretch in the build
-    [void][CityWin]::SetCursorPos([int](459 * 1.28), [int](678 * 1.28))   # point at Philly Sports Teams: it lights
+    [void][CityWin]::SetCursorPos([int](459 * 1.28), [int](678 * 1.28))   # point at Sports Teams: it lights
     Hold 2
     Move-CityCursorAway
     Add-Mark 'row1-done'
@@ -71,7 +71,7 @@ function Invoke-Third1 {
     Add-Line $Lines 'row3' 'What can you do'
     # row 4: the places, about 3 seconds each (the footage fades in over about a second), no card opened
     Add-Mark 'row4-starts'
-    foreach ($p in 'market', 'system', 'personal', 'claude', 'google', 'cartagena', 'drone') { Open-Place $p; Hold 3 }
+    foreach ($p in 'market', 'system', 'personal', 'claude', 'google', 'city', 'drone') { Open-Place $p; Hold 3 }
     Add-Mark 'row4-done'
 }
 
@@ -94,12 +94,12 @@ function Invoke-Third2 {
     Open-FirstCard
     Add-Mark 'row8-starts'
     Hold 5
-    Open-Place 'cartagena'; Hold 1.5
+    Open-Place 'city'; Hold 1.5
     Open-FirstCard
     Add-Mark 'row9-starts'
     Hold 3
     Open-Place 'home'; Hold 1
-    Add-Line $Lines 'row9-weather' 'What is the weather in Cartagena'
+    Add-Line $Lines 'row9-weather' 'What is the weather in Springfield'
     Open-Place 'calendar'; Hold 2
     Add-Line $Lines 'row10-calendar' 'What is on my calendar this week'
     Open-Place 'tasks'; Hold 2

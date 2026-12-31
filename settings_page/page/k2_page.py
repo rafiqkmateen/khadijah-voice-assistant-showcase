@@ -250,7 +250,7 @@ def subs(cfg):
 
 
 SCREEN_FILE = ("frontend", "city", "home", "app.js")  # its screen, with the words built in
-VIEW_PLACES = {"cartagena": "city"}  # a screen view -> this page's place id, where they differ
+VIEW_PLACES = {"city": "city"}  # a screen view -> this page's place id, where they differ
 _VIEW_AT = re.compile(r"\{ id: '([a-z]+)', group:")
 _CAPTION = re.compile(r"""clip: '([a-z0-9-]+)', place: (['"])((?:\\.|(?!\2).)*)\2, """
                       r"""sub: (['"])((?:\\.|(?!\4).)*)\4""")
@@ -265,7 +265,7 @@ def _caption(view, clip, place, sub, cfg):
     words = (cfg.get("page_words")
              if isinstance(cfg, dict) and isinstance(cfg.get("page_words"), dict) else {})
     city = _one_line(words.get("city_section"))
-    if view == "cartagena" and place == "City" and city:
+    if view == "city" and place == "City" and city:
         place = city
     captions = words.get("clip_captions") if isinstance(words.get("clip_captions"), dict) else {}
     saved = captions.get(clip) if isinstance(captions.get(clip), dict) else {}
@@ -372,7 +372,7 @@ def places(folder, clips_dir="", settings=True, cfg=None):
 
 # The side menu's second line under each place (screenshot fix 7): config.json "page_words"
 # "menu_places", keyed by the screen's view id, which is this page's place id except where
-# VIEW_PLACES says otherwise (the city place is the view "cartagena")
+# VIEW_PLACES says otherwise (the city place is the view "city")
 MENU_KEY = {place: view for view, place in VIEW_PLACES.items()}
 MENU_KEYS = tuple(MENU_KEY.get(place, place) for place in PLACE_IDS)
 MENU_MAX = 60  # letters of a side menu line

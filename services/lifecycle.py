@@ -68,7 +68,7 @@ async def _warm_digest():
         return
     started = time.perf_counter()
     try:
-        from services.cartagena_digest import get_digest_data_soft
+        from services.local_digest import get_digest_data_soft
 
         data = await asyncio.to_thread(get_digest_data_soft)
         log.info("Digest: warm-up %s in %.1fs", "finished" if data else "got nothing", time.perf_counter() - started)

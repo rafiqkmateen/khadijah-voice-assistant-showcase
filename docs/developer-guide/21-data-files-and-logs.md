@@ -74,7 +74,7 @@ When the file reaches 5 MB it is renamed and a new one starts. Three older files
 | The health logger's daily files (this laptop only) | `logs\heartbeat_<date>.csv`, `gpu_<date>.csv`, `devices_<date>.log`, `heartbeat_errors_<date>.log` | `scripts\python\heartbeat_logger.py` | Yes. It removes its own after 30 days, except those from around an unexpected shutdown. |
 | Chrome's graphics setting from before the script changed it | `data\chrome_graphics_before.json` | `scripts\powershell\install_chrome_graphics.ps1` | Yes, but then its `-Undo` cannot put the old value back. |
 | The Windows settings from before the reboot test | `logs\reboot_test_settings_before.txt` | `scripts\powershell\reboot_test_settings.ps1` | Yes, but then you have no note of the old values. |
-| The dollar-to-peso history | `data\fx-history.json` | `services\cartagena_digest.py` | Yes. It is built again; the 14-day line starts again. |
+| The exchange rate history | `data\fx-history.json` | `services\local_digest.py` | Yes. It is built again; the 14-day line starts again. |
 | The sorter's side-by-side record: both answers for each headline | `data\sorter\shadow.jsonl` | `sorter\shadow.py` (page 13.17) | Yes, but the records are lost. It holds headlines, never a WhatsApp message body. Kept out of Git. |
 | What ended her, when she stops by herself | `logs\her_stops.log` | `scripts\python\watch_her.py` (CL-096; run by hand, stops at a restart, never started by her) | Yes. It is written again at the next stop. |
 | The last Flush System Resources run, with its result panel | `data\flush-last.json`, and a `Flush run:` line in the server log | `services\flush.py` | Yes. The card's Last run line is empty until the next run. |

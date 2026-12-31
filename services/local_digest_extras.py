@@ -10,7 +10,7 @@
   to day.
 
 Every headline here goes through the same pico-y-placa/traffic filter and the same Haiku translation step as the
-Google News sweep in cartagena_digest.py (is_routine_traffic(), translate_headlines()) -- nothing new is invented
+Google News sweep in local_digest.py (is_routine_traffic(), translate_headlines()) -- nothing new is invented
 for either.
 
 None of this is read by get_digest_data() or the WhatsApp morning brief (services/briefing.py): it is merged into
@@ -26,9 +26,9 @@ import time
 from playwright import async_api
 
 from services import chrome_debug
-from services.cartagena_digest import (
+from services.local_digest import (
     cut_at_word,
-    get_el_bolivarense_links,
+    get_first_paper_links,
     is_routine_traffic,
     is_stale_event,
     translate_pairs,
@@ -36,7 +36,7 @@ from services.cartagena_digest import (
 import settings
 from util.logutil import warn_once
 
-log = logging.getLogger("assistant.cartagena_extras")
+log = logging.getLogger("assistant.local_digest_extras")
 PAGE_SETTLE_MS = 2000  # a short wait after the activities page loads, before it is read
 KEPT_MAX_SECONDS = 2 * 60 * 60  # how long after its own last good read a list is still shown
 PAGE_TITLE_LIMIT = 200  # a newspaper page's headline is cut to this many characters, at a word
@@ -130,7 +130,7 @@ async def _read_links(url, href_pattern, limit):
                 await page.wait_for_timeout(1500)  # the list settles a moment after load (services/cinema.py)
                 items = await page.evaluate(LINK_EXTRACT_JS, href_pattern)
     except (async_api.Error, OSError, asyncio.TimeoutError) as e:
-        warn_once(log, f"Cartagena extras read ({url})", e)
+        warn_once(log, f"Local extras read ({url})", e)
         return []
     picked = []
     for it in items:
@@ -146,10 +146,10 @@ async def _read_links(url, href_pattern, limit):
 async def _paper(slot):
     """One newspaper page of config.json "local_digest_papers" (settings.LOCAL_DIGEST_PAPERS), read at call time."""
     page = settings.LOCAL_DIGEST_PAPERS.get(slot) or {}
-    return await _read_links(page.get("url", ""), page.get("href_regex", ""), settings.CARTAGENA_EXTRAS_LIMIT)
+    return await _read_links(page.get("url", ""), page.get("href_regex", ""), settings.LOCAL_EXTRAS_LIMIT)
 
 
-FIRST_FEED = "el_bolivarense"  # the card's key for the first local feed's list (the slot name the settings use)
+FIRST_FEED = "first_paper"  # the card's key for the first local feed's list (the slot name the settings use)
 
 
 async def get_extra_news():
@@ -157,7 +157,7 @@ async def get_extra_news():
     "url"} (17-OCT-26 local news links rework; "url" is "" for the rare item with no link of its own), cached
     LOCAL_EXTRAS_CACHE_SECONDS. Never raises. A source that could not be read this time keeps showing its last good
     list rather than going blank, for two hours at most after that list was read (R-CTG-14).
-    The first list is cartagena_digest.py's own first RSS feed read a second time here
+    The first list is local_digest.py's own first RSS feed read a second time here
     with its links kept -- get_digest_data() reads it itself for its alerts and the voice context, which only ever
     need the plain text, so one read must not depend on the other's cache.
 
@@ -169,7 +169,7 @@ async def get_extra_news():
         slots = list(settings.LOCAL_DIGEST_PAPERS)
         try:
             found = await asyncio.wait_for(
-                asyncio.gather(asyncio.to_thread(get_el_bolivarense_links), *(_paper(slot) for slot in slots)),
+                asyncio.gather(asyncio.to_thread(get_first_paper_links), *(_paper(slot) for slot in slots)),
                 settings.LOCAL_EXTRAS_TIMEOUT_SECONDS * 2,
             )
         except asyncio.TimeoutError as e:
@@ -208,7 +208,7 @@ async def _read_activities():
                 await page.wait_for_timeout(PAGE_SETTLE_MS)
                 items = await page.evaluate(ACTIVITIES_EXTRACT_JS)
     except (async_api.Error, OSError, asyncio.TimeoutError) as e:
-        warn_once(log, "Cartagena activities read", e)
+        warn_once(log, "Local activities read", e)
         return None  # None (not []): keep the old list rather than showing an empty one over a transient failure
     # A tour's name often sits in two nested elements that both match the selector above, one with extra text
     # tacked on the end (an "Opens in new tab" accessibility hint, or the same name repeated) -- found live,
@@ -241,7 +241,7 @@ async def _read_activities():
             picked[dup_at] = (new_text, new_href)
             continue
         picked.append((t[:160], href))
-        if len(picked) >= settings.CARTAGENA_EXTRAS_LIMIT:
+        if len(picked) >= settings.LOCAL_EXTRAS_LIMIT:
             break
     if not picked:
         return []
@@ -249,7 +249,7 @@ async def _read_activities():
 
 
 async def get_activities():
-    """Real Cartagena activities beyond the historic centre (horseback riding, ATV, eco-park and the like), read
+    """Real local activities beyond the historic centre (horseback riding, ATV, eco-park and the like), read
     from a real tour-booking listings page (LOCAL_DIGEST_ACTIVITIES_URL) and refreshed about once a week
     (LOCAL_ACTIVITIES_CACHE_SECONDS) -- a separate, much longer-lived cache than the rest of the digest,
     because this content barely changes day to day. A failed or empty read keeps the last good list (or []) and is
@@ -262,9 +262,9 @@ async def get_activities():
         if cache["data"] is not None and time.time() - cache["t"] < cache["ttl"]:
             return cache["data"]
         try:
-            data = await asyncio.wait_for(_read_activities(), settings.CARTAGENA_ACTIVITIES_TIMEOUT_SECONDS)
+            data = await asyncio.wait_for(_read_activities(), settings.LOCAL_ACTIVITIES_TIMEOUT_SECONDS)
         except asyncio.TimeoutError as e:
-            warn_once(log, "Cartagena activities read (timed out)", e)
+            warn_once(log, "Local activities read (timed out)", e)
             data = None
         if data:
             cache.update(t=time.time(), data=data, ttl=settings.LOCAL_ACTIVITIES_CACHE_SECONDS)

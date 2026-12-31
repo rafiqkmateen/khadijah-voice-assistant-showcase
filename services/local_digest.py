@@ -52,11 +52,11 @@ FEED_TITLE_LIMIT = 160  # a feed headline is cut to this many characters, at a w
 
 # Newspapers' own RSS feeds (not Google News search): real local coverage alongside the Google News sweep, read the
 # same way (_site_feed below) and translated by the same Haiku step. They are config.json "local_rss", read at call
-# time (features.local_extras_config()): the first feed fills the card's first paper section ("el_bolivarense") and
-# the alerts, the second only the alerts ("el_universal_rss"). The two names are the bundle's own keys, kept so the
+# time (features.local_extras_config()): the first feed fills the card's first paper section ("first_paper") and
+# the alerts, the second only the alerts ("second_paper_rss"). The two names are the bundle's own keys, kept so the
 # card and every reader of the bundle stay as they are.
-BOLIVARENSE_RSS = ""  # used only when "local_rss" names no first feed: blank, nothing is read
-EL_UNIVERSAL_RSS = ""  # likewise for the second feed
+FIRST_PAPER_RSS = ""  # used only when "local_rss" names no first feed: blank, nothing is read
+SECOND_PAPER_RSS = ""  # likewise for the second feed
 
 # Push (WhatsApp brief) vs. depth (the card) split: a headline counts as a genuine alert only when it names one
 # of these; "pico y placa" and routine traffic/road-closure notices are never alerts and are filtered out of every
@@ -518,7 +518,7 @@ def record_words():
                        currency=words if code and code == _currency() else "")
 
 
-def _record_rate(cop):
+def _record_rate(fx_rate):
     """Appends/updates today's row in FX_HISTORY_FILE and returns the kept history (oldest first, RATE_HISTORY_KEEP_DAYS
     rows at most). Called from every live rate fetch; it is harmless to call more than once a day -- it only ever
     touches today's own row, so the file never grows by more than one row per day."""
@@ -527,9 +527,9 @@ def _record_rate(cop):
     if not isinstance(hist, list):
         hist = []
     if hist and isinstance(hist[-1], dict) and hist[-1].get("date") == today:
-        hist[-1]["rate"] = cop
+        hist[-1]["rate"] = fx_rate
     else:
-        hist.append({"date": today, "rate": cop})
+        hist.append({"date": today, "rate": fx_rate})
     hist = hist[-RATE_HISTORY_KEEP_DAYS:]
     try:
         write_json(settings.FX_HISTORY_FILE, hist)
@@ -558,7 +558,7 @@ def _rates():
 
 def is_routine_traffic(text):
     """True for "pico y placa" and routine traffic/road-closure notices -- never a genuine alert, and filtered out
-    of every source. Public: reused by cartagena_extras.py on the browser-read sources."""
+    of every source. Public: reused by local_digest_extras.py on the browser-read sources."""
     text = str(text or "")
     return bool(_PICO_Y_PLACA_RE.search(text) or _ROUTINE_TRAFFIC_RE.search(text))
 
@@ -579,7 +579,7 @@ def is_alert(text, words=None):
 
 def translate_headlines(titles):
     """Public wrapper around _translate() (the same Haiku translation step the Google News sweep uses), reused by
-    the heavier, browser-read sources in cartagena_extras.py."""
+    the heavier, browser-read sources in local_digest_extras.py."""
     return _translate(titles)
 
 
@@ -637,10 +637,10 @@ def _feed(index, fallback):
     return feeds[index]["url"] if len(feeds) > index else fallback
 
 
-def get_el_bolivarense_links(limit=PANEL_LIMIT):
-    """The first feed's own headlines with their real article links -- the card's copy of _el_bolivarense(), which
-    stays on plain text for collect_alerts() and the voice context. Reused by cartagena_extras.py."""
-    url = _feed(0, BOLIVARENSE_RSS)
+def get_first_paper_links(limit=PANEL_LIMIT):
+    """The first feed's own headlines with their real article links -- the card's copy of _first_paper(), which
+    stays on plain text for collect_alerts() and the voice context. Reused by local_digest_extras.py."""
+    url = _feed(0, FIRST_PAPER_RSS)
     return _site_feed_links(url, limit) if url else []
 
 
@@ -685,15 +685,15 @@ def _festivals(limit=PANEL_LIMIT):
     return found or [NO_FESTIVALS]
 
 
-def _el_bolivarense(limit=PANEL_LIMIT):
-    """The first "local_rss" feed (the bundle's "el_bolivarense" key)."""
-    return _site_feed(_feed(0, BOLIVARENSE_RSS), limit)
+def _first_paper(limit=PANEL_LIMIT):
+    """The first "local_rss" feed (the bundle's "first_paper" key)."""
+    return _site_feed(_feed(0, FIRST_PAPER_RSS), limit)
 
 
-def _el_universal_rss(limit=PANEL_LIMIT):
-    """The second "local_rss" feed (the bundle's "el_universal_rss" key): alerts and the voice context only; the
-    card's own newspaper pages are cartagena_extras.py's browser reads."""
-    return _site_feed(_feed(1, EL_UNIVERSAL_RSS), limit)
+def _second_paper_rss(limit=PANEL_LIMIT):
+    """The second "local_rss" feed (the bundle's "second_paper_rss" key): alerts and the voice context only; the
+    card's own newspaper pages are local_digest_extras.py's browser reads."""
+    return _site_feed(_feed(1, SECOND_PAPER_RSS), limit)
 
 
 def collect_alerts(*headline_lists, words=None):
@@ -759,15 +759,15 @@ def _digest_data():
                     ("rates", _rates),
                     ("news", _news),
                     ("festivals", _festivals),
-                    ("el_bolivarense", _el_bolivarense),
-                    ("el_universal_rss", _el_universal_rss),
+                    ("first_paper", _first_paper),
+                    ("second_paper_rss", _second_paper_rss),
                 )
             }
             data = {k: fut.result() for k, fut in futures.items()}
-        if data["weather"] or data["rates"] or data["news"] or data["el_bolivarense"] or data["el_universal_rss"]:
+        if data["weather"] or data["rates"] or data["news"] or data["first_paper"] or data["second_paper_rss"]:
             data["news_extra"] = {
-                "el_bolivarense": data.pop("el_bolivarense"),
-                "el_universal_rss": data.pop("el_universal_rss"),
+                "first_paper": data.pop("first_paper"),
+                "second_paper_rss": data.pop("second_paper_rss"),
             }
             record = record_words()
             papers = data["news_extra"].values()

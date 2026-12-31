@@ -42,7 +42,7 @@ async function joinTests(ok, wait, until, show, homeShown, setHour) {
   }
   if (wantT('T74')) {
     const bad = [], got = []; window.shOpenNode = n => got.push([n.id, cur && cur.view.id]);
-    for (const id of ['server-info', 'google-news', 'coming-soon', 'philly-sports', 'great-debate']) {
+    for (const id of ['server-info', 'google-news', 'coming-soon', 'sports-teams', 'great-debate']) {
       closePanel(); goHome(); await homeShown(); await wait(600);
       const tag = document.querySelector(`#hpins .hpin[data-node="${id}"] .tag`); if (!tag) { bad.push(id + ' has no Home tag'); continue; }
       const n0 = got.length; tag.click(); await until(() => got.length > n0, 5000);
@@ -174,7 +174,7 @@ async function fixedTagTests(ok, wait, until, show, homeShown, setHour, duskH) {
       if (tg.length !== 3 || sh.length !== 3 || lap || dark.length) bad.push(`${Math.round(k * 100)}%: ${sh.length} of ${tg.length} shown, ${lap} overlaps, dark under ${dark.join(',') || 'none'}`);
       rows.push(`${Math.round(k * 100)}% ${sh.length}/${tg.length} shown, ${lap} overlaps`); }
     ok(`T70 Market Research's night clip plays its own file, marked as night footage, 3840 by 1080, with a place text, and at three moments all three tags shown, none overlapping, each dot on the lit picture (${W}x${H})`, bad.length === 0, bad.join('; ') || rows.join(' | ')); await cur.video.play().catch(() => {}); setHour(12); closePanel(); }
-  // T71 Drone's day clip (his San Andres flight) on the page (SPEC T71): its own file, a dissolve of at most 2 frames where it starts over, and
+  // T71 Drone's day clip (his coast flight) on the page (SPEC T71): its own file, a dissolve of at most 2 frames where it starts over, and
   // at three moments both Drone tags shown, not overlapping
   if (wantT('T71')) { const bad = [], rows = [], t = TRACKS['drone'] || {};
     if (!(t.xf <= 2)) bad.push('dissolve where it starts over ' + t.xf + ' frames'); // 2 mixed frames, the stated exception of SPEC T41
@@ -216,7 +216,7 @@ async function fixedTagTests(ok, wait, until, show, homeShown, setHour, duskH) {
     ok(`T57 Financial Engines and Market Research play their own day clip at 1200 and at sunset (the right file, not marked as night footage, mean brightness at least 50 of 255 at 1200) and their real night clip at 2200 (the right file), left as it was, the night on average at least 40 percent darker, sampled at four moments of each loop, and every tag's dot has a track on screen for at least 90 percent of both loops (${W}x${H})`, bad.length === 0, bad.join('; ') || rows.join(' | ')); setHour(12); closePanel(); }
   // T60 the clock moving from day to night (or back) dissolves slowly, over several seconds, and the real night clips of Financial Engines and Market Research carry no day-style night tint (the owner 2026-11-14)
   if (wantT('T60')) { const bad = [];
-    for (const id of ['financial', 'research', 'cartagena']) { setHour(12); closePanel(); await show(id); await until(() => cur.video.readyState >= 2 && cur.op > .5, 8000); setHour(22); grade.snap = true; checkClipForHour();
+    for (const id of ['financial', 'research', 'city']) { setHour(12); closePanel(); await show(id); await until(() => cur.video.readyState >= 2 && cur.op > .5, 8000); setHour(22); grade.snap = true; checkClipForHour();
       if (!cur.slow || !cur.view.clips.find(c => c === cur.c).native) bad.push(id + (cur.slow ? '' : ' fades fast') + (cur.c.native ? '' : ' night not native')); }
     ok('T60 the clock dissolve from day to night is slow and lands on a real night clip marked as night footage (Financial Engines, Market Research, City)', bad.length === 0, bad.join('; ') || 'all three'); setHour(12); closePanel(); }
   if (!['T50', 'T51', 'T52', 'T53', 'T54', 'T56'].some(wantT)) return;
@@ -278,7 +278,7 @@ async function fixedTagTests(ok, wait, until, show, homeShown, setHour, duskH) {
   }
   // T54 (found by the independent auditor at 3840 by 1000): once a card has been opened and closed, nothing invisible is left over the Home tags
   { const bad = [];
-    for (const open of [() => cityOpenNode('google-news'), () => TOOLS.calendar(), () => TOOLS.tasks(), () => TOOLS.whatsapp(), () => cityOpenNode('cartagena-digest')]) {
+    for (const open of [() => cityOpenNode('google-news'), () => TOOLS.calendar(), () => TOOLS.tasks(), () => TOOLS.whatsapp(), () => cityOpenNode('local-news')]) {
       closePanel(); goHome(); await homeShown(); await wait(500); open(); await until(() => panel.classList.contains('open'), 3000); await wait(900);
       closePanel(); goHome(); await homeShown(); await wait(1500);
       for (const t of document.querySelectorAll('#hpins .hpin .tag')) { const r = t.getBoundingClientRect(), h = document.elementFromPoint((r.left + r.right) / 2, (r.top + r.bottom) / 2); if (!h || !t.contains(h)) bad.push(t.textContent.trim().slice(0, 18)); } }
@@ -288,7 +288,7 @@ async function fixedTagTests(ok, wait, until, show, homeShown, setHour, duskH) {
   { const seen = [];
     for (const [hour, clip, film] of [[12, 'personal', 'c4k-personal-day-loop.mp4'], [22, 'personal-night', 'c4k-personal-night-loop.mp4']]) {
       setHour(hour); const on = await show('personal'), at = decodeURIComponent(cur.video.currentSrc.split('/').pop()), title = [k2Place(cur.view, cur.c), k2Sub(cur.view, cur.c)].join(' ').trim();
-      seen.push({ pass: on && cur.c.clip === clip && at === film && !!cur.c.native === (hour === 22) && !/Lincoln|Wells Fargo|Citizens Bank|sports complex|stadium|Schuylkill|\briver\b/i.test(title), say: `${hour}00 ${cur.c.clip}, ${at}, "${title}"` }); }
+      seen.push({ pass: on && cur.c.clip === clip && at === film && !!cur.c.native === (hour === 22) && !/arena|ballpark|field|sports complex|stadium|\briver\b/i.test(title), say: `${hour}00 ${cur.c.clip}, ${at}, "${title}"` }); }
     ok('T53 Personal Core plays his jersey clip by day and his Sports night clip by night, and no title names a stadium, the sports complex or the river', seen.every(q => q.pass), seen.map(q => q.say).join(' | ')); }
   setHour(12); closePanel(); goHome(); await homeShown();
 }
@@ -368,7 +368,7 @@ async function hookupTests(ok, wait, until, show) {
   closePanel(); if (typeof closeCard === 'function') closeCard(); goHome(); await homeUp(); await wait(1200);
 
   if (wantT('T75')) { const seen = []; const mo = new MutationObserver(() => seen.push($('pillState').textContent)); mo.observe($('pillState'), { childList: true, characterData: true, subtree: true });
-    reply('Khadijah ' + NODES['cartagena-digest'].label + ' activated.'); await wait(1600); mo.disconnect();
+    reply('Khadijah ' + NODES['local-news'].label + ' activated.'); await wait(1600); mo.disconnect();
     ok('T75 a written line (City\'s reply()) never turns her state to TALKING', !seen.includes('TALKING') && $('pillState').textContent !== 'TALKING', seen.join(' > ') || $('pillState').textContent); }
 
   if (wantT('T76')) { const rs = $('restartBtn'), st = $('stopBtn'), tplT = window.CITY_TEMPLATE;

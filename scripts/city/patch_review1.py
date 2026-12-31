@@ -92,14 +92,14 @@ rep(
     "button{min-height:40px}}\n@media (min-width:2401px){#menu button{min-height:50px}}",
 )
 PL = {
-    "financial": "Bogota",
-    "research": "Tulsa",
+    "financial": "Hilltown",
+    "research": "Rivertown",
     "system": "The data center",
-    "personal": "South Philadelphia",
-    "claude": "San Andres",
-    "google": "Bogota",
-    "cartagena": "Cartagena",
-    "drone": "San Andres",
+    "personal": "South Springfield",
+    "claude": "the coast",
+    "google": "Hilltown",
+    "city": "Springfield",
+    "drone": "the coast",
 }
 old_build = s[
     s.index('  m.innerHTML = \'<div class="mh">Sections</div>') : s.index(
@@ -110,7 +110,7 @@ old_build = s[
 new_build = (
     "  const MPLACE = " + repr(PL).replace("'", '"') + ";\n"
     '  m.innerHTML = \'<button type="button" data-v="home" style="--c:rgba(255,255,'
-    "255,.7)\"><b>' + ico('home') + 'Home</b><small>Philadelphia</small></button>' +\n"
+    "255,.7)\"><b>' + ico('home') + 'Home</b><small>Springfield</small></button>' +\n"
     '    VIEWS.map(v => `<button type="button" data-v="${v.id}" '
     'style="--c:${TONE[v.group]}"><b>${v.group}</b><small>${MPLACE[v.id]}'
     "</small></button>`).join('') + '<i class=\"sep\"></i>' +\n"

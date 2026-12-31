@@ -29,8 +29,8 @@ rep(
     '<script src="tracks-4k.js"></script>\n',
 )
 rep(
-    "Object.assign(TRACKS, CITY_TRACKS);\nObject.assign(TRACKS['art-to-city'].pts, "
-    "HOME_TRACKS['art-to-city']); // the bridge, for Home's map\n",
+    "Object.assign(TRACKS, CITY_TRACKS);\nObject.assign(TRACKS['museum-to-city'].pts, "
+    "HOME_TRACKS['museum-to-city']); // the bridge, for Home's map\n",
     "Object.assign(TRACKS, TRACKS4K); // every clip is 3840 by 1080, made from his own "
     "footage (SPEC C42)\n",
 )
@@ -41,46 +41,46 @@ cut(
     "// Which clip a neighborhood shows",
     """const VIEWS = [
   { id: 'financial', group: 'Financial Engines', clips: [{ clip: 'financial', place: 'Downtown \
-Bogota', sub: 'The bank towers and the mountains, Colombia', hy: 0.36, sun: 0.18 }] },
+Hilltown', sub: 'The bank towers and the mountains', hy: 0.36, sun: 0.18 }] },
   { id: 'research', group: 'Market Research', clips: [{ clip: 'research', place: 'The bank \
-towers', sub: 'Downtown Tulsa at night, the BOK Tower on the right', hy: 0.2, sun: 0.2, native: \
+towers', sub: 'Downtown Rivertown at night, the tall tower on the right', hy: 0.2, sun: 0.2, native: \
 true, lift: 1.32 }] },
   { id: 'system', group: 'System Applications', clips: [{ clip: 'system', place: 'The data \
 center', sub: 'The white building on open ground, and the blocks beyond', hy: 0.14, sun: 0.8 }] },
   { id: 'personal', group: 'Personal Core', clips: [{ clip: 'personal', place: 'The South \
-Philadelphia sports complex', sub: 'The arena and Lincoln Financial Field, from the air', hy: 0.1,\
+Springfield sports complex', sub: 'The arena and the stadium, from the air', hy: 0.1,\
  sun: 0.3, native: true }] },
-  { id: 'claude', group: 'Claude', clips: [{ clip: 'claude', place: 'Off San Andres', sub: 'A \
-launch crossing the open water, San Andres island, Colombia', hy: 0.08, sun: 0.9 }] },
-  { id: 'google', group: 'Google', clips: [{ clip: 'google', place: 'Plaza de Bolivar', sub: 'The \
-old center of Bogota, Colombia', hy: 0.06, sun: 0.85 }] },
-  // Cartagena: the cathedral tower by day and at dusk, the Clock Tower lit on New Year's Eve at \
+  { id: 'claude', group: 'Claude', clips: [{ clip: 'claude', place: 'Off the coast', sub: 'A \
+launch crossing the open water, the island', hy: 0.08, sun: 0.9 }] },
+  { id: 'google', group: 'Google', clips: [{ clip: 'google', place: 'The main square', sub: 'The \
+old center of Hilltown', hy: 0.06, sun: 0.85 }] },
+  // Springfield: the old tower by day and at dusk, the tower lit on New Year's Eve at \
 night (SPEC C2)
-  { id: 'cartagena', group: 'Cartagena', clips: [
-    { clip: 'cartagena-day', upTo: 3, place: 'The old city', sub: 'The cathedral tower over \
-Cartagena, Colombia', hy: 0.64, sun: 0.65 },
-    { clip: 'cartagena-night', place: 'The Clock Tower', sub: 'Cartagena, Colombia, lit on New \
+  { id: 'city', group: 'Springfield', clips: [
+    { clip: 'city-day', upTo: 3, place: 'The old city', sub: 'The old tower over \
+Springfield', hy: 0.64, sun: 0.65 },
+    { clip: 'city-night', place: 'The tower', sub: 'Springfield, lit on New \
 Year\\'s Eve', hy: 0.6, sun: 0.65, native: true, cx: 2700 }] },
-  { id: 'drone', group: 'Drone', clips: [{ clip: 'drone', place: 'San Andres', sub: 'San Andres \
-island, Colombia: the cliff and the water slide', hy: 0.3, sun: 0.5 }] }
+  { id: 'drone', group: 'Drone', clips: [{ clip: 'drone', place: 'the coast', sub: 'The \
+island: the cliff and the water slide', hy: 0.3, sun: 0.5 }] }
 ];
 """,
 )
 cut(
     "const HOME = {",
     "const VIEW_OF = ",
-    """// Home follows the hour, all Philadelphia (SPEC C15): his Parkway flight by day, the \
-skyline at golden hour and dusk, the Ben Franklin Bridge lit green at night.
+    """// Home follows the hour, all Springfield (SPEC C15): his avenue flight by day, the \
+skyline at golden hour and dusk, the long bridge lit green at night.
 const HOME = { id: 'home', group: 'Home', home: true, clips: [
-  { clip: 'home-day', upTo: 1, place: 'Philadelphia', sub: 'The Parkway to City Hall, from the \
-Art Museum', hy: 0.2, sun: 0.18 },
-  { clip: 'home-golden', upTo: 3, place: 'Philadelphia', sub: 'Center City at golden hour', hy: \
+  { clip: 'home-day', upTo: 1, place: 'Springfield', sub: 'The avenue to city hall, from the \
+museum', hy: 0.2, sun: 0.18 },
+  { clip: 'home-golden', upTo: 3, place: 'Springfield', sub: 'Downtown at golden hour', hy: \
 0.16, sun: 0.18, native: true },
-  { clip: 'home-night', place: 'Philadelphia', sub: 'The Ben Franklin Bridge lit green, and the \
+  { clip: 'home-night', place: 'Springfield', sub: 'The long bridge lit green, and the \
 city behind it', hy: 0.2, sun: 0.18, native: true }] };
 """,
 )
-# the layout may centre on a column for the laptop (Cartagena's night clip keeps the Clock Tower in
+# the layout may centre on a column for the laptop (Springfield's night clip keeps the tower in
 # view)
 rep(
     "return { s, tx: (W - tr.w * s) / 2, ty: (H - tr.h * s) / 2, narrow: false };",

@@ -31,17 +31,17 @@ const want = n => !ONLYNAMES.length || ONLYNAMES.includes(n);
 mkdirSync(OUT, { recursive: true });
 
 // ---------------------------------------------------------------- made-up data for the stand-in (no real person, task or event)
-const TASKS = ['Renew drone registration', 'Pick a colour grade for Boathouse Row', 'Book the Cartagena flight', 'Back up the August footage'];
+const TASKS = ['Renew drone registration', 'Pick a colour grade for the riverside', 'Book the spring flight', 'Back up the August footage'];
 const day = n => { const d = new Date(); d.setDate(d.getDate() + n); return d; };
 const k = d => d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
 const ev = (id, summary, n, s, e, where) => ({ id, summary, location: where || '', start_date: k(day(n)), end_date: k(day(n)),
   start_time: s || '', end_time: e || '', all_day: !s, editable: false, recurring: false, start_iso: k(day(n)) + (s ? 'T' + s + ':00' : '') });
-const EVENTS = [ev('e1', 'Morning walk, Schuylkill River Trail', 0, '08:30', '09:00', 'Kelly Drive'), ev('e2', 'Lunch with Sam', 0, '13:00', '14:00', 'Reading Terminal Market'),
+const EVENTS = [ev('e1', 'Morning walk, river trail', 0, '08:30', '09:00', 'River park'), ev('e2', 'Lunch with Sam', 0, '13:00', '14:00', 'Central market'),
   ev('e3', 'Dentist', 1, '09:00', '09:30', 'Rittenhouse Square'), ev('e4', 'Drone registration due', 2), ev('e5', 'Haircut', 3, '11:00', '11:30'),
-  ev('e6', 'Flyers game', 4, '19:30', '22:00', 'On TV'), ev('e7', 'Shoot Boathouse Row', 5, '06:30', '08:00'), ev('e8', 'Gym', -1, '18:00', '19:00'),
-  ev('e9', 'Flight planning, Navy Yard', 2, '14:00', '15:00'), ev('e10', 'Dinner in Getsemani', 9, '19:00', '21:00')];
+  ev('e6', 'Pilots game', 4, '19:30', '22:00', 'On TV'), ev('e7', 'Shoot the riverside', 5, '06:30', '08:00'), ev('e8', 'Gym', -1, '18:00', '19:00'),
+  ev('e9', 'Flight planning, harbor', 2, '14:00', '15:00'), ev('e10', 'Dinner in the old town', 9, '19:00', '21:00')];
 const CHATS = [['Sam Rivera', 'Still on for lunch tomorrow?'], ['Mariana', 'Good morning! The apartment is ready for your dates.'],
-  ['Dave', 'Saturday looks calm for flying.'], ['Laura', 'The prints came out great.'], ['Kevin', 'Eagles at 2015 tonight. Coming over?']];
+  ['Dave', 'Saturday looks calm for flying.'], ['Laura', 'The prints came out great.'], ['Kevin', 'Comets at 2015 tonight. Coming over?']];
 const CFG = { tasks: TASKS, routes: { 'GET /api/calendar/month': { body: { ok: true, google: 'off', events: EVENTS } } } };
 const BASE = 'test=1&bridges=1&hookuponly=1&only=T9&nodrift=1';
 

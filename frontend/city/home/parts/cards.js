@@ -24,7 +24,7 @@ const NODE_OPEN = {
     link: openLink,
     sports: openSports,
     storage: openStorage,
-    digest: openCartagena,
+    digest: openLocalNews,
     debate: openDebate,
     netdoctor: openNetworkDoctor,
     claude: openClaude,

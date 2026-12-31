@@ -86,7 +86,7 @@ def _live_rules():
     city = place.get("city") or "local"
     values = {
         "address": settings.USER_ADDRESS,
-        "card": settings.live_card_heading(place.get("city")),  # services/cartagena_digest.py's block heading
+        "card": settings.live_card_heading(place.get("city")),  # services/local_digest.py's block heading
         "city": city,
         "CITY": city.upper(),
         "water_utility": place.get("water_utility") or "city",

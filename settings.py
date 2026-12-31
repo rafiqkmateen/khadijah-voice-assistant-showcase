@@ -198,19 +198,19 @@ LOCAL_EXTRAS_TIMEOUT_SECONDS = 60  # one page's whole read, page load included
 LOCAL_ACTIVITIES_CACHE_SECONDS = 7 * 24 * 3600  # the activities page barely changes: read again about once a week
 LOCAL_ACTIVITIES_RETRY_SECONDS = 600  # after a failed or empty read: try again after ten minutes, not a week
 
-# The digest card's own pages (Guide 13.7), read in the hidden browser by services/cartagena_extras.py: two newspaper
+# The digest card's own pages (Guide 13.7), read in the hidden browser by services/local_digest_extras.py: two newspaper
 # pages and a weekly activities list. Card-only: never reaches get_digest_data() or the WhatsApp brief. The cache and
 # retry times are the LOCAL_* values above. The pages come only from config.json (load(), _digest_values()):
 # "local_digest_papers" {"<card slot>": {"url", "href_regex"}} (a link is kept only when it matches the pattern; the
-# slots the card reads are the ones services/cartagena_extras.py asks for) and "local_digest_activities" {"url",
+# slots the card reads are the ones services/local_digest_extras.py asks for) and "local_digest_activities" {"url",
 # "keywords"} (a listing is kept only when it holds one of the words). A slot not filled, or not usable, is left out:
 # that page is not read and its list is empty.
 LOCAL_DIGEST_PAPERS = {}
 LOCAL_DIGEST_ACTIVITIES_URL = ""
 LOCAL_DIGEST_ACTIVITIES_KEYWORDS = ()
-CARTAGENA_EXTRAS_LIMIT = 8  # headlines kept per source, after translation
-CARTAGENA_ACTIVITIES_TIMEOUT_SECONDS = 60
-# The digest reader's own values (services/cartagena_digest.py), also from config.json at load(): "local_digest_point"
+LOCAL_EXTRAS_LIMIT = 8  # headlines kept per source, after translation
+LOCAL_ACTIVITIES_TIMEOUT_SECONDS = 60
+# The digest reader's own values (services/local_digest.py), also from config.json at load(): "local_digest_point"
 # {"lat", "lon"} (the weather's point; blank, the "location" point), "local_digest_edition" {"hl", "gl", "ceid"} (the
 # Google News edition its searches use; blank, US English), "local_digest_searches" {"news", "festivals", "dollar"}
 # (blank, that search is not run) and "local_digest_press_language" (the language the AI is told the headlines are
@@ -224,7 +224,7 @@ LOCAL_DIGEST_PRESS_LANGUAGE = ""
 
 
 def live_card_heading(city):
-    """The heading of the live local block the AI is given (services/cartagena_digest.py writes it, llm/prompt.py names
+    """The heading of the live local block the AI is given (services/local_digest.py writes it, llm/prompt.py names
     it): the city in capitals, else LOCAL."""
     return f"REAL-TIME {(city or 'local').upper()} CONTEXT"
 
@@ -376,7 +376,7 @@ CITY_RECORD_ID = ""
 # all the same, and a kind of showing is told of on the card. None: nothing saved.
 CINEMA_CITY_CHOICE = None
 # The shipped record whose names of a page's parts are tried on a page that no record is for.
-CINEMA_PARTS_RECORD = "cine-colombia"
+CINEMA_PARTS_RECORD = "sample-cinema"
 CINEMA_MAX_DAYS = 6  # date tabs tried, starting with today, before giving up
 CINEMA_SETTLE_TRIES = 20  # reads of a date's list before the last one is taken as it is
 CINEMA_SETTLE_MS = 500  # pause between those reads

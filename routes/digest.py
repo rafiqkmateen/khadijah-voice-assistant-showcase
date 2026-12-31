@@ -1,4 +1,4 @@
-"""The daily Cartagena digest panel and the Great Debate stream."""
+"""The daily local digest panel and the Great Debate stream."""
 
 from fastapi.responses import JSONResponse, StreamingResponse
 from fastapi import APIRouter, Request, Response
@@ -12,8 +12,8 @@ from services.digest import build_digest
 router = APIRouter()
 
 
-@router.get("/digest/cartagena")
-async def cartagena_digest(request: Request):
+@router.get("/digest/local")
+async def local_digest(request: Request):
     # Builds the digest (outbound fetches, possibly a model call), so another website open in the browser must not be able to trigger it.
     if not same_origin_local(request):
         return Response(status_code=403)

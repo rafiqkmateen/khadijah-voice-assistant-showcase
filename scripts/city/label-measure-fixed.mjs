@@ -4,7 +4,7 @@
 // at its centre is the tag itself (nothing covers it). Prints one line per tag: percent of samples clear and the reasons it was not.
 // Usage (ports 8781 and 9555 as in the Handover): W=1707 H=987 node label-measure-fixed.mjs      (RUNS and SECS can be set)
 const W = +process.env.W, H = +process.env.H;
-const runs = (process.env.RUNS || 'home:12,home:22,financial:12,research:12,system:12,personal:12,claude:12,cartagena:12,cartagena:22,drone:12').split(',');
+const runs = (process.env.RUNS || 'home:12,home:22,financial:12,research:12,system:12,personal:12,claude:12,city:12,city:22,drone:12').split(',');
 const l = await (await fetch('http://127.0.0.1:9555/json/list')).json();
 const ws = new WebSocket(l.find(t => t.type === 'page').webSocketDebuggerUrl);
 await new Promise(r => ws.onopen = r);

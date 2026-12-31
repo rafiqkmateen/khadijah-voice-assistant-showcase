@@ -1,4 +1,4 @@
-"""Graph-node endpoints: portfolio report per node, debug Chrome status, the CineColombia cards, the poster pictures and
+"""Graph-node endpoints: portfolio report per node, debug Chrome status, the Sample Cinema cards, the poster pictures and
 the sports card."""
 
 import asyncio
@@ -141,7 +141,7 @@ async def graph_query(node_id: str, request: Request):
 
 @router.post("/graph/cinema")
 async def graph_cinema(request: Request):
-    """The subtitled CineColombia showings still to come (cached; one page read at a time). A POST because a read opens a
+    """The subtitled Sample Cinema showings still to come (cached; one page read at a time). A POST because a read opens a
     tab in the debug Chrome: the foreign-origin check in security.py covers every non-GET."""
     if not same_origin_local(request):
         return Response(status_code=403)
@@ -171,7 +171,7 @@ async def graph_poster(release_id: str):
 
 @router.post("/graph/coming-soon")
 async def graph_coming_soon(request: Request):
-    """The films coming soon at Cine Colombia, filtered to the chosen genres (cached; one page read at a time). A POST for the
+    """The films coming soon at Sample Cinema, filtered to the chosen genres (cached; one page read at a time). A POST for the
     same reason as /graph/cinema: a read opens tabs in the debug Chrome."""
     if not same_origin_local(request):
         return Response(status_code=403)

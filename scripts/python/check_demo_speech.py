@@ -17,7 +17,7 @@ def words(t):
 EXPECT = {
     'part_en.mp4': ('en', [
         "Wa Alaikum Assalam, sir. How may I help you today?",
-        "It is 85°F in Cartagena right now, sir, feeling like 96°F, with overcast skies, 84 percent humidity and a light wind of 8 mph.",
+        "It is 85°F in Springfield right now, sir, feeling like 96°F, with overcast skies, 84 percent humidity and a light wind of 8 mph.",
         "Sir, I looked at the days from Thursday, 12 November through Sunday, 15 November. There are no events on your calendar for that stretch",
         "You have no open tasks at the moment, sir. Anything else?",
         'In Swahili, you say "Asante," sir. For more than one person, say "Asanteni." Anything else?',
@@ -25,12 +25,12 @@ EXPECT = {
     ]),
     'part_es.mp4': ('es', [
         "Soy Khadijah, su asistente personal y su Golden Child favorita. ¿Algo más, sir?",
-        "Hace unos 84 °F en Cartagena, con cielo nublado y 87 % de humedad, y la sensación térmica ronda los 96 °F. El viento sopla a unas 5 mph y no hay lluvia registrada. ¿Algo más, sir?",
+        "Hace unos 84 °F en Springfield, con cielo nublado y 87 % de humedad, y la sensación térmica ronda los 96 °F. El viento sopla a unas 5 mph y no hay lluvia registrada. ¿Algo más, sir?",
         "De nada, sir. Que tenga un buen día.",
     ]),
     'part_pt.mp4': ('pt', [
         "Sou a Khadijah, sua assistente pessoal e sua Golden Child favorita. Algo mais, sir?",
-        "Em Cartagena está em torno de 84 °F, com céu nublado e umidade de 87 %, e a sensação térmica chega a cerca de 96 °F. O vento sopra a uns 5 mph e não há chuva registrada. Algo mais, sir?",
+        "Em Springfield está em torno de 84 °F, com céu nublado e umidade de 87 %, e a sensação térmica chega a cerca de 96 °F. O vento sopra a uns 5 mph e não há chuva registrada. Algo mais, sir?",
         "De nada, sir. Tenha um bom dia.",
     ]),
 }

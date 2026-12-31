@@ -14,7 +14,7 @@ const FILM_SIZES = {
   'financial-day': [3840, 1080], financial: [3840, 2160], 'research-day': [3840, 1080], research: [3840, 1080],
   system: [3840, 1080], 'system-night': [3840, 1080], personal: [3840, 1080], 'personal-night': [3840, 1080],
   claude: [3840, 1080], 'claude-night': [3840, 2160], google: [3840, 2160], 'google-night': [3840, 2160],
-  'cartagena-day': [3840, 1080], 'cartagena-night': [3840, 1080], drone: [3840, 1080], 'drone-night': [3840, 2160]
+  'city-day': [3840, 1080], 'city-night': [3840, 1080], drone: [3840, 1080], 'drone-night': [3840, 2160]
 };
 // Opens a clip's film in a player that is never shown and reads its real size: '' when that is its listed size, else what is wrong.
 async function filmSizeFault(clip, until) {
@@ -48,10 +48,10 @@ async function runTests() {
   if (Q.get('hookuponly') === '1') { await faceTests(ok, wait, until); await hookupTests(ok, wait, until, show); await layoutTests(ok, wait, until, show); endIntro(); closePanel(); window.__test.done = true; paintTests(); return; }
   // T1 every neighborhood shows a picture at 12:00 and 22:00
   for (const h of [12, 22]) { setHour(h); for (const v of VIEWS) { const pic = await show(v.id); ok(`T1 ${v.id} at ${h}:00 shows footage`, pic, cur && cur.c.clip); } }
-  // T2 City: the cathedral by day and at sunset, his night flight at night; the day clip darker at sunset (SPEC C2)
+  // T2 City: the old tower by day and at sunset, his night flight at night; the day clip darker at sunset (SPEC C2)
   if (wantT('T2')) { const seen = [], br = () => { const m = $('ovMul').style.background.match(/rgb\((\d+), ?(\d+), ?(\d+)\)/); return m ? (+m[1] + +m[2] + +m[3]) / 765 : 1; }; // how much the page darkens the picture (the multiply layer)
-    for (const h of [12, duskH, 22]) { setHour(h); await show('cartagena'); checkClipForHour(); await until(() => cur.c === clipFor(VIEW_OF('cartagena'), grade.u) && cur.video.readyState >= 2 && cur.op > .4, 8000); await wait(500); seen.push([h, cur.c.clip, br(), cur.video.duration, cur.video.playbackRate]); }
-    ok('T2 City plays the cathedral day clip at 1200 and at sunset, and at 2200 his Clock Tower night flight: a native clip of about 30 seconds at real speed', seen[0][1] === 'cartagena-day' && seen[1][1] === 'cartagena-day' && seen[2][1] === 'cartagena-night' && !!cur.c.native && seen[2][3] > 28 && seen[2][3] < 29.5 && seen[2][4] === 1, seen.map(x => x[1] + (x[3] ? ' ' + x[3].toFixed(1) + ' s' : '')).join(', '));
+    for (const h of [12, duskH, 22]) { setHour(h); await show('city'); checkClipForHour(); await until(() => cur.c === clipFor(VIEW_OF('city'), grade.u) && cur.video.readyState >= 2 && cur.op > .4, 8000); await wait(500); seen.push([h, cur.c.clip, br(), cur.video.duration, cur.video.playbackRate]); }
+    ok('T2 City plays the old tower day clip at 1200 and at sunset, and at 2200 his tower night flight: a native clip of about 30 seconds at real speed', seen[0][1] === 'city-day' && seen[1][1] === 'city-day' && seen[2][1] === 'city-night' && !!cur.c.native && seen[2][3] > 28 && seen[2][3] < 29.5 && seen[2][4] === 1, seen.map(x => x[1] + (x[3] ? ' ' + x[3].toFixed(1) + ' s' : '')).join(', '));
     ok('T2 the day clip is darker at sunset than at 1200', seen[1][2] < seen[0][2] - .05, seen.map(x => (+x[0]).toFixed(1) + ' brightness ' + x[2].toFixed(2)).join(' | ')); }
   // T3 which footage each place plays (SPEC C3, C4, C11)
   if (wantT('T3')) { const cl = id => VIEW_OF(id).clips[0], cap = id => cl(id).place + ' ' + cl(id).sub;
@@ -86,11 +86,11 @@ async function runTests() {
       ok(`T6 ${v.id}: click on ${want} opens its card`, clickLog.length > before && last.id === want && h2 && h2.textContent === label, h2 && h2.textContent);
     }
   }
-  { const got = []; window.shOpenNode = n => got.push(n.id); await show('cartagena'); const el = cur.labels.find(l => l.id === 'in-theaters' || l.id === 'coming-soon').el.querySelector('.hit'); el.click(); await wait(500); cityUnstub('shOpenNode');
+  { const got = []; window.shOpenNode = n => got.push(n.id); await show('city'); const el = cur.labels.find(l => l.id === 'in-theaters' || l.id === 'coming-soon').el.querySelector('.hit'); el.click(); await wait(500); cityUnstub('shOpenNode');
     ok('T6 inside her app a click calls shOpenNode with the node', got.length === 1 && (got[0] === 'in-theaters' || got[0] === 'coming-soon'), got.join()); }
   // T6 with the real pointer: what is under the mouse at each visible dot is that node's own click area; nothing clickable
   // in an empty corner, and nothing while the title plays
-  for (const id of ['cartagena', 'system', 'financial']) {
+  for (const id of ['city', 'system', 'financial']) {
     for (const h of [12, 22]) {
       setHour(h); await show(id); await wait(1500); closePanel();
       const vis = cur.labels.filter(l => !l.lot && !l.ptr && !l.lotsCap && l.a > .6);
@@ -115,8 +115,8 @@ async function runTests() {
   { const got = []; window.shGo = id => got.push(id); $('menu').querySelector('button[data-v="drone"]').click(); await wait(200); cityUnstub('shGo');
     ok('T7 inside her app the menu calls shGo with the section', got.join() === 'drone', got.join()); }
   // T8 voice and typing
-  closePanel(); route('open ' + (GROUP_SECTIONS.find(s => s.id === 'cartagena') || {}).group, true); await wait(1200); ok('T8 "open <section name>" opens that section', cur.view.id === 'cartagena' && panel.dataset.section === 'cartagena' && panel.querySelector('h2').textContent === 'Cartagena', panel.querySelector('h2') && panel.querySelector('h2').textContent);
-  route(NODES['cartagena-digest'].label, true); await wait(1600); ok('T8 the local news card\'s own name opens its card', panel.querySelector('h2').textContent === NODES['cartagena-digest'].label, panel.querySelector('h2').textContent);
+  closePanel(); route('open ' + (GROUP_SECTIONS.find(s => s.id === 'city') || {}).group, true); await wait(1200); ok('T8 "open <section name>" opens that section', cur.view.id === 'city' && panel.dataset.section === 'city' && panel.querySelector('h2').textContent === 'Springfield', panel.querySelector('h2') && panel.querySelector('h2').textContent);
+  route(NODES['local-news'].label, true); await wait(1600); ok('T8 the local news card\'s own name opens its card', panel.querySelector('h2').textContent === NODES['local-news'].label, panel.querySelector('h2').textContent);
   route('calendar', true); await wait(1200); ok('T8 "calendar" opens the calendar', /Calendar/.test(panel.querySelector('.grp').textContent), panel.querySelector('.grp').textContent);
   // T10 captions name the real place
   const notHome = VIEWS.filter(v => v.id !== 'personal').flatMap(v => v.clips);
@@ -124,7 +124,7 @@ async function runTests() {
   // T13 Khadijah's pill in the top right corner, in one place; no globe; title low; suggestions hidden until the bar is used
   closePanel(); document.activeElement && document.activeElement.blur(); await wait(800);
   const pr = []; for (const v of VIEWS) { await show(v.id); pr.push($('pill').getBoundingClientRect()); }
-  cityOpenNode('cartagena-digest'); await until(() => panel.classList.contains('open'), 3000); await wait(900); pr.push($('pill').getBoundingClientRect()); closePanel();
+  cityOpenNode('local-news'); await until(() => panel.classList.contains('open'), 3000); await wait(900); pr.push($('pill').getBoundingClientRect()); closePanel();
   ok('T13 Khadijah\'s pill stays in the top right corner, in one place', pr.every(r => W - r.right <= 60 && r.top <= 60 && Math.abs(r.left - pr[0].left) < 1 && Math.abs(r.top - pr[0].top) < 1), pr.map(r => Math.round(r.left) + ',' + Math.round(r.top)).join(' '));
   ok('T13 no globe is shown', getComputedStyle($('planet')).display === 'none', getComputedStyle($('planet')).display);
   startIntro(); await wait(50); const tr = $('title').getBoundingClientRect(); endIntro();
@@ -139,7 +139,7 @@ async function runTests() {
   ok('T14 it opened on Home', T14_START === 'home', T14_START);
   ok('T14 Home is first in the menu', $('menu').querySelector('button').dataset.v === 'home', $('menu').querySelector('button').textContent);
   { const got = []; for (const [h, w] of [[12, 'home-day'], [duskH, 'home-day'], [22, 'home-night']]) { setHour(h); closePanel(); goHome(); checkClipForHour(); await until(() => cur.view.home && cur.c.clip === w && cur.video.readyState >= 2 && cur.op > .5, 8000); got.push((+h).toFixed(1) + ' ' + cur.c.clip); }
-    ok('T14 Home plays the Parkway by day (1200 and the hour before sunset, no sunset clip), and her night shot at 2200', got.map(x => x.split(' ')[1]).join() === 'home-day,home-day,home-night', got.join(' | ')); setHour(12); }
+    ok('T14 Home plays the avenue by day (1200 and the hour before sunset, no sunset clip), and her night shot at 2200', got.map(x => x.split(' ')[1]).join() === 'home-day,home-day,home-night', got.join(' | ')); setHour(12); }
   closePanel(); goHome(); await homeShown(); await wait(800);
   $('menu').querySelector('button[data-v="google"]').click(); await until(() => cur.view.id === 'google' && panel.dataset.section === 'google', 4000);
   ok('T14 a pick from Home takes over the screen with that neighborhood', cur.view.id === 'google' && panel.classList.contains('open') && panel.dataset.section === 'google', cur.view.id);
@@ -187,7 +187,7 @@ async function runTests() {
   // so with the mic off she reads STANDBY with MIC OFF under it, and the model line has no Sample mark and no "voice ready" text
   // (rewritten by the City hookup's auditor, CL-182; the live states with the mic on are checked in tests\test_city_bridge_mic.mjs).
   const colOf = () => getComputedStyle($('pillState')).color;
-  const wantCol = { LISTENING: 'rgb(139, 147, 255)', THINKING: 'rgb(232, 176, 90)', TALKING: (h => `rgb(${parseInt(h.slice(1, 3), 16)}, ${parseInt(h.slice(3, 5), 16)}, ${parseInt(h.slice(5, 7), 16)})`)(TONE[(GROUP_SECTIONS.find(s => s.id === 'cartagena') || {}).group]), STANDBY: 'rgba(255, 255, 255, 0.45)' };
+  const wantCol = { LISTENING: 'rgb(139, 147, 255)', THINKING: 'rgb(232, 176, 90)', TALKING: (h => `rgb(${parseInt(h.slice(1, 3), 16)}, ${parseInt(h.slice(3, 5), 16)}, ${parseInt(h.slice(5, 7), 16)})`)(TONE[(GROUP_SECTIONS.find(s => s.id === 'city') || {}).group]), STANDBY: 'rgba(255, 255, 255, 0.45)' };
   const pmText = () => $('pill').querySelector('.pm').textContent;
   if (LIVE) {
     setState('idle'); await wait(700);
@@ -233,12 +233,12 @@ async function runTests() {
     ['Home with WhatsApp open (T37)', async () => { TOOLS.whatsapp(); await wait(1300); }],
     ['Home with Tasks open (T37)', async () => { TOOLS.tasks(); await wait(1300); }],
     ['Home with a card open', async () => { closePanel(); goHome(); await homeShown(); cityOpenNode('google-news'); await until(() => panel.classList.contains('open'), 5000); await wait(1300); }],
-    ['a neighborhood with Calendar open (T37)', async () => { closePanel(); await show('cartagena'); TOOLS.calendar(); await wait(1300); }],
+    ['a neighborhood with Calendar open (T37)', async () => { closePanel(); await show('city'); TOOLS.calendar(); await wait(1300); }],
     ['a neighborhood with WhatsApp open (T37)', async () => { TOOLS.whatsapp(); await wait(1300); }],
     ['a neighborhood', async () => { closePanel(); await show('financial'); await wait(1800); }],
     ['a neighborhood with a card open', async () => { cityOpenNode('portfolio-status'); await until(() => panel.classList.contains('open'), 3000); await wait(1300); }],
     ['Personal Core on the stadium clip', async () => { closePanel(); await show('personal'); await wait(1800); }],
-    ['a section page', async () => { closePanel(); openSection('cartagena'); await wait(2500); }],
+    ['a section page', async () => { closePanel(); openSection('city'); await wait(2500); }],
     ['the opening title', async () => { closePanel(); goHome(); await homeShown(); startIntro(); await wait(2600); }]
   ];
   if (wantT('T21')) for (const [name, go] of states) { await go(); const o = overlaps(); ok(`T21 nothing touches: ${name} (${W}x${H})`, o.bad.length === 0, o.bad.join(', ') || o.n + ' parts'); }
@@ -335,8 +335,8 @@ async function sideMenuTests(ok, wait, until, show, homeShown, visible, setHour,
     ok(`T23 each menu entry is a card with its colored edge; ${W >= 2400 ? 'name and place on the 49-inch' : 'only the name on the laptop'} (${W}x${H})`, bad.length === 0, bad.join(', ') || rowsOf().length + ' cards'); }
   const where = [];
   closePanel(); goHome(); await homeShown(); where.push(['Home', $('menu').getBoundingClientRect()]);
-  await show('cartagena'); where.push(['a neighborhood', $('menu').getBoundingClientRect()]);
-  cityOpenNode('cartagena-digest'); await until(() => panel.classList.contains('open'), 3000); await wait(800); where.push(['a card open', $('menu').getBoundingClientRect()]);
+  await show('city'); where.push(['a neighborhood', $('menu').getBoundingClientRect()]);
+  cityOpenNode('local-news'); await until(() => panel.classList.contains('open'), 3000); await wait(800); where.push(['a card open', $('menu').getBoundingClientRect()]);
   ok('T23 the side menu is there on Home, in a neighborhood and with a card open', where.every(([, r]) => visible($('menu')) && r.left < 60 && r.width > 150 && Math.abs(r.left - where[0][1].left) < 1), where.map(([n, r]) => n + ' ' + Math.round(r.left) + ',' + Math.round(r.top)).join(' | '));
   for (const k of want) {
     closePanel(); await wait(150);
@@ -416,7 +416,7 @@ async function sideMenuTests(ok, wait, until, show, homeShown, visible, setHour,
   ok('T28 no big clock', !document.getElementById('clock'), '');
   // T29 no Light box; the light changes by itself with the hour
   ok('T29 no Light box, slider or Live button', !document.getElementById('tod') && !document.querySelector('input[type=range]') && !document.getElementById('live'), '');
-  const us = []; for (const h of [12, duskH, 22]) { setHour(h); await show('cartagena'); await wait(300); checkClipForHour(); await until(() => cur.video.readyState >= 2 && cur.op > .4, 8000); us.push([h, +grade.u.toFixed(2), cur.c.clip]); }
+  const us = []; for (const h of [12, duskH, 22]) { setHour(h); await show('city'); await wait(300); checkClipForHour(); await until(() => cur.video.readyState >= 2 && cur.op > .4, 8000); us.push([h, +grade.u.toFixed(2), cur.c.clip]); }
   ok('T29 the light changes by itself with the hour', us[0][1] < .5 && us[1][1] > 1 && us[1][1] < 3 && us[2][1] > 3.5, us.map(x => (x[0] && x[0].toFixed ? x[0].toFixed(1) : x[0]) + ':' + x[1] + ' ' + x[2]).join(' | '));
   closePanel();
 }
@@ -569,9 +569,9 @@ async function cardTests(ok, wait, until, show, homeShown, visible, setHour) {
     for (let i = 0; i < boxes.length; i++) for (let j = i + 1; j < boxes.length; j++) { const a = boxes[i], b = boxes[j]; if (a.left < b.right && b.left < a.right && a.top < b.bottom && b.top < a.bottom) lap++; }
     dcRes.push([k, sys.length, shownL.length, lap, sys.filter(l => l.a <= .6).map(l => l.id + ' y' + Math.round(l.y) + ' fz' + (l.fz || 0).toFixed(2) + ' under ' + (hitsFixed(l.x - 10, l.y - 10, 20, 20) || '')).join(',')]); }
   ok(`T33 the data center shows all five labels with no tags overlapping, at three moments (${W}x${H})`, dcRes.every(r => r[1] === 5 && r[2] >= 5 && r[3] === 0) && dcRes.some(r => r[2] === 5), dcRes.map(r => Math.round(r[0] * 100) + '%: ' + r[2] + ' of ' + r[1] + ' shown, ' + r[3] + ' overlaps' + (r[4] ? ' hidden ' + r[4] : '')).join(' | '));
-  // T34 Personal Core on his jersey clip (fix pass 2026-11-15); T35 Drone on his San Andres flight
+  // T34 Personal Core on his jersey clip (fix pass 2026-11-15); T35 Drone on his coast flight
   setHour(12); const pcOn = await show('personal'), pcFilm = decodeURIComponent(cur.video.currentSrc.split('/').pop()), dr = VIEW_OF('drone').clips[0];
-  ok('T34 Personal Core plays its jersey clip by day, with its track', pcOn && cur.c.clip === 'personal' && pcFilm === 'c4k-personal-day-loop.mp4' && !!cur.tr.pts['philly-sports'], cur.c.clip + ', ' + pcFilm);
+  ok('T34 Personal Core plays its jersey clip by day, with its track', pcOn && cur.c.clip === 'personal' && pcFilm === 'c4k-personal-day-loop.mp4' && !!cur.tr.pts['sports-teams'], cur.c.clip + ', ' + pcFilm);
   ok('T35 Drone plays its own flight, captioned with the real place', dr.clip === 'drone' && (dr.place + dr.sub).trim().length > 0 && !!TRACKS.drone, dr.place + ', ' + dr.sub);
   closePanel(); goHome(); await homeShown();
 }
@@ -617,7 +617,7 @@ async function newTests(ok, wait, until, show, homeShown, visible, setHour, dusk
   if (wantT('T43')) { await show('drone'); openSection('drone'); await wait(800); const txt = document.body.innerText;
     ok('T43 no reserved lot: no lot pin or caption, none on Home, no "reserved lot" text', !document.querySelector('.lot') && !/reserved lot/i.test(txt) && !cur.labels.some(l => /^tbu/.test(l.id)) && ![...document.querySelectorAll('#hpins .hpin')].some(p => /^tbu/.test(p.dataset.node)), ''); closePanel(); }
   // T44 Calendar, Tasks and WhatsApp over their own stills, which drift, and stand still under reduced motion
-  if (wantT('T44')) { await show('cartagena'); const seen = [], RM = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if (wantT('T44')) { await show('city'); const seen = [], RM = matchMedia('(prefers-reduced-motion: reduce)').matches;
     for (const k of ['calendar', 'tasks', 'whatsapp']) { TOOLS[k](); await wait(1500); const im = $('toolbg').querySelector('img'), t0 = getComputedStyle(im).transform; await wait(3000); const t1 = getComputedStyle(im).transform;
       seen.push([k, $('toolbg').classList.contains('on') && visible($('toolbg')), (im.getAttribute('src') || '').split('/').pop(), t0 !== t1]); closePanel(); await wait(300); }
     const files = seen.map(s => s[2]);
@@ -626,14 +626,14 @@ async function newTests(ok, wait, until, show, homeShown, visible, setHour, dusk
   if (wantT('T45')) { const cv = document.createElement('canvas'); cv.width = 96; cv.height = 27; const cg = cv.getContext('2d', { willReadFrequently: true });
     const grab = () => { cg.drawImage(cur.video, 0, 0, 96, 27); return cg.getImageData(0, 0, 96, 27).data; };
     const res = [];
-    for (const h of [12, duskH, 22]) { setHour(h); closePanel(); await show('cartagena'); checkClipForHour(); await until(() => cur.c === clipFor(VIEW_OF('cartagena'), grade.u) && cur.video.readyState >= 2 && cur.op > .5, 8000); await wait(500);
+    for (const h of [12, duskH, 22]) { setHour(h); closePanel(); await show('city'); checkClipForHour(); await until(() => cur.c === clipFor(VIEW_OF('city'), grade.u) && cur.video.readyState >= 2 && cur.op > .5, 8000); await wait(500);
       const a = grab(); await wait(3000); const b = grab(); let d = 0; for (let i = 0; i < a.length; i += 4) d += Math.abs(a[i] - b[i]) + Math.abs(a[i + 1] - b[i + 1]); res.push([(+h).toFixed(1), cur.c.clip, d / (a.length / 4)]); }
     ok('T45 City\'s picture changes over 3 seconds at 1200, at sunset and at 2200', res.every(r => r[2] > 1.5), res.map(r => r[0] + ' ' + r[1] + ' ' + r[2].toFixed(1)).join(' | '));
-    setHour(12); closePanel(); await show('cartagena'); const lab = [];
+    setHour(12); closePanel(); await show('city'); const lab = [];
     for (const k of [.1, .45, .8]) { cur.video.currentTime = cur.video.duration * k; await wait(1500); lab.push(cur.labels.filter(l => l.a > .6).length + ' of ' + cur.labels.length); }
     ok(`T45 at three moments of the day loop all three City labels are on screen (${W}x${H})`, lab.every(s => s === '3 of 3'), lab.join(' | ')); }
   // T46 every view on a new clip, each film its own listed size (FILM_SIZES)
-  if (wantT('T46')) { const old = [...HOME.clips, ...VIEWS.flatMap(v => v.clips)].filter(c => !TRACKS[c.clip] || !/^c4k-/.test(TRACKS[c.clip].file) || TRACKS[c.clip].w !== 3840 || /^(city-|opus-)/.test(c.clip) || ['art-to-city', 'across-the-bridge', 'constitution'].includes(c.clip));
+  if (wantT('T46')) { const old = [...HOME.clips, ...VIEWS.flatMap(v => v.clips)].filter(c => !TRACKS[c.clip] || !/^c4k-/.test(TRACKS[c.clip].file) || TRACKS[c.clip].w !== 3840 || /^(city-|opus-)/.test(c.clip) || ['museum-to-city', 'across-the-bridge', 'monument'].includes(c.clip));
     const bad = old.map(c => c.clip + ' is old'); for (const c of [...HOME.clips, ...VIEWS.flatMap(v => v.clips)]) { const f = await filmSizeFault(c.clip, until); if (f) bad.push(f); }
     ok('T46 every view plays a new clip, 3840 wide and its own listed size, none of the old clips or tracks', bad.length === 0, bad.join(', ') || 'all new'); }
   setHour(12); closePanel(); goHome(); await homeShown();

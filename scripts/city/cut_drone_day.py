@@ -1,4 +1,4 @@
-# Remakes Drone's day clip (his San Andres flight, DJI_20260804112528_0013_D.MP4) so its loop
+# Remakes Drone's day clip (his coast flight, DJI_20260804112528_0013_D.MP4) so its loop
 # starts over without a ghost. The old loop ran 2 to 12 s with a 31-frame dissolve: the end
 # (mid-tilt) and the start (another tilt angle, other swimmers) were laid over each other for about
 # 1.5 s, doubling the swimmers and the slide. This one:
@@ -34,7 +34,7 @@ FF = (
 FP = FF.replace("ffmpeg.exe", "ffprobe.exe")
 HERE = os.path.dirname(os.path.abspath(__file__))
 TOOLS = r"C:\Users\you\projects\khadijah\scripts\city"  # dlogm.cube lives here (read only)
-SRC = r"C:\Users\you\Media to work on\San Andres\DJI_20260804112528_0013_D.MP4"
+SRC = r"C:\Users\you\Media to work on\coast\DJI_20260804112528_0013_D.MP4"
 A, B = 270, int(os.environ.get("DRONE_B", 558))  # first and last source frame (59.94 fps)
 SW, SH = 6016, 3384  # the source after its rotation flag
 K = SW / 3840  # 3840-scale px -> source px
@@ -324,7 +324,7 @@ entry = {
     "xfFrames": X,
     "loopFrames": lf,
     "wrap": "short-mix",
-    "how": "his San Andres hover between the two tilts (source 4.5 to 9.3 s), every frame at "
+    "how": "his coast hover between the two tilts (source 4.5 to 9.3 s), every frame at "
     "half speed; the picture held still on frame 270 by a moving window; the last frame "
     "registered onto the first and that small correction eased in over 2 s; only 2 "
     "frames mixed at the wrap (tools/cut_drone_day.py)",

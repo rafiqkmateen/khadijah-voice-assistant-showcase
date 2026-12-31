@@ -52,7 +52,7 @@ from util.logutil import warn_once
 from util.ratelimit import take_slot
 from market.intent import process_market_intent
 from market.voice import market_by_voice
-from services.cartagena_digest import get_live_digest_context
+from services.local_digest import get_live_digest_context
 from services import claude_restart_voice, flush_voice, premiere
 from services import status_voice
 from services.rea_voice import process_rea_intent, rea_by_voice, rea_program_by_voice

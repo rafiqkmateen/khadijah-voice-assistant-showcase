@@ -104,12 +104,12 @@ function route(raw, local) { // local: City's own checks keep the line on the pa
   const replyWord = (key, id) => pwText(((globalThis.PAGE_WORDS || {}).node_replies || {})[key]) || ((typeof NODES !== 'undefined' && NODES[id] && NODES[id].label) || id) + '.';
   const pwText = v => (typeof v === 'string' && v.trim() ? v.trim() : '');
   const nodeRoutes = [
-    [/local news|city news|news from (my|the) city/, 'cartagena-digest', replyWord('cartagena-digest', 'cartagena-digest')],
+    [/local news|city news|news from (my|the) city/, 'local-news', replyWord('local-news', 'local-news')],
     [/crypto/, 'webull-crypto', replyWord('webull-crypto', 'webull-crypto')],
     [/ibkr|interactive brokers/, 'ibkr-tracker', replyWord('ibkr-tracker', 'ibkr-tracker')],
     [/webull/, 'webull-main', replyWord('webull-main', 'webull-main')],
     [/portfolio|stocks?|market|positions/, 'portfolio-status', replyWord('portfolio-status', 'portfolio-status')],
-    [/sports|teams?|scores?|game/, 'philly-sports', replyWord('philly-sports', 'philly-sports')],
+    [/sports|teams?|scores?|game/, 'sports-teams', replyWord('sports-teams', 'sports-teams')],
     [/news|headline/, 'google-news', replyWord('google-news', 'google-news')],
     [/coming soon/, 'coming-soon', replyWord('coming-soon', 'coming-soon')],
     [/theat|movie|cinema|film/, 'in-theaters', replyWord('in-theaters', 'in-theaters')],

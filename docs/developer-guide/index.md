@@ -26,8 +26,8 @@ This guide is for whoever builds and repairs her. It uses file names, settings a
 
 ## Reports and nodes
 - [13.1 Reports and the hidden browser](13-reports/13.1-reports-and-the-hidden-browser.md)
-- [13.5 Philly sports](13-reports/13.5-philly-sports.md)
-- [13.7 The local digest](13-reports/13.7-the-cartagena-digest.md)
+- [13.5 Sports Teams](13-reports/13.5-sports-teams.md)
+- [13.7 The local digest](13-reports/13.7-the-local-digest.md)
 - [13.8 The cinema](13-reports/13.8-the-cinema.md)
 - [13.10 The machine and creative parts](13-reports/13.10-the-machine-and-creative-parts.md)
 - [13.16 Google News](13-reports/13.16-google-news.md)

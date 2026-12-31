@@ -12,7 +12,7 @@ await send('Page.navigate', { url: 'http://127.0.0.1:8340/city/home/?view=home&h
 await new Promise(r => setTimeout(r, 5000));
 const expr = `(async()=>{ const wait=ms=>new Promise(r=>setTimeout(r,ms)); const until=async(fn,ms)=>{const t0=performance.now(); while(performance.now()-t0<ms){ if(fn()) return true; await wait(100);} return !!fn(); };
  const homeShown=()=>until(()=>cur&&cur.view.home&&cur.video.readyState>=2&&cur.op>.6,8000); const bad=[]; const per=[];
- for (const [name,open] of [['Google News',()=>openNode('google-news')],['Calendar',()=>TOOLS.calendar()],['Tasks',()=>TOOLS.tasks()],['WhatsApp',()=>TOOLS.whatsapp()],['Cartagena News',()=>openNode('cartagena-digest')]]) {
+ for (const [name,open] of [['Google News',()=>openNode('google-news')],['Calendar',()=>TOOLS.calendar()],['Tasks',()=>TOOLS.tasks()],['WhatsApp',()=>TOOLS.whatsapp()],['Local News',()=>openNode('local-news')]]) {
    closePanel(); goHome(); await homeShown(); await wait(500); open(); await until(()=>panel.classList.contains('open'),3000); await wait(900);
    closePanel(); goHome(); await homeShown(); await wait(1500); const b=[];
    for (const t of document.querySelectorAll('#hpins .hpin .tag')) { const r=t.getBoundingClientRect(), h=document.elementFromPoint((r.left+r.right)/2,(r.top+r.bottom)/2); if(!h||!t.contains(h)) b.push(t.textContent.trim().slice(0,18)); }

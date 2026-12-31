@@ -205,7 +205,7 @@ function pillSet(s) {
   const w = (window.CityBridge && CityBridge.mic && CityBridge.mic.word && CityBridge.mic.word(s)) || PILL_WORD[s] || 'LISTENING'; pill.word = w; // hookup-A: her real state word once her mic is hooked up (R-SCR-52)
   const el = $('pill'); if (!el) return;
   $('pillState').textContent = w;
-  el.style.setProperty('--sc', PILL_COL[w] || TONE[(GROUP_SECTIONS.find(s => s.id === 'cartagena') || {}).group]); // the city section's tone
+  el.style.setProperty('--sc', PILL_COL[w] || TONE[(GROUP_SECTIONS.find(s => s.id === 'city') || {}).group]); // the city section's tone
   el.classList.toggle('thinking', w === 'THINKING');
   faceStep(); // hookup-D earlier
 } // hookup-D earlier

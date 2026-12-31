@@ -46,8 +46,8 @@ CLIPS = {
     "claude-night": ("claude", 22),
     "google": ("google", 12),
     "google-night": ("google", 22),
-    "cartagena-day": ("cartagena", 12),
-    "cartagena-night": ("cartagena", 22),
+    "city-day": ("city", 12),
+    "city-night": ("city", 22),
     "drone": ("drone", 12),
     "drone-night": ("drone", 22),
 }

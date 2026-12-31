@@ -1,6 +1,6 @@
 // Samples every neighborhood label over its whole loop and says how long it is on screen, and why not when it is not.
 const W = +process.env.W, H = +process.env.H;
-const runs = (process.env.RUNS || 'financial:12,research:12,system:12,personal:12,claude:12,google:12,cartagena:12,cartagena:22,drone:12').split(',');
+const runs = (process.env.RUNS || 'financial:12,research:12,system:12,personal:12,claude:12,google:12,city:12,city:22,drone:12').split(',');
 const SECS = +(process.env.SECS || 21);
 const l = await (await fetch('http://127.0.0.1:9555/json/list')).json();
 const ws = new WebSocket(l.find(t => t.type === 'page').webSocketDebuggerUrl);

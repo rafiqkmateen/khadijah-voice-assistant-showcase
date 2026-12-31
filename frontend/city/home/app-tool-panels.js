@@ -113,7 +113,7 @@ let CAL_EV = (() => {
     at(0, '2015', '2330', 'Team game', 'On TV'), at(1, '0900', '0930', 'Dentist', 'Town square'), at(2, '', '', 'Drone registration due', ''),
     at(2, '1400', '1500', 'Flight planning, Punta Canoa', 'Mission Planner'), at(3, '1100', '1130', 'Haircut', 'South Street'),
     at(4, '1930', '2200', 'Team game', 'On TV'), at(5, '0630', '0900', 'Shoot the river at dawn', 'Riverside path'), at(6, '', '', 'Pay the rent', ''),
-    at(-1, '1800', '1900', 'Gym', 'Home'), at(-3, '1200', '1300', 'Lunch with Dave', 'Center City'), at(-6, '0900', '1000', 'Back up the August footage', 'Home office'),
+    at(-1, '1800', '1900', 'Gym', 'Home'), at(-3, '1200', '1300', 'Lunch with Dave', 'Downtown'), at(-6, '0900', '1000', 'Back up the August footage', 'Home office'),
     at(9, '0700', '1300', 'Flight out', 'Airport'), at(12, '1900', '2100', 'Dinner out', 'Old town'), at(15, '', '', 'Independence festival', 'Downtown'),
     at(20, '1000', '1100', 'Car service', 'Harbor'), at(-10, '1900', '2200', 'Team game', 'On TV'), at(25, '1500', '1600', 'Call, accountant', 'Phone'),
     at(-14, '', '', 'Passport photos', '')

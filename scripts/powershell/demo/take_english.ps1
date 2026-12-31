@@ -41,9 +41,9 @@ Card 275 504 197 2                                     # row 7: Reverse Engineer
 Start-Sleep 1
 & $win -Do click -ClickX 797 -ClickY 356 | Out-Null
 Start-Sleep 40
-Card 380 523 197 25                                    # row 8: Philly (look)
-Card 537 502 198 22                                    # row 9: Cartagena News (look, loaded before she speaks)
-Say "What is the weather in Cartagena"
+Card 380 523 197 25                                    # row 8: Sports Teams (look)
+Card 537 502 198 22                                    # row 9: Local News (look, loaded before she speaks)
+Say "What is the weather in Springfield"
 Section 669; Start-Sleep 3                             # row 10: Calendar
 Say "What is on my calendar this week"
 Section 723; Start-Sleep 2                             # row 11: Tasks

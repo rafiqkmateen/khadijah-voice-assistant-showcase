@@ -46,20 +46,20 @@ L.insert(
 )
 L.insert(i + 2, "const wantT = t => !ONLY.length || ONLY.includes(t);")
 
-# ---- T2 Cartagena by day and by night
+# ---- T2 Springfield by day and by night
 replace_range(
-    "// T2 Cartagena: the cut sunset clip",
-    "ok('T2 Cartagena is darker",
-    """  // T2 Cartagena: the cathedral by day and at sunset, his New Year's Eve footage at night;\
+    "// T2 Springfield: the cut sunset clip",
+    "ok('T2 Springfield is darker",
+    """  // T2 Springfield: the old tower by day and at sunset, his New Year's Eve footage at night;\
  the day clip darker at sunset (SPEC C2)
   if (wantT('T2')) { const seen = [], br = () => +(($('stage').style.filter.match(/brightness\\(([\
 \\d.]+)/) || [0, 1])[1]);
-    for (const h of [12, duskH, 22]) { setHour(h); await show('cartagena'); checkClipForHour(); \
-await until(() => cur.c === clipFor(VIEW_OF('cartagena'), grade.u) && cur.video.readyState >= 2 \
+    for (const h of [12, duskH, 22]) { setHour(h); await show('city'); checkClipForHour(); \
+await until(() => cur.c === clipFor(VIEW_OF('city'), grade.u) && cur.video.readyState >= 2 \
 && cur.op > .4, 8000); await wait(500); seen.push([h, cur.c.clip, br()]); }
-    ok('T2 Cartagena plays the cathedral day clip at 1200 and at sunset, the New Year\\'s Eve \
-night clip at 2200', seen[0][1] === 'cartagena-day' && seen[1][1] === 'cartagena-day' && \
-seen[2][1] === 'cartagena-night', seen.map(x => x[1]).join(', '));
+    ok('T2 Springfield plays the old tower day clip at 1200 and at sunset, the New Year\\'s Eve \
+night clip at 2200', seen[0][1] === 'city-day' && seen[1][1] === 'city-day' && \
+seen[2][1] === 'city-night', seen.map(x => x[1]).join(', '));
     ok('T2 the day clip is darker at sunset than at 1200', seen[1][2] < seen[0][2] - .05, \
 seen.map(x => (+x[0]).toFixed(1) + ' brightness ' + x[2].toFixed(2)).join(' | ')); }""",
 )
@@ -70,13 +70,13 @@ replace_range(
     """  // T3 which footage each place plays (SPEC C3, C4, C11)
   if (wantT('T3')) { const cl = id => VIEW_OF(id).clips[0], cap = id => cl(id).place + ' ' + \
 cl(id).sub;
-    ok('T3 Market Research is Tulsa, System is the data center', cl('research').clip === \
-'research' && /Tulsa/.test(cap('research')) && cl('system').clip === 'system' && /data \
+    ok('T3 Market Research is Rivertown, System is the data center', cl('research').clip === \
+'research' && /Rivertown/.test(cap('research')) && cl('system').clip === 'system' && /data \
 center/i.test(cap('system')), cap('research') + ' | ' + cap('system'));
-    ok('T3 Financial Engines and Google are Bogota, Claude is the speedboat at San Andres', \
-cl('financial').clip === 'financial' && /Bogot/.test(cap('financial')) && cl('google').clip === \
-'google' && /Bogot/.test(cap('google')) && cl('claude').clip === 'claude' && /San \
-Andr/.test(cap('claude')), cap('financial') + ' | ' + cap('google') + ' | ' + cap('claude')); }""",
+    ok('T3 Financial Engines and Google are Hilltown, Claude is the speedboat at the coast', \
+cl('financial').clip === 'financial' && /Hilltown/.test(cap('financial')) && cl('google').clip === \
+'google' && /Hilltown/.test(cap('google')) && cl('claude').clip === 'claude' && /the \
+coast/.test(cap('claude')), cap('financial') + ' | ' + cap('google') + ' | ' + cap('claude')); }""",
 )
 # ---- T5 every node has a tracked point for this screen's set
 replace_line(
@@ -88,14 +88,14 @@ replace_line(
 replace_line("const want = lb.id === '@lots' ? 'tbu-2' : lb.id;", "      const want = lb.id;")
 # ---- T10 captions
 replace_line(
-    "const notPhilly = VIEWS.flatMap(v => v.clips)",
-    "  const notPhilly = VIEWS.filter(v => v.id !== 'personal').flatMap(v => v.clips);",
+    "const notHome = VIEWS.flatMap(v => v.clips)",
+    "  const notHome = VIEWS.filter(v => v.id !== 'personal').flatMap(v => v.clips);",
 )
 replace_line(
-    "ok('T10 no Philadelphia caption on a clip filmed elsewhere'",
-    "  ok('T10 no Philadelphia caption on a clip filmed elsewhere (only Home and "
-    "Personal Core are Philadelphia)', notPhilly.every(c => "
-    "!/philadelphia/i.test(c.place + c.sub)), notPhilly.map(c => c.clip).join(', '));",
+    "ok('T10 no Springfield caption on a clip filmed elsewhere'",
+    "  ok('T10 no Springfield caption on a clip filmed elsewhere (only Home and "
+    "Personal Core are Springfield)', notHome.every(c => "
+    "!/springfield/i.test(c.place + c.sub)), notHome.map(c => c.clip).join(', '));",
 )
 # ---- T14 Home: the clip by the hour, no building labels line removed
 replace_range(
@@ -109,7 +109,7 @@ $('menu').querySelector('button').textContent);
 'home-night']]) { setHour(h); closePanel(); goHome(); checkClipForHour(); await until(() => \
 cur.view.home && cur.c.clip === w && cur.video.readyState >= 2 && cur.op > .5, 8000); \
 got.push((+h).toFixed(1) + ' ' + cur.c.clip); }
-    ok('T14 Home plays the Parkway at 1200, the golden skyline at sunset and the green bridge at \
+    ok('T14 Home plays the avenue at 1200, the golden skyline at sunset and the green bridge at \
 2200', got.map(x => x.split(' ')[1]).join() === 'home-day,home-golden,home-night', got.join(' | \
 ')); setHour(12); }
   closePanel(); goHome(); await homeShown(); await wait(800);
@@ -202,7 +202,7 @@ replace_range(
 openNode('google-news'); await until(() => panel.classList.contains('open'), 5000); await \
 wait(1300); }],
     ['a neighborhood with Calendar open (T37)', async () => { closePanel(); await \
-show('cartagena'); TOOLS.calendar(); await wait(1300); }],
+show('city'); TOOLS.calendar(); await wait(1300); }],
     ['a neighborhood with WhatsApp open (T37)', async () => { TOOLS.whatsapp(); await wait(1300); \
 }],
     ['a neighborhood', async () => { closePanel(); await show('financial'); await wait(1800); }],
@@ -210,7 +210,7 @@ show('cartagena'); TOOLS.calendar(); await wait(1300); }],
 until(() => panel.classList.contains('open'), 3000); await wait(1300); }],
     ['Personal Core on the stadium clip', async () => { closePanel(); await show('personal'); \
 await wait(1800); }],
-    ['a section page', async () => { closePanel(); openSection('cartagena'); await wait(2500); }],
+    ['a section page', async () => { closePanel(); openSection('city'); await wait(2500); }],
     ['the opening title', async () => { closePanel(); goHome(); await homeShown(); startIntro(); \
 await wait(2600); }]
   ];""",
@@ -328,11 +328,11 @@ L[i] = (
     "complex', pc.clip === 'personal' && /sports complex/i.test(pc.place + pc.sub) && "
     "!!TRACKS.personal, pc.place);"
 )
-i = find("ok('T35 Drone plays his San Andrés flight")
+i = find("ok('T35 Drone plays his coast flight")
 L[i] = (
-    "  ok('T35 Drone plays his San Andrés flight, captioned with the real place', "
-    "dr.clip === 'drone' && /San Andrés/.test(dr.place + dr.sub) && "
-    "!/philadelphia/i.test(dr.place + dr.sub) && !!TRACKS.drone, dr.place + ', ' + "
+    "  ok('T35 Drone plays his coast flight, captioned with the real place', "
+    "dr.clip === 'drone' && /the coast/.test(dr.place + dr.sub) && "
+    "!/springfield/i.test(dr.place + dr.sub) && !!TRACKS.drone, dr.place + ', ' + "
     "dr.sub);"
 )
 # ---- new checks T39 to T46 (SPEC C40 to C46)
@@ -415,7 +415,7 @@ document.body.innerText;
 /^tbu/.test(l.id)) && ![...document.querySelectorAll('#hpins .hpin')].some(p => \
 /^tbu/.test(p.dataset.node)), ''); closePanel(); }
   // T44 Calendar, Tasks and WhatsApp over their own stills, which drift
-  if (wantT('T44')) { await show('cartagena'); const seen = [];
+  if (wantT('T44')) { await show('city'); const seen = [];
     for (const k of ['calendar', 'tasks', 'whatsapp']) { TOOLS[k](); await wait(1500); const im = \
 $('toolbg').querySelector('img'), t0 = getComputedStyle(im).transform; await wait(3000); const t1 \
 = getComputedStyle(im).transform;
@@ -427,30 +427,30 @@ from the footage, and it drifts', seen.every(s => s[1] && s[3]) && files.join() 
 'bg-calendar.jpg,bg-tasks.jpg,bg-whatsapp.jpg' && !files.includes(TRACKS[cur.c.clip].file), \
 seen.map(s => s[0] + ' ' + s[2] + (s[1] ? '' : ' hidden') + (s[3] ? ' drifts' : ' still')).join(' \
 | ')); }
-  // T45 Cartagena plays at every hour and keeps its three labels on screen
+  // T45 Springfield plays at every hour and keeps its three labels on screen
   if (wantT('T45')) { const cv = document.createElement('canvas'); cv.width = 96; cv.height = 27; \
 const cg = cv.getContext('2d', { willReadFrequently: true });
     const grab = () => { cg.drawImage(cur.video, 0, 0, 96, 27); return cg.getImageData(0, 0, 96, \
 27).data; };
     const res = [];
-    for (const h of [12, duskH, 22]) { setHour(h); closePanel(); await show('cartagena'); \
-checkClipForHour(); await until(() => cur.c === clipFor(VIEW_OF('cartagena'), grade.u) && \
+    for (const h of [12, duskH, 22]) { setHour(h); closePanel(); await show('city'); \
+checkClipForHour(); await until(() => cur.c === clipFor(VIEW_OF('city'), grade.u) && \
 cur.video.readyState >= 2 && cur.op > .5, 8000); await wait(500);
       const a = grab(); await wait(3000); const b = grab(); let d = 0; for (let i = 0; i < \
 a.length; i += 4) d += Math.abs(a[i] - b[i]) + Math.abs(a[i + 1] - b[i + 1]); \
 res.push([(+h).toFixed(1), cur.c.clip, d / (a.length / 4)]); }
-    ok('T45 Cartagena\\'s picture changes over 3 seconds at 1200, at sunset and at 2200', \
+    ok('T45 Springfield\\'s picture changes over 3 seconds at 1200, at sunset and at 2200', \
 res.every(r => r[2] > 1.5), res.map(r => r[0] + ' ' + r[1] + ' ' + r[2].toFixed(1)).join(' | '));
-    setHour(12); closePanel(); await show('cartagena'); const lab = [];
+    setHour(12); closePanel(); await show('city'); const lab = [];
     for (const k of [.1, .45, .8]) { cur.video.currentTime = cur.video.duration * k; await \
 wait(1500); lab.push(cur.labels.filter(l => l.a > .6).length + ' of ' + cur.labels.length); }
-    ok(`T45 at three moments of the day loop all three Cartagena labels are on screen (${W}x${H}\
+    ok(`T45 at three moments of the day loop all three Springfield labels are on screen (${W}x${H}\
 )`, lab.every(s => s === '3 of 3'), lab.join(' | ')); }
   // T46 every view on a new clip
   if (wantT('T46')) { const old = [...HOME.clips, ...VIEWS.flatMap(v => v.clips)].filter(c => \
 !TRACKS[c.clip] || !/^c4k-/.test(TRACKS[c.clip].file) || TRACKS[c.clip].w !== 3840 || \
-/^(city-|opus-)/.test(c.clip) || ['art-to-city', 'across-the-bridge', \
-'constitution'].includes(c.clip));
+/^(city-|opus-)/.test(c.clip) || ['museum-to-city', 'across-the-bridge', \
+'monument'].includes(c.clip));
     ok('T46 every view plays a new 3840 by 1080 clip, none of the old clips or tracks', \
 old.length === 0, old.map(c => c.clip).join(', ') || 'all new'); }
   setHour(12); closePanel(); goHome(); await homeShown();

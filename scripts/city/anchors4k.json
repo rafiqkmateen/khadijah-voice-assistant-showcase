@@ -30,7 +30,7 @@
    1500,
    700
   ],
-  "@g-cartagena": [
+  "@g-city": [
    "m",
    2300,
    700
@@ -70,7 +70,7 @@
    1780,
    650
   ],
-  "@g-cartagena~n": [
+  "@g-city~n": [
    "m",
    2160,
    650
@@ -112,7 +112,7 @@
    1500,
    700
   ],
-  "@g-cartagena": [
+  "@g-city": [
    "m",
    2300,
    700
@@ -152,7 +152,7 @@
    1780,
    650
   ],
-  "@g-cartagena~n": [
+  "@g-city~n": [
    "m",
    2160,
    650
@@ -194,7 +194,7 @@
    1500,
    700
   ],
-  "@g-cartagena": [
+  "@g-city": [
    "m",
    2300,
    700
@@ -234,7 +234,7 @@
    1780,
    650
   ],
-  "@g-cartagena~n": [
+  "@g-city~n": [
    "m",
    2160,
    650
@@ -312,7 +312,7 @@
   ]
  },
  "personal": {
-  "philly-sports": [
+  "sports-teams": [
    "m",
    1868,
    473
@@ -337,8 +337,8 @@
    340
   ]
  },
- "cartagena-day": {
-  "cartagena-digest": [
+ "city-day": {
+  "local-news": [
    "m",
    1780,
    700
@@ -354,8 +354,8 @@
    810
   ]
  },
- "cartagena-night": {
-  "cartagena-digest": [
+ "city-night": {
+  "local-news": [
    "m",
    1640,
    440
@@ -450,7 +450,7 @@
   ]
  },
  "personal-night": {
-  "philly-sports": [
+  "sports-teams": [
    "m",
    1868,
    473

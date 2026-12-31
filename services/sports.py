@@ -1,4 +1,4 @@
-"""Philly Sports Core: games, scores and division tables from Highlightly (R-SPT-01 to R-SPT-08).
+"""Sports Teams Core: games, scores and division tables from Highlightly (R-SPT-01 to R-SPT-08).
 
 One reader for two team lists: config.json "sports_card_teams", and, only when that is not set,
 "sports_teams", the teams picked at setup (R-VLC-02, R-VLC-07, R-VLC-14 to R-VLC-19).

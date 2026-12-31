@@ -72,19 +72,19 @@ by CSS
   updateHome();
   drawPillWave(dt);""",
 )
-# the Parkway's towers and the bridge sit high in the frame: frame it a little higher so they clear
+# the avenue's towers and the bridge sit high in the frame: frame it a little higher so they clear
 # the top band on a wide screen
 rep(
-    "{ id: 'financial', group: 'Financial Engines', clips: [{ clip: 'art-to-city', "
-    "place: 'Benjamin Franklin Parkway', sub: 'Center City towers, Philadelphia', cx: "
+    "{ id: 'financial', group: 'Financial Engines', clips: [{ clip: 'museum-to-city', "
+    "place: 'The avenue', sub: 'Downtown towers, Springfield', cx: "
     "1170,",
-    "{ id: 'financial', group: 'Financial Engines', clips: [{ clip: 'art-to-city', "
-    "place: 'Benjamin Franklin Parkway', sub: 'Center City towers, Philadelphia', cx: "
+    "{ id: 'financial', group: 'Financial Engines', clips: [{ clip: 'museum-to-city', "
+    "place: 'The avenue', sub: 'Downtown towers, Springfield', cx: "
     "1170, cy: 330,",
 )
 rep(
-    "sub: 'The Parkway to City Hall, from the Art Museum', cx: 700,",
-    "sub: 'The Parkway to City Hall, from the Art Museum', cx: 700, cy: 330,",
+    "sub: 'The avenue to city hall, from the museum', cx: 700,",
+    "sub: 'The avenue to city hall, from the museum', cx: 700, cy: 330,",
 )
 # T22
 rep(

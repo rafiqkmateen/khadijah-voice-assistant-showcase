@@ -11,7 +11,7 @@ import time
 from datetime import datetime, timedelta
 
 from services.calendar_agenda import calendar_timezone, get_events_between, sources_configured
-from services.cartagena_digest import get_digest_data, NO_FESTIVALS
+from services.local_digest import get_digest_data, NO_FESTIVALS
 import features
 import settings
 from services.notes import recent_captures
@@ -122,7 +122,7 @@ def _move(prev, cur):
 
 
 def _dollar_line(data, today):
-    """'1 USD = 3,950 COP, up 12 since yesterday. News outlook for the dollar: up', or None without a rate. The move is
+    """'1 USD = 3,950 units, up 12 since yesterday. News outlook for the dollar: up', or None without a rate. The move is
     read from the card's own daily history (rate_history), so it is the same number the card's trend line draws."""
     rates = data.get("rates")
     if not rates:
@@ -203,7 +203,7 @@ def format_briefing(data, now=None, mine=None):
     lines.append("")
     dollar = _dollar_line(data, now.date())
     if dollar:
-        lines += ["*Dollar to peso*", f"- {dollar}", ""]
+        lines += ["*Exchange rate*", f"- {dollar}", ""]
     festivals = data.get("festivals") or [NO_FESTIVALS]
     lines.append("*Festivals & events*")
     lines += [f"- {_cut(f, BULLET_MAX_CHARS)}" for f in _distinct(festivals, 2)]

@@ -101,10 +101,10 @@ function newsPanel(n) {
   const body = gnTab === 'Home' ? `<h3 class="gn-h">Top stories</h3>${GN_STORIES.map(g => \
 gnStory(g)).join('')}`
     : gnTab === 'For you' ? `<h3 class="gn-h">From your topics</h3>${GN_STORIES.slice(0, \
-3).map((g, i) => gnStory(g, ['Eagles', 'Cartagena', 'DJI'][i])).join('')}`
-    : `<h3 class="gn-h">Topics &amp; sources</h3><div class="gn-follow"><b>Topics</b><span>Flyers<\
-/span><span>Phillies</span><span>Eagles</span><span>76ers</span><span>DJI</span><b>Local</b><span>\
-Cartagena</span></div>`;
+3).map((g, i) => gnStory(g, ['Comets', 'Springfield', 'DJI'][i])).join('')}`
+    : `<h3 class="gn-h">Topics &amp; sources</h3><div class="gn-follow"><b>Topics</b><span>Pilots<\
+/span><span>Rockets</span><span>Comets</span><span>Falcons</span><span>DJI</span><b>Local</b><span>\
+Springfield</span></div>`;
   openPanel(`<div class="grp"><i></i>Google<span class="sample">Sample</span></div><h2>${n.label}\
 </h2>
     <div class="gnWrap"><div class="gn"><nav class="gn-tabs">${['Home', 'For you', \

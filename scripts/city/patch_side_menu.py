@@ -544,8 +544,8 @@ sepBeforeCal, got.join(','));
   const where = [];
   closePanel(); goHome(); await homeShown(); where.push(['Home', $('menu').getBoundingClientRect()\
 ]);
-  await show('cartagena'); where.push(['a neighborhood', $('menu').getBoundingClientRect()]);
-  openNode('cartagena-digest'); await until(() => panel.classList.contains('open'), 3000); await \
+  await show('city'); where.push(['a neighborhood', $('menu').getBoundingClientRect()]);
+  openNode('local-news'); await until(() => panel.classList.contains('open'), 3000); await \
 wait(800); where.push(['a card open', $('menu').getBoundingClientRect()]);
   ok('T23 the side menu is there on Home, in a neighborhood and with a card open', where.every(([,\
  r]) => visible($('menu')) && r.left < 60 && r.width > 150 && Math.abs(r.left - where[0][1].left) \
@@ -640,10 +640,10 @@ px clear, clock ' + $('clkT').textContent);
   // T29 no Light box; the light changes by itself with the hour
   ok('T29 no Light box, slider or Live button', !document.getElementById('tod') && \
 !document.querySelector('input[type=range]') && !document.getElementById('live'), '');
-  const us = []; for (const h of [12, duskH, 22]) { setHour(h); await show('cartagena'); await \
+  const us = []; for (const h of [12, duskH, 22]) { setHour(h); await show('city'); await \
 wait(300); checkClipForHour(); await until(() => cur.video.readyState >= 2 && cur.op > .4, 8000); \
 us.push([h, +grade.u.toFixed(2), cur.c.clip]); }
-  ok('T29 the light and Cartagena\\'s clip change by themselves with the hour', us[0][1] < .5 && \
+  ok('T29 the light and Springfield\\'s clip change by themselves with the hour', us[0][1] < .5 && \
 us[2][1] > 3.5 && us[0][2] !== us[1][2] && us[1][2] !== us[2][2], us.map(x => (x[0] && \
 x[0].toFixed ? x[0].toFixed(1) : x[0]) + ':' + x[1] + ' ' + x[2]).join(' | '));
   closePanel();

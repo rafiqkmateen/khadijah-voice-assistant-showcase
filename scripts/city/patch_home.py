@@ -157,7 +157,7 @@ class="sample">Sample</span></div></div>
 rep(
     '<div id="title">',
     """<div id="homeHead" class="homeOnly chrome"><div class="o">Home</div><div class="a" \
-id="homeA">Philadelphia</div><div class="b" id="homeB"></div>
+id="homeA">Springfield</div><div class="b" id="homeB"></div>
   <div id="hsw" class="glass" role="group" aria-label="Home style"><button type="button" \
 data-style="map">Map</button><button type="button" data-style="cards">Postcards</button></div></di\
 v>
@@ -177,17 +177,17 @@ rep(
 # not one of the eight
 rep(
     "Object.assign(TRACKS, CITY_TRACKS);",
-    "Object.assign(TRACKS, CITY_TRACKS);\nObject.assign(TRACKS['art-to-city'].pts, "
-    "HOME_TRACKS['art-to-city']); // the bridge, for Home's map",
+    "Object.assign(TRACKS, CITY_TRACKS);\nObject.assign(TRACKS['museum-to-city'].pts, "
+    "HOME_TRACKS['museum-to-city']); // the bridge, for Home's map",
 )
 rep(
     "const VIEW_OF = id => VIEWS.find(v => v.id === id);",
-    """// Home: the whole city with no card labels (SPEC C15). The Parkway from the Art Museum, \
+    """// Home: the whole city with no card labels (SPEC C15). The avenue from the museum, \
 framed wide enough to hold both the
-// Center City towers and the Ben Franklin Bridge on the far-left horizon. It is not one of the \
+// Downtown towers and the long bridge on the far-left horizon. It is not one of the \
 eight neighborhoods.
-const HOME = { id: 'home', group: 'Home', home: true, clips: [{ clip: 'art-to-city', place: \
-'Philadelphia', sub: 'The Parkway to City Hall, from the Art Museum', cx: 700, horizon: \
+const HOME = { id: 'home', group: 'Home', home: true, clips: [{ clip: 'museum-to-city', place: \
+'Springfield', sub: 'The avenue to city hall, from the museum', cx: 700, horizon: \
 '@cityhall', hdy: -20, sun: 0.18 }] };
 const VIEW_OF = id => id === 'home' ? HOME : VIEWS.find(v => v.id === id);""",
 )
@@ -235,7 +235,7 @@ rep(
     """function setState(s) { planet.state = s; pillSet(s); }
 // Khadijah's pill (SPEC C19): her app's words (core-status.js CORE_LABELS) and colours \
 (style.css: --accent while she listens,
-// --warn pulsing while she thinks, her talking mood colour = the Cartagena tone (mood.js), dim \
+// --warn pulsing while she thinks, her talking mood colour = the Springfield tone (mood.js), dim \
 with the microphone off).
 const PILL_WORD = { idle: 'LISTENING', listening: 'LISTENING', thinking: 'THINKING', speaking: \
 'TALKING', 'mic-off': 'STANDBY' };
@@ -246,7 +246,7 @@ function pillSet(s) {
   const w = PILL_WORD[s] || 'LISTENING'; pill.word = w;
   const el = $('pill'); if (!el) return;
   $('pillState').textContent = w;
-  el.style.setProperty('--sc', PILL_COL[w] || TONE.Cartagena);
+  el.style.setProperty('--sc', PILL_COL[w] || TONE.Springfield);
   el.classList.toggle('thinking', w === 'THINKING');
 }
 function drawPillWave(dt) {
@@ -343,12 +343,12 @@ rep(
 # parts (new code)
 HOMECODE = """
 // ---------------------------------------------------------------- Home (SPEC C15 to C18)
-// Map: the two neighborhoods that are really in the Parkway shot are marked where they are and \
+// Map: the two neighborhoods that are really in the avenue shot are marked where they are and \
 follow the footage; the other
 // six are listed under "Beyond the picture". Postcards: one small card per neighborhood with its \
 own footage.
-const HOME_MARKS = [{ v: 'financial', pt: 'portfolio-status', where: 'The Center City towers' }, \
-{ v: 'claude', pt: '@bridge', where: 'The Ben Franklin Bridge, on the horizon' }];
+const HOME_MARKS = [{ v: 'financial', pt: 'portfolio-status', where: 'The Downtown towers' }, \
+{ v: 'claude', pt: '@bridge', where: 'The long bridge, on the horizon' }];
 const homeStore = { get() { try { return localStorage.getItem('cityHomeStyle'); } catch (e) { \
 return null; } }, set(v) { try { localStorage.setItem('cityHomeStyle', v); } catch (e) { } } };
 let homeStyle = /^(map|cards)$/.test(Q.get('home') || '') ? Q.get('home') : (homeStore.get() === \
@@ -552,7 +552,7 @@ suggestions hidden until the bar is used
   closePanel(); document.activeElement && document.activeElement.blur(); await wait(800);
   const pr = []; for (const v of VIEWS) { await show(v.id); pr.push($('pill').getBoundingClientRec\
 t()); }
-  openNode('cartagena-digest'); await until(() => panel.classList.contains('open'), 3000); await \
+  openNode('local-news'); await until(() => panel.classList.contains('open'), 3000); await \
 wait(900); pr.push($('pill').getBoundingClientRect()); closePanel();
   ok('T13 Khadijah\\'s pill stays in the top right corner, in one place', pr.every(r => W - \
 r.right <= 60 && r.top <= 60 && Math.abs(r.left - pr[0].left) < 1 && Math.abs(r.top - pr[0].top) \
@@ -643,7 +643,7 @@ vd.paused + ' rs=' + vd.readyState);
   const colOf = () => getComputedStyle($('pillState')).color;
   const wantCol = { LISTENING: 'rgb(139, 147, 255)', THINKING: 'rgb(232, 176, 90)', TALKING: (h \
 => `rgb(${parseInt(h.slice(1, 3), 16)}, ${parseInt(h.slice(3, 5), 16)}, ${parseInt(h.slice(5, 7), \
-16)})`)(TONE.Cartagena), STANDBY: 'rgba(255, 255, 255, 0.45)' };
+16)})`)(TONE.Springfield), STANDBY: 'rgba(255, 255, 255, 0.45)' };
   for (const [st, w] of [['idle', 'LISTENING'], ['listening', 'LISTENING'], ['thinking', \
 'THINKING'], ['speaking', 'TALKING'], ['mic-off', 'STANDBY']]) {
     setState(st); await wait(700);
@@ -702,7 +702,7 @@ await wait(1500); }],
     ['a neighborhood', async () => { closePanel(); await show('financial'); await wait(1800); }],
     ['a neighborhood with a card open', async () => { openNode('portfolio-status'); await \
 until(() => panel.classList.contains('open'), 3000); await wait(1300); }],
-    ['a section page', async () => { closePanel(); openSection('cartagena'); await wait(2500); }],
+    ['a section page', async () => { closePanel(); openSection('city'); await wait(2500); }],
     ['the opening title', async () => { closePanel(); goHome(); await homeShown(); startIntro(); \
 await wait(2600); }]
   ];

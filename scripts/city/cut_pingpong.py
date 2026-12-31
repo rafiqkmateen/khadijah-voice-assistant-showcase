@@ -1,6 +1,6 @@
 # Makes a night clip of The City from one of the owner's own cuts as a there-and-back loop (Market
 # Research night, 2026-11-15). Why there-and-back: the shot moves one way only (the drone sinks and
-# pushes toward the Pandora tower, so the near towers slide against the bay behind them), so no
+# pushes toward the tall tower, so the near towers slide against the bay behind them), so no
 # later moment ever matches an earlier one and any dissolve at the wrap doubles the picture (a
 # ghost). Needs market_stab.npy (the camera path, made by stab.py) next to it.
 # Played forward and then backward, the loop wraps on the very picture it started from: nothing is
@@ -49,7 +49,7 @@ CFG = {
         path="market_stab.npy",
         anchor=(1930, 1190),
         row=930,
-        how="his Panama cut (the Pandora tower), the 5.9 s before the camera tilts up, one "
+        how="his harbor cut (the tall tower), the 5.9 s before the camera tilts up, one "
         "copy of each picture, real speed; played forward then back with eased turns, "
         "so the wrap lands on the same picture (no dissolve); full-size window that "
         "rides up and down with the tower",

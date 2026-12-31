@@ -302,18 +302,18 @@ function Save-Marks {
 # ---- looks: measured spots (2000-wide measuring picture) -----------------------------------------------------------
 
 $script:Menu = @{ home = 80; financial = 134; market = 188; system = 242; personal = 296; claude = 350; google = 404;
-    cartagena = 458; drone = 511; calendar = 583; tasks = 637; whatsapp = 691 }
+    city = 458; drone = 511; calendar = 583; tasks = 637; whatsapp = 691 }
 
 function Open-Place {
     <# Click a place in the menu. The money place (Financial Engines) is not in this list on purpose; WhatsApp is a look
        only (the owner's order 2026-11-16), never a click inside the card. #>
-    param([Parameter(Mandatory)][ValidateSet('home', 'market', 'system', 'personal', 'claude', 'google', 'cartagena', 'drone', 'calendar', 'tasks', 'whatsapp')][string]$Place)
+    param([Parameter(Mandatory)][ValidateSet('home', 'market', 'system', 'personal', 'claude', 'google', 'city', 'drone', 'calendar', 'tasks', 'whatsapp')][string]$Place)
     Invoke-CityClick 150 $script:Menu[$Place]
     Move-CityCursorAway
 }
 
 function Open-FirstCard {
-    <# Click the first card in the list at the right of a place (Reverse Engineer, Philly Sports, Cartagena News,
+    <# Click the first card in the list at the right of a place (Reverse Engineer, Sports Teams, Local News,
        Google News and Claude Usage are each the first and only safe one in their place). #>
     Invoke-CityClick 1640 351
     Move-CityCursorAway
@@ -364,7 +364,7 @@ function Wait-LogLine {
 
 function Invoke-WarmPlaces {
     <# Visit every place once before the camera starts, so each place's footage is loaded when the camera sees it. #>
-    foreach ($p in 'market', 'system', 'personal', 'claude', 'google', 'cartagena', 'drone') { Open-Place $p; Hold 3 }
+    foreach ($p in 'market', 'system', 'personal', 'claude', 'google', 'city', 'drone') { Open-Place $p; Hold 3 }
     Open-Place 'home'
     Hold 2
 }

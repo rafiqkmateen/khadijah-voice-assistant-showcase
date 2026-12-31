@@ -87,7 +87,7 @@ try {
   Note "window placed: $([CityWin]::Render((Get-CityHandle)))"
   Click-At 469 823 | Out-Null          # skip her title (it plays on a reload), as the dusk third does
   Start-Sleep 4
-  foreach ($p in 'market', 'system', 'personal', 'claude', 'google', 'cartagena', 'drone') { Menu-Place $p; Hold 3 }   # warm every place
+  foreach ($p in 'market', 'system', 'personal', 'claude', 'google', 'city', 'drone') { Menu-Place $p; Hold 3 }   # warm every place
   Menu-Place 'home'; Hold 2
 } catch {
   Stop-Tree $profile; throw

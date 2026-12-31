@@ -29,16 +29,16 @@ def write_srt(name, cues):
 write_srt('es.srt', [
     (4.0, 7.0, 'You: Hello Khadijah, introduce yourself in two words.'),
     (7.0, 18.5, "Khadijah: I'm Khadijah, your personal assistant and your favorite Golden Child. Anything else, sir?"),
-    (19.0, 22.0, "You: What's the weather like in Cartagena today?"),
-    (22.0, 32.5, 'Khadijah: About 84°F in Cartagena, cloudy, 87% humidity, feels like 96°F. Wind about 5 mph, no rain. Anything else, sir?'),
+    (19.0, 22.0, "You: What's the weather like in Springfield today?"),
+    (22.0, 32.5, 'Khadijah: About 84°F in Springfield, cloudy, 87% humidity, feels like 96°F. Wind about 5 mph, no rain. Anything else, sir?'),
     (33.0, 36.0, 'You: Thank you very much, Khadijah.'),
     (36.0, 46.5, "Khadijah: You're welcome, sir. Have a good day."),
 ])
 write_srt('pt.srt', [
     (5.0, 8.0, 'You: Hello Khadijah, introduce yourself in two words.'),
     (8.0, 18.5, "Khadijah: I'm Khadijah, your personal assistant and your favorite Golden Child. Anything else, sir?"),
-    (19.0, 22.0, "You: How's the weather in Cartagena today?"),
-    (22.0, 34.5, 'Khadijah: Around 84°F in Cartagena, cloudy, 87% humidity, feels like 96°F. Wind about 5 mph, no rain. Anything else, sir?'),
+    (19.0, 22.0, "You: How's the weather in Springfield today?"),
+    (22.0, 34.5, 'Khadijah: Around 84°F in Springfield, cloudy, 87% humidity, feels like 96°F. Wind about 5 mph, no rain. Anything else, sir?'),
     (35.0, 38.0, 'You: Thank you very much, Khadijah.'),
     (38.0, 47.0, "Khadijah: You're welcome, sir. Have a good day."),
 ])

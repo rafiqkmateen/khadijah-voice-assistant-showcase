@@ -2,7 +2,7 @@ r"""Train the first sorter questions on the labeled headlines and judge them (R-
 
 Reads `data/sorter/examples.jsonl` (made by hand; the data folder is not tracked by Git), trains
 a model for each question on the training headlines, scores it on the held-back headlines next to
-the Cartagena digest's current word list, saves the models and writes `data/sorter/report.txt`.
+the local digest's current word list, saves the models and writes `data/sorter/report.txt`.
 
 Run: .venv\\Scripts\\python.exe scripts\\python\\sorter_report.py
 """
@@ -34,7 +34,7 @@ def load_examples():
 
 def current_rule():
     """Return the digest's present alert test, the thing the sorter has to beat."""
-    from services.cartagena_digest import is_alert, record_words
+    from services.local_digest import is_alert, record_words
 
     words = record_words().alerts  # read once, not for each headline
     return lambda title: is_alert(title, words)

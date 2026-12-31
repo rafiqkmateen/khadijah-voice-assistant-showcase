@@ -55,7 +55,7 @@ Your assistant reads your Google Calendar. The events show in two places:
 
 ### Read the calendar
 
-1. Click **Calendar** in the menu. The Calendar card fills the screen beside the menu, over a still picture of the Ben Franklin Bridge seen from above.
+1. Click **Calendar** in the menu. The Calendar card fills the screen beside the menu, over a still picture of a bridge seen from above.
 2. Use the arrows to change month. Click **Today** to come back. **Refresh** reads your calendar again.
 
 **What you should see:** the month, with each day's events written in its box (up to two; when a day has three or more, the next one that is not over yet and then "+N more"; today an event with a time goes before an all-day one; when all are over, the first). Today is marked, and past events are dimmed. Beside the month, "Coming up" lists the next events. Click "+N more" to see all of that day's events there. If you were filling in a form, it waits: click **Back** and your words are there again. The same happens when a click on an event that can only be read, or on a day of a month that could not be read, shows a day's list. Meanwhile the list is still brought up to date, about every five minutes or when you click **Refresh**. Clicking a day's number starts a new event on that day, when the calendar can be changed.
