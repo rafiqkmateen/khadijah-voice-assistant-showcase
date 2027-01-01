@@ -30,6 +30,20 @@ async def flush_scan(request: Request):
     return result
 
 
+@router.post("/api/flush/explain")
+async def flush_explain(request: Request):
+    """Ask the AI what one listed program is, by {"name": ...} and nothing else. Closes nothing."""
+    if not same_origin_local(request):
+        return Response(status_code=403)
+    if not features.enabled("system"):
+        return SYSTEM_OFF
+    try:
+        body = await request.json()
+    except (ValueError, RecursionError):  # not JSON, or nested too deep to read
+        return Response(status_code=400)
+    return await flush.explain(body.get("name") if isinstance(body, dict) else None)
+
+
 @router.post("/api/flush/run")
 async def flush_run(request: Request):
     """Close what the last list showed, only with {"go": true} after a list. Waits for Windows' prompt."""

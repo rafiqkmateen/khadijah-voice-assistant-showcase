@@ -7,7 +7,6 @@ back for the page. Only names and yes or no are ever read back, never a recordin
 import base64
 import binascii
 import os
-import re
 
 import first_run
 import personal_path
@@ -29,7 +28,7 @@ from .choices_catalog import (
     VOICE_MAX,
     VOICE_WORDS_MAX,
 )
-from .choices_text import KEY_LOOKS, clean_text, plain_text
+from .choices_text import KEY_LOOKS, clean_text, plain_text, short_words
 
 # the rows of the Backdrops step that are no section; page.js backdropPlaces has the same names
 _FIXED_ROWS = {"home": "Home", "calendar": "Calendar", "tasks": "Tasks", "whatsapp": "WhatsApp"}
@@ -120,12 +119,7 @@ def check_backdrop_titles(raw, sections, own_sections, problems, tools=None):
 
 def backdrop_title(value):
     """Return a backdrop's name as plain short text ("" for none)."""
-    if not isinstance(value, str):
-        return ""
-    value = re.sub("[\x00-\x1f\x7f\u200b-\u200f\u202a-\u202e\u2066-\u2069<>\"`]", "",
-                   value)
-    value = " ".join(value.split())[:BACKDROP_TITLE_MAX].strip()
-    return "" if KEY_LOOKS.match(value) else value  # a pasted key is never shown on a page
+    return short_words(value, BACKDROP_TITLE_MAX)
 
 
 def apply_titles(cfg, clean):

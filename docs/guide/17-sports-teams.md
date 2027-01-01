@@ -1,7 +1,7 @@
 # Sports teams
 
 Purpose: show you what the sports card shows for the teams you chose, and when a team appears.
-Version 1.1.0 (1.1.0: the scores come from Highlightly with your own free key, one team in each league, setup 1.0.11).
+Version 1.1.1 (1.1.1: the card's name, and a card with no teams, 2026-12-30; 1.1.0: the scores come from Highlightly with your own free key, one team in each league, setup 1.0.11).
 
 The sports card follows the teams you picked at Setup: one team in each league, up to six leagues. The games, scores and tables come from Highlightly, a sports data service, with your own free key from highlightly.net. Its free plan allows 100 requests a day. Setup or Settings adds the key, on the Connect step under Sports Teams; it is kept in Windows' password safe like your other keys and goes only to Highlightly. You can change the teams in Settings.
 
@@ -10,7 +10,7 @@ NFL, MLB, NBA and NHL teams come from a list built into the app, so Setup lists 
 ## Read it
 
 1. Click the section that holds your sports card in the menu. You can also click it on Home.
-2. Click **<your city> Sports Teams**.
+2. Click **<your name for the card> Sports Teams**. The name is your answer to what the sports card should be called; if it already says "sport", nothing is added to it. With no answer the card is called **Sports Teams**.
 
 **What you should see:** one block for each team that is in play. Each block has:
 
@@ -30,6 +30,6 @@ NFL, MLB, NBA and NHL teams come from a list built into the app, so Setup lists 
 - A live score saved a while ago says when it was saved, so an old score is never shown as live.
 - If one team cannot be read, the others still show, and its block says so.
 - A team picked at an earlier setup, before the scores came from Highlightly, is found again by its name the next time you open the sports question in Settings. One that cannot be found shows a line on the card saying to pick it again in Settings; until then it stays saved.
-- If you picked no teams, the card says so and shows nothing else.
+- If you picked no teams, the card says so and shows nothing else. A Setup copy hides the card until you pick one.
 
 If the card is empty or shows an error, see **Problems and fixes**.

@@ -105,7 +105,7 @@
   const pickedIcon = () => { const r = document.querySelector('input[name=app_icon]:checked'); return r ? L.iconOf(r.value) : ''; };
   function pickIcon(v) { $$('input[name=app_icon]').forEach(r => { r.checked = r.value === v; }); }
   const iconWords = v => ({ head: 'Head', robot: 'Robot' }[v] || 'Head');
-  const pageState = () => ({ max: S.max, manual: !!(S.place && S.place.manual), units: S.unitsPicked, skip: S.skip, ans: Object.assign({}, S.ans, cinemaByName()) });
+  const pageState = () => ({ max: S.max, manual: !!(S.place && S.place.manual), units: S.unitsPicked, typed: S.bdTyped, skip: S.skip, ans: Object.assign({}, S.ans, cinemaByName()) });
   function voiceOut() {
     if (!(asked('voice') && v('voice') === 'local' && S.voice.sample_b64)) return null;
     return { sample_b64: S.voice.sample_b64, words: S.voice.words || '' };
@@ -395,7 +395,8 @@
     if (!checkBackdrops()) { go(STEP.BACKDROPS); return; } // a file still on its way would be refused
     if (!posOk()) return;
     if (!crOk()) return; // a time that is no time would be refused
-    const dead = deadLinks();
+    const dead = deadLinks(), al = $('#f-alerts').value.trim();
+    if (LOGIN.test(al)) dead.push('Water, power and gas alerts needs a web page address, such as https://example.com.');
     if (dead.length) { $('#navmid').textContent = failBox({ problems: dead }, '', '') + '.' + fixIt(); return; } // read from the file: the box takes none
     S.busy = true; clearTimeout(progressTimer);
     $$('#menu [data-go], #sum button').forEach(b => { b.disabled = true; });
@@ -411,11 +412,11 @@
     S.busy = false; wait.hidden = true; $('#panel').removeAttribute('aria-busy');
     if (r && r.status === 200 && r.data.ok === true) { wipeKeys(); doneWords(r.data, own); go(STEP.DONE); return; }
     menuState(); $$('#sum button').forEach(b => { b.disabled = false; });
-    $('#next').disabled = S.gone; $('#back').disabled = S.gone; $('#next').textContent = 'Finish';
+    $('#next').disabled = S.gone; $('#back').disabled = S.gone; $('#next').textContent = L.nextLabel(STEP.FINISH, S);
     const d = L.answered(r), words = d ? str(d.words || d.key_words) || L.finishProblem(r.status) : '';
     const notes = L.savedPart(d) ? L.doneParts(d).notes : [];
     const head = failBox(d, words, d ? 'Setup could not save your choices.' : 'No proper answer came from Setup.', notes);
-    $('#navmid').textContent = head + '.' + (S.gone ? '' : d ? fixIt(notes.length > 0) : ' Press Finish again.');
+    $('#navmid').textContent = head + '.' + (S.gone ? '' : d ? fixIt(notes.length > 0) : ' Press ' + $('#next').textContent + ' again.');
   }
   // a Save sent, on both pages; after one that failed, "Films and local news" is read again before Save can be pressed again.
   // Returns what api gave, null when no answer came

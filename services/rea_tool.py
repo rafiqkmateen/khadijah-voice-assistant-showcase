@@ -441,22 +441,33 @@ def _program_search(wanted):
     return None, 0, (sorted(near, key=len)[0] if near else None)
 
 
+def _installed_command():
+    """The command for the pinned version already on this computer, or None."""
+    pattern = os.path.expandvars(r"%LOCALAPPDATA%\npm-cache\_npx\*\node_modules\rea-agents")
+    locked = [os.path.join(d, "node_modules", "rea-agents") for d in locked_dirs()]
+    for folder in [*locked, *glob.glob(pattern)]:
+        try:
+            with open(os.path.join(folder, "package.json"), encoding="utf-8") as handle:
+                if json.load(handle).get("version") != settings.REA_TOOL_VERSION:
+                    continue
+        except (OSError, ValueError):
+            continue
+        script = os.path.join(folder, "scripts", "rea.mjs")
+        if os.path.isfile(script):
+            return ["node", script]
+    return None
+
+
 def launcher_command():
     """The command that starts the real tool: node and its script, from the locked install first, else the npx cache."""
-    pattern = os.path.expandvars(r"%LOCALAPPDATA%\npm-cache\_npx\*\node_modules\rea-agents")
     for _ in range(2):
-        locked = [os.path.join(d, "node_modules", "rea-agents") for d in locked_dirs()]
-        for folder in [*locked, *glob.glob(pattern)]:
-            try:
-                with open(os.path.join(folder, "package.json"), encoding="utf-8") as handle:
-                    if json.load(handle).get("version") != settings.REA_TOOL_VERSION:
-                        continue
-            except (OSError, ValueError):
-                continue
-            script = os.path.join(folder, "scripts", "rea.mjs")
-            if os.path.isfile(script):
-                return ["node", script]
+        command = _installed_command()
+        if command:
+            return command
         _first_download()
+    command = _installed_command()
+    if command:
+        return command
     raise OSError("The real Reverse Engineer tool is not installed.")
 
 

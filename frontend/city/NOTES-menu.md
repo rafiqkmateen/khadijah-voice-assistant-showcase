@@ -19,4 +19,4 @@ Purpose: City's menu opens her real cards. Owner: the owner. Version 1.4.1, 2026
 - Missing in City: node-row dots (City's menu has section buttons only, no node rows).
 
 ## Test
-`node tests\test_city_bridge_menu.mjs`: 94 of 94 passed, including checks on the real page's code.
+`node tests\test_city_bridge_menu.mjs`: 95 of 95 passed, including checks on the real page's code.

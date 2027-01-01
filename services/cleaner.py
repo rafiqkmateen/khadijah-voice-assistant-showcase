@@ -24,6 +24,7 @@ from datetime import datetime
 import settings
 from appstate import audit_cache
 from appstate import cleaner as state
+from services import cleaner_history
 from util.fsutil import can_delete_now, changed_since, dir_stats, is_reparse, path_is_reparse, tree_deletable
 from util.jsonfile import read_json
 from util.logutil import warn_once
@@ -799,7 +800,10 @@ def delete_item(item, protect):
 
 
 def clean_sync(scan_id, ids):
-    """Delete the previewed items named in `ids`. The preview is single-use: a second clean needs a new scan."""
+    """Delete the previewed items named in `ids`. The preview is single-use: a second clean needs a new scan.
+    What went is recorded as each item finishes (services/cleaner_history.py); a record that fails
+    never stops or changes a clean."""
+    record, answer = cleaner_history.CleanRecord(), {}
     if not busy.acquire(blocking=False):
         return {"ok": False, "note": "A scan or clean is already running."}
     try:
@@ -827,6 +831,8 @@ def clean_sync(scan_id, ids):
                 except (OSError, AttributeError, subprocess.SubprocessError, ValueError) as e:
                     warn_once(log, f"cleaning {item['kind']}", e)
                     r = {"removed": 0, "left": 0, "freed": 0, "note": "failed: " + type(e).__name__}
+                else:
+                    record.add(item, r)
             freed += r["freed"]
             results.append({"id": iid, "label": item["label"], **r})
             print(
@@ -834,6 +840,10 @@ def clean_sync(scan_id, ids):
                 flush=True,
             )
         audit_cache.t, audit_cache.data = 0.0, None
-        return {"ok": True, "results": results, "freed": freed, "disk": disk_space()}
+        answer = {"ok": True, "results": results, "freed": freed, "disk": disk_space()}
+        return answer
     finally:
+        saved = record.finish()  # also when the clean broke off partway
+        if answer:
+            answer["history_saved"] = saved
         busy.release()

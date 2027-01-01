@@ -34,10 +34,10 @@ const VIEWS = [
     { clip: 'claude-night', place: 'AI', sub: '', hy: 0.08, sun: 0.9, native: true, cx: 1 }] },
   { id: 'google', group: 'Google', clips: [{ clip: 'google', place: 'Google', sub: '', hy: 0.06, sun: 0.85 },
     { clip: 'google-night', place: 'Google', sub: '', hy: 0.06, sun: 0.85, native: true }] },
-  // City: the old tower by day and at dusk, his night flight over the Old Town at night (SPEC C2, 1.9.0)
-  { id: 'city', group: 'City', clips: [
-    { clip: 'city-day', place: 'City', sub: '', hy: 0.64, sun: 0.65 },
-    { clip: 'city-night', place: 'City', sub: '', hy: 0.6, sun: 0.65, native: true }] },
+  // City: the cathedral tower by day, his night flight over the Old Town after sunset (SPEC C2, 1.9.0)
+  { id: 'cartagena', group: 'City', clips: [
+    { clip: 'cartagena-day', place: 'City', sub: '', hy: 0.64, sun: 0.65 },
+    { clip: 'cartagena-night', place: 'City', sub: '', hy: 0.6, sun: 0.65, native: true }] },
   { id: 'drone', group: 'Drone Ops & Editing', clips: [{ clip: 'drone', place: 'Drone Ops & Editing', sub: '', hy: 0.3, sun: 0.5 },
     { clip: 'drone-night', place: 'Drone Ops & Editing', sub: '', hy: 0.3, sun: 0.5, native: true }] }
 ];
@@ -46,9 +46,9 @@ const VIEWS = [
 // Sunrise and sunset are the sun's centre 0.833 degrees below the horizon. A place with one clip shows it all day.
 const SUN_EDGE_U = uFromElev(-0.833);
 function clipFor(view, u) { return u < SUN_EDGE_U ? view.clips[0] : view.clips[view.clips.length - 1]; }
-// Home: the whole city with no card labels (SPEC C15). The avenue from the museum, framed wide enough to hold both the
-// Downtown towers and the long bridge on the far-left horizon. It is not one of the eight neighborhoods.
-// Home follows the hour, all one city (SPEC C15, the owner 2026-11-13): his avenue flight by day through golden hour and dusk, one shot of her real Home's night film at night.
+// Home: the whole city with no card labels (SPEC C15). The Parkway from the Art Museum, framed wide enough to hold both the
+// Center City towers and the Ben Franklin Bridge on the far-left horizon. It is not one of the eight neighborhoods.
+// Home follows the hour, all one city (SPEC C15, the owner 2026-11-13): his Parkway flight from sunrise to sunset, her real Home's night film the rest.
 const HOME = { id: 'home', group: 'Home', home: true, clips: [
   { clip: 'home-day', place: 'Home', sub: '', hy: 0.2, sun: 0.18 },
   { clip: 'home-golden', place: 'Home', sub: '', hy: 0.2, sun: 0.18, native: true },
@@ -79,7 +79,7 @@ const VIEW_OF = id => id === 'home' ? HOME : VIEWS.find(v => v.id === id);
 // Khadijah 2's own piece (CL-363, R-PRV-31): the loops its private setup page made, by place and light, from its own
 // media folder (window.K2_BACKDROPS, written by template-config.js). Khadijah's own page has none, so nothing changes there.
 const K2BD = (typeof window.K2_BACKDROPS === 'object' && window.K2_BACKDROPS) || {};
-const K2PLACE = { city: 'city' }; // her view id -> the setup page's place id
+const K2PLACE = { cartagena: 'city' }; // her view id -> the setup page's place id
 // Khadijah 2 (CL-368, R-PRV-50): the "Name shown over" name its Settings page saved for a place (window.K2_TITLES,
 // written by template-config.js), read each time a place is shown; a place with no saved name shows what it shows now.
 // A copy made by Setup has both in the clip already (template.js, from the picture's own name), so nothing is read over them.

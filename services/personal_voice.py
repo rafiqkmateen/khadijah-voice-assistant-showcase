@@ -110,7 +110,7 @@ def start_voice():
         (script, "the speech server script"),
     ):
         if not os.path.isfile(path):
-            print(f"  Voice: {what} not found at {path} - replies will be silent", flush=True)
+            print(f"  Voice: {what} not found at {path} - replies are silent unless an ElevenLabs backup key is saved", flush=True)
             return False
     # A speech server left by a crashed server still holds the port with a token nobody knows: every /speak would
     # then answer 403 until The STOP button. The face service clears its port the same way.

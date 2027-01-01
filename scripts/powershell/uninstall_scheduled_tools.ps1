@@ -28,21 +28,37 @@ function Test-InFolder([string]$Root, [string]$Path) {
     # is never "Sheldon". Never for an unknown folder or a whole drive: every program would be inside it.
     $folder = $Root.TrimEnd('\')
     if (-not $folder -or $folder -match '^[A-Za-z]:$') { return $false }
-    $p = "$Path".Trim().Trim('"').TrimEnd('\') + '\'
-    return $p.StartsWith($folder + '\', [StringComparison]::OrdinalIgnoreCase)
+    $p = "$Path".Trim().Trim('"')
+    if ($p -match '(^|[\\/])\.\.([\\/]|$)') {  # a path that climbs: judged by where it ends up
+        if (-not [System.IO.Path]::IsPathRooted($p)) { return $false }
+        try { $p = [System.IO.Path]::GetFullPath($p) } catch { return $false }
+    }
+    return ($p.TrimEnd('\') + '\').StartsWith($folder + '\', [StringComparison]::OrdinalIgnoreCase)
 }
 
 function Get-ScriptArgument([string]$Program, [string]$Arguments) {
-    # the script file a task's arguments run: the first word (quoted or not) with a script ending. '' when the
-    # program does not run scripts (a copying program); cmd runs only the first word after its switches
+    # the script file a task's arguments run, or ''. Only a program that runs scripts has one, and it
+    # is the first word that is neither a switch nor a switch's value: a later word is only named.
     $runner = $Program.Trim().Trim('"') -replace '^.*\\', '' -replace '\.exe$', ''
     if ($runner -notmatch '^(cmd|powershell|pwsh|pyw?|pythonw?[\d.]*|wscript|cscript|node)$') { return '' }
+    $skip = $false
     foreach ($m in [regex]::Matches("$Arguments", '"([^"]+)"|(\S+)')) {
         $word = if ($m.Groups[1].Success) { $m.Groups[1].Value } else { $m.Groups[2].Value }
         $word = $word.Trim('"')
+        if ($skip) { $skip = $false; continue }
+        if ($word -eq '-') { return '' }  # the code comes from the input, not from a file
+        if ($runner -match '^(powershell|pwsh)$') {
+            if ($word -match '^[-/](c|co|com.*|e|ec|en.*)$') { return '' }  # a command, not a script file
+            $skip = $word -match '^[-/](ex.*|ep|w|wi.*|wo.*|wd|v.*|inp.*|if|o|of|ou.*|config.*|psc.*|settings.*|custom.*)$'
+        } elseif ($runner -match '^py') {
+            if ($word -cmatch '^-[bBdEhiIOPqRsSuvx]*[mc]') { return '' }  # a module or code
+            $skip = $word -cmatch '^-[bBdEhiIOPqRsSuvx]*[XW]$'
+        } elseif ($runner -eq 'node' -and $word -match '^(-e|-p|-pe|-c|--check|--eval|--print)(=.*)?$') {
+            return ''  # code, or a script that is only checked
+        }
+        if ($word -match '^-' -or ($runner -notmatch '^(py|node)' -and $word -like '/*')) { continue }
         if ($word -match '\.(ps1|py|pyw|bat|cmd|vbs|js)$') { return $word }
-        if ($runner -eq 'cmd' -and $word -notlike '/*') { return '' }
-        if ($word -match '^[-/](m|c|co|com.*)$') { if ($runner -ne 'cmd') { return '' } }  # a command or a module, not a script file
+        return ''
     }
     return ''
 }

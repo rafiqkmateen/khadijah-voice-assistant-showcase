@@ -158,8 +158,8 @@ def _spoken_day(day):
 
 
 def spoken_event(line):
-    """A calendar line 'Saturday, 07 Nov (1254): Sam' (or '(12:54 PM)' on the 12-hour clock) as
-    words for the voice: 'Sam, Saturday, November 7, at twelve fifty-four' ('at twelve fifty-four
+    """A calendar line 'Saturday, 07 Nov (1254): Lenny' (or '(12:54 PM)' on the 12-hour clock) as
+    words for the voice: 'Lenny, Saturday, November 7, at twelve fifty-four' ('at twelve fifty-four
     PM'). An all-day event has no time to say. A line in any other shape is returned unchanged."""
     match = _EVENT.match(line)
     if not match:

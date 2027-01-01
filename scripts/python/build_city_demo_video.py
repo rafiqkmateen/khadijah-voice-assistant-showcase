@@ -5,7 +5,7 @@ part, add the opening text and the day-and-night caption, trim her longest answe
 end, add the English subtitles and the closing card, and write the 2560 by 1440 master, the
 1920 by 1080 copy for sharing, the subtitle files, the typed-lines file for the checks tool and
 a thumbnail.
-Owner: maintainer. Version 1.1.0 (2026-11-16).
+Owner: the owner. Version 1.1.0 (2026-11-16).
 
 Run it (one command, from the project folder)::
 

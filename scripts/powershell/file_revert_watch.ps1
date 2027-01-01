@@ -232,7 +232,7 @@ if ($loaded) {
         if (-not $state.ContainsKey($p)) {
             $h = Get-Sha256 $p
             $e = @{ hash = $h; size = $c.size; write = $c.write; history = (New-Object System.Collections.ArrayList) }
-            Add-History -Entry $e -Hash $h -When $now
+            if ($h -notmatch '^ERR:') { Add-History -Entry $e -Hash $h -When $now }
             $state[$p] = $e
             Write-Log "$stamp | Created while the watcher was down | $p | size=$($c.size) | sha256=$h"
             $whileDown++
@@ -256,6 +256,10 @@ if ($loaded) {
                 }
                 $e.hash = $h
                 Add-History -Entry $e -Hash $h -When $now
+            } elseif ($h -match '^ERR:') {
+                Write-Log "$stamp | Changed while the watcher was down | $p | size=$($c.size) | sha256=$h"
+                $whileDown++
+                $eventCount++
             }
         }
     }

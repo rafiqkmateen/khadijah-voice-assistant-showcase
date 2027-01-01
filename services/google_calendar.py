@@ -383,7 +383,8 @@ _EVENT_ID = re.compile(r"^[A-Za-z0-9_@.\-]{1,1024}$")
 
 
 def _event_path(event_id):
-    if not isinstance(event_id, str) or not _EVENT_ID.match(event_id) or not event_id.strip("."):
+    known = isinstance(event_id, str) and _EVENT_ID.fullmatch(event_id)
+    if not known or not event_id.strip("."):
         raise CalendarInputError("That event cannot be changed.")
     return f"/calendars/{quote(calendar_id(), safe='')}/events/{quote(event_id, safe='')}"
 
@@ -406,6 +407,25 @@ def create_event(tz, body):
     if data.get("status") == "cancelled":  # the id of a deleted event: nothing stands on the calendar, so it is no yes
         raise CalendarError(409, _note_for(409))
     return _shape_item(data, "Calendar", tz)
+
+
+READ_REFUSED = "Google says this calendar is not shared with the assistant."
+
+
+def read_event(tz, event_id):
+    """Read one event by its id, in the shape of the month's events. A cancelled one is gone."""
+    try:
+        data = _request("GET", _event_path(event_id)) or {}
+    except CalendarInputError:  # its own line is about a change, as that of a 403 is
+        raise CalendarInputError("That event could not be read.") from None
+    except CalendarError as e:
+        raise CalendarError(e.status, READ_REFUSED if e.status == 403 else e.note) from None
+    if data.get("status") == "cancelled":  # Google still sends a deleted event
+        raise CalendarError(404, _note_for(404))
+    event = _shape_item(data, "Calendar", tz)
+    if event is None:
+        raise CalendarError(502, "Google Calendar sent an answer that could not be read.")
+    return event
 
 
 def update_event(tz, event_id, body):

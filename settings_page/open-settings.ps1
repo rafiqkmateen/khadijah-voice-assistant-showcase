@@ -162,6 +162,10 @@ if ($bdWait.Count -gt 0 -and -not (Test-Path -LiteralPath $mediaPy)) {
         if (Get-Command winget -ErrorAction SilentlyContinue) {
             Write-Host 'Your backdrops need FFmpeg (free). Installing it with winget...'
             Invoke-Quiet { & winget install --id Gyan.FFmpeg -e --source winget --accept-source-agreements --accept-package-agreements }
+            if ($LASTEXITCODE -ne 0 -and -not (Test-Path -LiteralPath $ffLink)) {
+                Write-Host 'FFmpeg could not be installed, so your backdrops wait. Install it (winget install --source winget Gyan.FFmpeg), then open Settings again.'
+                $warned = $true
+            }
             $env:Path = [Environment]::GetEnvironmentVariable('Path', 'Machine') + ';' + [Environment]::GetEnvironmentVariable('Path', 'User')
         } else {
             Write-Host 'winget is missing, so FFmpeg could not be installed and your backdrops wait. Install FFmpeg, then open Settings again.'

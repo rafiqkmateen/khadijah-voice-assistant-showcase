@@ -5,6 +5,7 @@
 //   POST /api/calendar/event                new event (her form's JSON shape, and new_id: its id, made here)
 //   POST /api/calendar/event/update         change event, by her event id
 //   POST /api/calendar/event/delete         delete event, by her event id
+//   POST /api/calendar/event/brief          a short text on one event, by her event id (changes nothing)
 //
 // City keeps drawing everything (its look, its form, its own checks, the two-press Delete). The bridge only supplies the events
 // (City's CAL_EV) and does the server work when City hands it a save, a delete, a refresh or a month to read, through the small
@@ -22,9 +23,11 @@
     var ADD = '/api/calendar/event';
     var UPDATE = '/api/calendar/event/update';
     var DELETE = '/api/calendar/event/delete';
+    var BRIEF = '/api/calendar/event/brief';
     var RELOAD_MS = 5 * 60 * 1000; // her month is read again once it is five minutes old (tasks-agenda.js CAL_RELOAD_MS)
     var CHECK_MS = 60 * 1000; // checked each minute, as hers; also the quiet retry while her server is unreachable
     var TIMEOUT_MS = 20000; // as her api() helper
+    var BRIEF_MS = 60000; // a brief alone: her server asks Google and then an AI, which has 20 s of its own
     var FAIL = 'The calendar could not be changed. Try again.'; // her form's line when the server gives no note
     var NOT_LOADED = 'The calendar could not be loaded.'; // any failed read (R-SCR-79); City's card takes it from here too
     var ADDED = 'The first event was added. Save now adds this one as another event.'; // for a new form of the same day that started empty
@@ -35,6 +38,7 @@
     var SAVED = 'The first change was saved. This one is not saved yet.';
     var STILL = 'Still saving the change before this one. Press again in a moment.'; // pressed while a change is on its way
     var SAVING = 'This is being saved now.'; // pressed again on what is on its way itself
+    var NO_BRIEF = 'The brief did not come back. Try again.'; // no answer at all, or one without a note
     var NO_ANSWER = 'No answer came. It may be saved: check the day before saving again.';
     var NO_ANSWER_DELETE = 'No answer came. It may be deleted: check the day before trying again.';
     // Her server's notes (services\google_calendar.py) that mean that a change was not made: it was never sent to Google, or Google
@@ -96,7 +100,8 @@
 
     // One of her events (services\calendar_shape.py) -> one City event. A timed event that ends at exactly midnight stays in its
     // own day, as her grid does (calByDay); City keeps its end as 2400 so its form saves it unchanged, and shows it as 0000
-    // (R-SCR-79, City's calRow). `ro`: Google cannot change it; `rep`: it repeats.
+    // (R-SCR-79, City's calRow). `ro`: Google cannot change it; `rep`: it repeats; `link`: it came from a read-only link, which
+    // gives a title and a time only (services\calendar_agenda.py): no `location` key at all.
     function toCity(ev, n, editable) {
         var a = ev.start_date || '';
         if (!/^\d{4}-\d\d-\d\d$/.test(a)) return null;
@@ -107,7 +112,7 @@
         return {
             id: ev.id ? String(ev.id) : 'her-' + n, herId: ev.id ? String(ev.id) : '', date: a, end: b, t0: t0, t1: t0 ? t1 : '',
             title: String(ev.summary || ''), where: String(ev.location || ''), notes: String(ev.description || ''),
-            ro: !(editable && ev.editable && ev.id), rep: !!ev.recurring
+            ro: !(editable && ev.editable && ev.id), rep: !!ev.recurring, link: !('location' in ev)
         };
     }
 
@@ -222,9 +227,10 @@
         return 'Your Google Calendar' + (i.calendar ? ' (' + i.calendar + ')' : '') + '. Saving, changing and deleting here change it there.' + (i.note ? ' ' + i.note : ''); // an extra calendar that could not be read is named
     }
 
+    // opts: json (sent as a POST), or method; wait: how long, when not TIMEOUT_MS
     function call(path, opts) {
         var page = st.page, ctrl = page.AbortController ? new page.AbortController() : null;
-        var timer = ctrl ? page.setTimeout(function () { ctrl.abort(); }, TIMEOUT_MS) : null;
+        var timer = ctrl ? page.setTimeout(function () { ctrl.abort(); }, (opts && opts.wait) || TIMEOUT_MS) : null;
         var init = { method: opts && opts.json ? 'POST' : (opts && opts.method) || 'GET' };
         if (ctrl) init.signal = ctrl.signal;
         if (opts && opts.json) { init.headers = { 'Content-Type': 'application/json' }; init.body = JSON.stringify(opts.json); }
@@ -434,6 +440,15 @@
             if (st.sending) { st.page.clearTimeout(calState.armT); st.held = btn; }
             send(DELETE, { id: id }, btn.closest('form'), (eventOf(id) || {}).title, function () { forget(id); rebuild(); });
         },
+        // "Brief me" on a saved event: her server reads the event itself, so only its id goes. It never fails: what comes is
+        // { event: in City's shape, text, note, sent, notes, tasks }, or { note } alone when there is no event to show.
+        brief: function (id) {
+            return call(BRIEF, { json: { id: id }, wait: BRIEF_MS }).then(function (d) {
+                var ev = toCity(d.event, 0, true);
+                if (!ev) throw new Error('not an event');
+                return { event: ev, text: d.brief || '', note: d.note || '', sent: !!d.sent, notes: d.notes || [], tasks: d.tasks || [] };
+            }).catch(function (e) { return { note: (e && e.body && e.body.note) || NO_BRIEF }; });
+        },
         // City asks for the words a form starts with when it is opened anew. While a change of that event is on its way they are the
         // words sent: with the old day in it, one more Save would undo the change. Of a refused change they come back once, with the
         // line that says so, and only while its event still is what it was then (if a new event was not read by then, that is not known),
@@ -564,7 +579,7 @@
             if (here()) {
                 var typed = path !== DELETE && !!(calState.form.vals && calState.form.vals.typed);
                 if (typed) tell(!fresh || openForm() === id ? SAVED : st.fresh === fresh ? added(title) : ADDED);
-                else if (path === DELETE || !waits) calState.form = null;
+                else if (path === DELETE || !(waits || calState.form.brief)) calState.form = null; // a brief on it stays, with its list of what was sent
             }
             show();
             api.back(mine);
@@ -611,9 +626,9 @@
                     + called((listed(id) || { title: fresh.first.name }).title || 'New event') + ' is already in the calendar.'
                 : called() + ' was not saved: ' + why);
             // The event line cuts a row off after about 45 letters. The newest row stands on top: the reason is read under the title.
-            // It has the reason too when the form's line says that the event is there, or when the form waits behind the list of a day. When
+            // It has the reason too when the form's line says that the event is there, or when the form waits behind a brief or the list of a day. When
             // the event is there no form will show the reason, so that it is written whole, in rows of 45 letters.
-            if (!open || !inForm() || !calendarOpen() || !(same || none) || (there && !none && !taken)) {
+            if (!open || !inForm() || calState.form.brief || !calendarOpen() || !(same || none) || (there && !none && !taken)) {
                 if (!none) ((fresh && fresh.made && why.match(/\S.{0,44}(?!\S)|\S{45}/g)) || [why]).reverse().forEach(event);
                 event(none ? called() + ' may be ' + what + ': check the day.' : called() + ' was not ' + what + ':');
             }

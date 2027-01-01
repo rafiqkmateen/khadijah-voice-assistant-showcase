@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # The City hookup (CL-182): runs every test the independent auditor wrote or changed for the hookup, and writes one results file.
 # Purpose: the one way to run the hookup's tests, for the builders (each against its own look server) and for the final audit.
-# Owner: maintainer. Version 1.0.0, 2026-11-15, written by the independent auditor before the build. Builders never change it.
+# Owner: the owner. Version 1.0.0, 2026-11-15, written by the independent auditor before the build. Builders never change it.
 #
 # Usage (Git Bash, from anywhere):
 #   bash scripts/city/hookup/run_hookup_tests.sh <label> [--port 8399] [--cdp 9570] [--quick] [--only node|pytest|inpage]

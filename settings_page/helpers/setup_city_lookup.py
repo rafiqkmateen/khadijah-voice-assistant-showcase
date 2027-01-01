@@ -5,7 +5,7 @@ import re
 import urllib.parse
 
 import setup_web
-from setup_basics import finite_number, no_hidden
+from setup_basics import no_hidden, on_globe
 
 NEWSPAPERS_MAX = 3  # R-VLC-06: up to three local newspapers
 NEWSPAPER_LIMIT = 5  # headlines kept per newspaper on the card
@@ -25,15 +25,15 @@ def lookup_city(name):
     first = results[0] if isinstance(results, list) and results else None
     if not isinstance(first, dict):
         return None
-    lat, lon = finite_number(first.get("latitude")), finite_number(first.get("longitude"))
-    if lat is None or lon is None:
+    position = on_globe(first.get("latitude"), first.get("longitude"))
+    if position is None:
         return None
     def text(key, default=""):
         return no_hidden(str(first.get(key) or default)).strip()
 
     return {"name": text("name", name), "region": text("admin1"), "country": text("country"),
             "country_code": text("country_code").upper(),
-            "latitude": float(lat), "longitude": float(lon), "timezone": text("timezone")}
+            "latitude": position[0], "longitude": position[1], "timezone": text("timezone")}
 
 
 _LINK_TAG = re.compile(r"<link\b[^>]*>", re.I)

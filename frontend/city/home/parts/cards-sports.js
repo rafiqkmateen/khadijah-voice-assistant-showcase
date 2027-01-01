@@ -40,7 +40,7 @@ function sportsGame(label, g, zone) {
 // One card for both answers of the server: his teams, or the public list's. Only the public list's answer has "notice" as
 // text (blank, or why the scores are not the newest); it shows once, above the teams.
 async function openSports() {
-    const tk = openPanel(nodeTitle('sports-teams'), 'Loading live scores...', 'sports-teams');
+    const tk = openPanel(nodeTitle('philly-sports'), 'Loading live scores...', 'philly-sports');
     try {
         const d = await getJSON('/graph/sports');
         // no list is chosen; an error body has no "teams" and falls to the line at the end

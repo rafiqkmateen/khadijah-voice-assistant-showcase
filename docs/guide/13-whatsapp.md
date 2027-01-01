@@ -1,11 +1,9 @@
 # WhatsApp
 
 Purpose: show you how to connect WhatsApp, read messages, and reply.
-Owner: the owner. Version 0.7.7 (0.7.7: waiting languages are tried again every 15 seconds or so, 2026-12-26; 0.7.6: a very long file name is cut on the event line, 2026-12-26; 0.7.5: a list that is gone, a leftover file in its place, and one more try at STOP and RESTART, 2026-12-26; 0.7.4: the letter or number must be in the first 40 characters, 2026-12-26; 0.7.3: accents are kept, and how long a contact name may be, 2026-12-25; 0.7.2: what a contact name needs, 2026-12-25; 0.7.1: a full disk has its own words, and languages learned meanwhile are saved once the list can be used, 2026-12-25; 0.7.0: what it means when a name or a language is not saved, and what to do, 2026-12-25; 0.6.2: the pointer to Problems and fixes uses that page's own heading, 2026-12-23; 0.6.1: linking at start brought up to date and out-of-date lines taken out, 2026-11-26; 0.6.0: Linking at start added, 2026-11-16; 0.5.0: WhatsApp is The City's own card: where it opens, 10 chats, the event line, a new picture, 2026-11-16; 0.4.0: agreed by the owner 2026-11-03; 0.3.1: more pictures added 2026-11-02). Date: 2026-12-26.
+Owner: the owner. Version 0.8.0 (0.8.0: the code page opens in the browser picked at Setup, 2026-12-30; 0.7.7: waiting languages are tried again every 15 seconds or so, 2026-12-26; 0.7.6: a very long file name is cut on the event line, 2026-12-26; 0.7.5: a list that is gone, a leftover file in its place, and one more try at STOP and RESTART, 2026-12-26; 0.7.4: the letter or number must be in the first 40 characters, 2026-12-26; 0.7.3: accents are kept, and how long a contact name may be, 2026-12-25; 0.7.2: what a contact name needs, 2026-12-25; 0.7.1: a full disk has its own words, and languages learned meanwhile are saved once the list can be used, 2026-12-25; 0.7.0: what it means when a name or a language is not saved, and what to do, 2026-12-25; 0.6.2: the pointer to Problems and fixes uses that page's own heading, 2026-12-23; 0.6.1: linking at start brought up to date and out-of-date lines taken out, 2026-11-26; 0.6.0: Linking at start added, 2026-11-16; 0.5.0: WhatsApp is The City's own card: where it opens, 10 chats, the event line, a new picture, 2026-11-16; 0.4.0: agreed by the owner 2026-11-03; 0.3.1: more pictures added 2026-11-02). Date: 2026-12-30.
 
 Your assistant shows your WhatsApp chats on one card. You read each message there and type your replies there. Your assistant never answers a message for you.
-
-the owner paired the new app, then saw a message arrive, a typed reply sent from the card, a voice note, and a translated message all work (his word, 2026-11-02).
 
 ## Turn it on and connect your phone
 
@@ -24,7 +22,7 @@ Only one app should be connected to your WhatsApp at a time. If another app alre
 
 Each time your assistant starts or restarts, it checks that WhatsApp is linked. If it is, your assistant leaves it alone.
 
-If it is not, your assistant opens its code page in a new Chrome tab. When WhatsApp has logged the old link out, or the link is damaged, your assistant first sets that link aside (in a folder called `auth_state.dead-` with the date and time; your assistant never deletes it) and starts the link again. The health line says "Scan the code on your phone."
+If it is not, your assistant opens its code page in the browser you picked at Setup, or else in Chrome. When WhatsApp has logged the old link out, or the link is damaged, your assistant first sets that link aside (in a folder called `auth_state.dead-` with the date and time; your assistant never deletes it) and starts the link again. The health line says "Scan the code on your phone."
 
 You do one thing: on your phone, open WhatsApp, go to Linked devices, and scan the code. When it works the health line says "Connected to WhatsApp."
 
@@ -44,7 +42,7 @@ The WhatsApp card opens beside the menu. On a laptop it reaches near the right e
 - The X at the top of a chat closes it.
 - A reload of the page empties the list. A message that arrived while no page was open is shown when a page connects.
 
-Your assistant does not read a message aloud and does not ask the AI about it.
+Your assistant does not read a message aloud. The words of a message go to the AI only to be put into English.
 
 ## Send a reply
 
@@ -64,7 +62,7 @@ Your assistant does not read a message aloud and does not ask the AI about it.
 - When you reply, your assistant translates your English into the language that person writes in. Your bubble still shows your English.
 - In the chat's header, after the name, a label says which language replies go out in, for example "Replies: Spanish (auto)". "Auto" means your assistant learned it from what the person wrote. It lasts 24 hours after their last message.
 - To set it yourself, click the pencil by the label and type a language name. Type "English" for no translation. Type "Auto" to let their messages decide again. If it cannot be saved, a line under the card says why (see "If a name or a language is not saved").
-- If a translation takes more than 8 seconds, your assistant shows the original words, or sends your English as typed. The message is never lost.
+- If a translation takes more than 8 seconds, your assistant shows the original words, or sends your English as typed. The words of a voice note get 20 seconds; after that this laptop tries the English itself. The message is never lost.
 
 ## Voice notes
 
@@ -113,11 +111,11 @@ While the names cannot be read, a new message shows the sender's own WhatsApp na
 
 While the languages cannot be read, your replies go out in the language of each person's latest message, even if you had set another one. Someone who has not written since the trouble began gets your words as you typed them.
 
-Once the list can be read again, your assistant adds the languages of those latest messages to it by itself. The rest of the list stays as it was, and so does every language you set by hand. While languages wait, your assistant tries again every 15 seconds or so, and once more when you press STOP or RESTART. If the last try does not work either, or your assistant ends in another way while the list still could not be used (its window closed with the X, or Windows shut down), a person's language is learned again from their next message.
+Once the list can be read again, your assistant adds the languages of those latest messages to it by itself. The rest of the list stays as it was, and so does every language you set by hand. While languages wait, your assistant tries again every 15 seconds or so, and once more when you press STOP or RESTART. Languages that still wait are also kept in a file of their own, `data\waiting-wa-lang.json`, so they are not lost when your assistant ends (also when its window is closed with the X, or Windows shuts down). After the next start your assistant takes them up again, if they are less than 24 hours old. Only when that file could not be saved, or the language is older, is it learned again from the person's next message.
 
 ## What your assistant will not do
 
-- Your assistant sends only two things by itself: the morning brief at 0700, and the weekly Security patch check when that check finds something, both to the number or group set for the brief. It does not answer for you.
+- Your assistant sends only three things by itself: the morning brief at 0700, the weekly Security patch check when that check finds something, and a notice after the laptop stopped without warning (not in a Setup copy). All go to the number or group set for the brief. It does not answer for you.
 - A reply goes only to a chat that has written to you since your assistant started.
 
 ## If something goes wrong

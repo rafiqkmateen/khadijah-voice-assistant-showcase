@@ -1,5 +1,5 @@
 """The health audit and the start-up ready signal (12-OCT-26). Feeds the disc's outer ring (GET /api/health) and the
-staggered fade-in (GET /api/ready); routes/health.py serves both. The audit looks at the real parts, read-only, each with
+opening title (GET /api/ready); routes/health.py serves both. The audit looks at the real parts, read-only, each with
 a short timeout, off the event loop: the WhatsApp bridge, the debug Chrome and this server. A result is
 reused for CACHE_SECONDS, and lifecycle.py keeps one fresh in the background."""
 

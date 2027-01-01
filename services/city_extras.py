@@ -16,7 +16,6 @@ saved, and never obeyed.
 """
 
 import asyncio
-import contextlib
 import logging
 import re
 import time
@@ -83,18 +82,7 @@ _activities_cache = {"t": 0.0, "data": None, "ttl": 0.0, "key": None}
 _activities_lock = asyncio.Lock()
 
 
-@contextlib.asynccontextmanager
-async def _debug_tab():
-    """Open a new tab in the shared hidden Chrome, closed again on the way out."""
-    async with async_api.async_playwright() as pw:
-        browser = await chrome_debug.connect(pw)
-        context = browser.contexts[0] if browser.contexts else await browser.new_context()
-        page = await context.new_page()
-        try:
-            yield page
-        finally:
-            with contextlib.suppress(async_api.Error):
-                await page.close()
+_debug_tab = chrome_debug.new_tab
 
 
 async def _evaluate(url, script, *args):

@@ -1,9 +1,9 @@
 # Add, change or remove a key
 
 Purpose: show you how to save a key so your assistant can use an online service.
-Owner: the owner. Version 0.4.0 (0.4.0: how to make the calendar's key file in Google Cloud, carried forward from the earlier guide, not yet agreed, 2026-11-16; 0.3.0: agreed by the owner, 2026-11-04; no words changed; 0.1.0 was agreed by the owner, 2026-11-02; the calendar key part was added after, not yet agreed). Date: 2026-11-16.
+Owner: the owner. Version 0.5.0 (0.5.0: Settings saves keys too, 2026-12-30; 0.4.0: how to make the calendar's key file in Google Cloud, carried forward from the earlier guide, not yet agreed, 2026-11-16; 0.3.0: agreed by the owner, 2026-11-04; no words changed; 0.1.0 was agreed by the owner, 2026-11-02; the calendar key part was added after, not yet agreed). Date: 2026-12-30.
 
-A key is a long password that lets your assistant's use an online service. Your assistant cannot answer questions until a key for one AI is saved: an Anthropic key (Claude), a Gemini key, an OpenAI key (ChatGPT), an xAI key (Grok), a DeepSeek key or a Meta key (Muse). The other keys are optional. Setup asks which AI answers first and saves it in `config.json` as `"ai_service"`: your assistant starts on that one when its key is saved; otherwise on the first AI with a key, in the order Claude, Gemini, ChatGPT, Grok, DeepSeek, Muse. Looking at your screen needs the Anthropic key: only Claude reads pictures. ChatGPT, Grok, DeepSeek and Muse are paid by use: each needs credit or a card on its maker's website before its key works.
+A key is a long password that lets your assistant use an online service. Your assistant cannot answer questions until a key for one AI is saved: an Anthropic key (Claude), a Gemini key, an OpenAI key (ChatGPT), an xAI key (Grok), a DeepSeek key or a Meta key (Muse). The other keys are optional. Setup asks which AI answers first and saves it in `config.json` as `"ai_service"`: your assistant starts on that one when its key is saved; otherwise on the first AI with a key, in the order Claude, Gemini, ChatGPT, Grok, DeepSeek, Muse. Looking at your screen needs the Anthropic key: only Claude reads pictures. ChatGPT, Grok, DeepSeek and Muse are paid by use: each needs credit or a card on its maker's website before its key works.
 
 Keys are saved in the Windows credential store. They are never saved in a file. A key written in `data\config.json` is ignored on purpose.
 
@@ -22,14 +22,16 @@ Keys are saved in the Windows credential store. They are never saved in a file. 
 | `elevenlabs_api_key` | The online ElevenLabs voice, if you ever choose it. |
 | `highlightly_api_key` | The sports card's games, scores and tables, from Highlightly, with your own free key from highlightly.net (the free plan allows 100 requests a day). Setup or Settings adds it, on the Connect step under Sports Teams. Without it the card says the sports key is not added. |
 
-Other names the command accepts are `broker_keys`, `webull_app_key` and `webull_app_secret`. The AI keys in the table above (ChatGPT, Grok, DeepSeek and Muse included) are the ones your assistant uses. The Webull ones are in **Webull reports**.
+Other names the command accepts are `broker_keys`, `webull_app_key`, `webull_app_secret`, `copilot_api_key`, `perplexity_api_key` and `other_ai_api_key`. The last three are saved but not used. The AI keys in the table above (ChatGPT, Grok, DeepSeek and Muse included) are the ones your assistant uses. The Webull ones are in **Webull reports**.
 
 ## Before you start
 
 - Have the key ready, copied from the service's own website.
-- Use your own terminal. Never paste a key into this chat or into any file.
+- Use your own terminal. Never paste a key into a chat or into any file.
 
 ## Save or change a key
+
+The easy way is the Settings page: type the key in its box on the **Connect** step, then press **Save** on the last step. For a key with no box there, use the terminal:
 
 1. Open a terminal.
 2. Type this, using the name of the key from the table. This example saves the Anthropic key:

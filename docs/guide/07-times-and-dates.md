@@ -1,9 +1,9 @@
 # Change how times and dates are written
 
 Purpose: show you how your assistant decides between 1430 and 2:30 PM, and between day first and month first.
-Owner: the owner. Version 0.3.2 (0.3.2: the cinema times follow your choice, 2026-12-27; 0.3.1: the times that do not follow your choice are named, 2026-12-24; 0.3.0: agreed by the owner, 2026-11-04; no words changed; 0.1.0 was agreed by the owner, 2026-11-02; the start-up line was corrected after, not yet agreed). Date: 2026-12-27.
+Owner: the owner. Version 0.4.0 (0.4.0: WhatsApp message times follow your choice, 2026-12-30; 0.3.2: the cinema times follow your choice, 2026-12-27; 0.3.1: the times that do not follow your choice are named, 2026-12-24; 0.3.0: agreed by the owner, 2026-11-04; no words changed; 0.1.0 was agreed by the owner, 2026-11-02; the start-up line was corrected after, not yet agreed). Date: 2026-12-30.
 
-Setup asks which clock you want: 12-hour, 24-hour or computer. On the 12-hour choice your assistant writes and says times that way in its answers, the clock at the top of the page, the calendar card and its form, the task list's calendar lines, the sports game times and the cinema times. Some times stay as they are, whatever you chose. WhatsApp message times are always four digits, and so are the times in Network Doctor's alerts and notes and "Read at" in Reverse Engineer's source and program reports. Network Doctor's "Last checked", Flush's "Last run" and the log lines on the Server Info card are always 24-hour with a colon. One reset line on the Claude Usage card, and now and then a reset time on the Gemini Usage card, is copied from the company's own page and reads the way that page writes it. The 24-hour choice, or no answer at all, gives the 24-hour clock. The computer choice follows the clock setting in Windows: 12-hour when Windows uses the 12-hour clock, 24-hour otherwise.
+Setup asks which clock you want: 12-hour, 24-hour or Follow Windows (the typed Setup calls that one "computer"). On the 12-hour choice your assistant writes and says times that way in its answers, the clock at the top of the page, the calendar card and its form, the task list's calendar lines, the sports game times, the cinema times and the WhatsApp message times. Some times stay as they are, whatever you chose. The times in Network Doctor's alerts and notes, and "Read at" in Reverse Engineer's source and program reports, are always four digits. Network Doctor's "Last checked", Flush's "Last run" and the log lines on the Server Info card are always 24-hour with a colon. One reset line on the Claude Usage card, and now and then a reset time on the Gemini Usage card, is copied from the company's own page and reads the way that page writes it. The 24-hour choice, or no answer at all, gives the 24-hour clock. Follow Windows uses the clock setting in Windows: 12-hour when Windows uses the 12-hour clock, 24-hour otherwise.
 
 The date order follows Windows on this computer. If you change Windows, your assistant's answers follow at once and the page follows the next time it opens.
 
@@ -15,7 +15,7 @@ You can also change either choice yourself.
 2. Go to **Time and language**, then **Language and region**, then **Regional format**.
 3. Change the format.
 
-The date order follows. The clock follows only if you chose **computer** in Setup (`time_style` set to `"system"`); on the 12-hour or 24-hour choice it does not, so to change it set `time_style` below.
+The date order follows. The clock follows only if you chose **Follow Windows** in Setup (**computer** in the typed Setup; `time_style` set to `"system"`); on the 12-hour or 24-hour choice it does not, so to change it set `time_style` below.
 
 ## Choose your own
 

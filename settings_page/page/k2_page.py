@@ -250,7 +250,7 @@ def subs(cfg):
 
 
 SCREEN_FILE = ("frontend", "city", "home", "app.js")  # its screen, with the words built in
-VIEW_PLACES = {"city": "city"}  # a screen view -> this page's place id, where they differ
+VIEW_PLACES = {"cartagena": "city"}  # a screen view -> this page's place id, where they differ
 _VIEW_AT = re.compile(r"\{ id: '([a-z]+)', group:")
 _CAPTION = re.compile(r"""clip: '([a-z0-9-]+)', place: (['"])((?:\\.|(?!\2).)*)\2, """
                       r"""sub: (['"])((?:\\.|(?!\4).)*)\4""")
@@ -265,7 +265,7 @@ def _caption(view, clip, place, sub, cfg):
     words = (cfg.get("page_words")
              if isinstance(cfg, dict) and isinstance(cfg.get("page_words"), dict) else {})
     city = _one_line(words.get("city_section"))
-    if view == "city" and place == "City" and city:
+    if view == "cartagena" and place == "City" and city:
         place = city
     captions = words.get("clip_captions") if isinstance(words.get("clip_captions"), dict) else {}
     saved = captions.get(clip) if isinstance(captions.get(clip), dict) else {}
@@ -372,21 +372,30 @@ def places(folder, clips_dir="", settings=True, cfg=None):
 
 # The side menu's second line under each place (screenshot fix 7): config.json "page_words"
 # "menu_places", keyed by the screen's view id, which is this page's place id except where
-# VIEW_PLACES says otherwise (the city place is the view "city")
+# VIEW_PLACES says otherwise (the city place is the view "cartagena")
 MENU_KEY = {place: view for view, place in VIEW_PLACES.items()}
-MENU_KEYS = tuple(MENU_KEY.get(place, place) for place in PLACE_IDS)
-MENU_MAX = 60  # letters of a side menu line
+MENU_MAX = 60  # letters of a side menu line on this program's own screen
+
+
+def menu_rules(cfg):
+    """Return ([(key, label)], letters): the side menu lines this copy's screen shows.
+
+    A copy made by Setup (frontend/city/home/template.js) reads the city's line under its place
+    id, shows the picture's name under Home, and cuts a line at a small word's length.
+    """
+    setup = made_by_setup(cfg)
+    boxes = [(place if setup else MENU_KEY.get(place, place), label)
+             for place, label, _day, _night in slots() if not (setup and place == "home")]
+    return boxes, choices.NODE_WORD_MAX if setup else MENU_MAX
 
 
 def menu_words(cfg):
     """Return [{"id", "label", "word"}]: each place's saved side menu line ("" when none)."""
     words = cfg.get("page_words") if isinstance(cfg.get("page_words"), dict) else {}
     saved = words.get("menu_places") if isinstance(words.get("menu_places"), dict) else {}
-    out = []
-    for place, label, _day, _night in slots():
-        key = MENU_KEY.get(place, place)
-        out.append({"id": key, "label": label, "word": _one_line(saved.get(key))[:MENU_MAX]})
-    return out
+    boxes, most = menu_rules(cfg)
+    return [{"id": key, "label": label, "word": _one_line(saved.get(key))[:most]}
+            for key, label in boxes]
 
 
 def key_boxes():
@@ -533,6 +542,7 @@ def catalog(folder, khadijah_folder, clips_dir="", settings=True):
         "places": places(folder, clips_dir, settings, cfg),
         "node_words": node_words(folder, cfg),
         "menu_words": menu_words(cfg),
+        "menu_max": menu_rules(cfg)[1],
         "rows": rows(os.path.abspath(str(khadijah_folder)) if khadijah_folder else ""),
         "keys": boxes,
         "key_warning": key_warning(saved_name(folder)) if any(b["saved"] for b in boxes) else "",

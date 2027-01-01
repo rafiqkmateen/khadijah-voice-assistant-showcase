@@ -1,4 +1,4 @@
-"""Health audit and start-up ready signal for the disc and the staggered fade-in (services/health.py)."""
+"""Health audit and start-up ready signal for the opening title (services/health.py)."""
 
 from fastapi import APIRouter, Request, Response
 

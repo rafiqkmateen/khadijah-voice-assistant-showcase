@@ -1,6 +1,6 @@
 // The City hookup (CL-182): runs The City's own in-page checks that the hookup added or rewrote (T9, T18, T19, T75 to T83) in a
 // private headless Chrome against her private look server, with the stand-in for her server from tests\test_city_hookup_harness.mjs.
-// Purpose: one part of scripts\city\hookup\run_hookup_tests.sh, written by the independent auditor. Owner: maintainer. Version 1.1.0, 2026-11-15 (1.1.0: his two screens only, 1707x987 and 3840x1000; 1.0.0: first version).
+// Purpose: one part of scripts\city\hookup\run_hookup_tests.sh, written by the independent auditor. Owner: the owner. Version 1.1.0, 2026-11-15 (1.1.0: his two screens only, 1707x987 and 3840x1000; 1.0.0: first version).
 // Usage: node scripts\city\hookup\run_inpage.mjs [--port 8399] [--cdp 9570] [--quick]   (--quick: only the two hookup passes)
 // Prints one PASS / FAIL / SKIP line per check, in the same shape as the other City tests, and "N passed, M failed" at the end.
 import { results, chrome, newPage, sleep } from '../../../tests/test_city_hookup_harness.mjs';

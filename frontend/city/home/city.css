@@ -259,6 +259,16 @@ body.panelOpen #reply{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .calSide{overflow-y:auto;scrollbar-width:thin;border-left:1px solid var(--edge2);padding-left:16px;min-height:0}
 .calSide .ch{display:flex;justify-content:space-between;align-items:center;font-size:10.5px;letter-spacing:.2em;text-transform:uppercase;color:var(--ink3);margin:2px 0 6px}
 .calSide .lnk{font-size:11px;letter-spacing:.1em;color:var(--ink2);text-transform:uppercase}
+/* "Brief me", beside the heading of the form: the margin keeps the line as low as the heading alone */
+.calForm .top{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.calForm .top .lnk{flex:none;margin:-6px 0 -2px}
+.calBrief{overflow-wrap:anywhere}
+.calBrief .text{font-size:14px;font-weight:300;line-height:1.5;margin:12px 0 14px;white-space:pre-line}
+.calBrief .also{font-size:13px;color:var(--ink2);margin-bottom:4px}
+.calBrief .sent{padding:6px 0}
+.calBrief .kind{width:52px;flex:none;font-size:13px;line-height:1.4;color:var(--ink2)}
+.calBrief .sent .tx{font-size:13.5px}
+.calBrief .end{font-size:12px;line-height:1.4;color:var(--ink3);margin-top:14px}
 .row.ev{width:100%;text-align:left}
 .row.ev:hover .tx{text-decoration:underline;text-underline-offset:3px;text-decoration-color:rgba(255,255,255,.3)}
 .row.ev.past{opacity:.5}

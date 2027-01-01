@@ -1,7 +1,7 @@
 # In Theaters and Coming Soon
 
 Purpose: show you what the two cinema cards show for the cinema you chose, and what to do when one cannot be read.
-Version 1.1.0 (1.1.0: choosing what the cards show, 2026-12-24).
+Version 1.1.1 (1.1.1: films already out, and what the key is for, 2026-12-30; 1.1.0: choosing what the cards show, 2026-12-24).
 
 Two cards read the website of the cinema you picked at Setup: **In Theaters** (what is playing there) and **Coming Soon** (films that open soon). Setup lists real cinemas in your city from free map data and lets you pick one, or all of them. Coming Soon also needs the cinema's coming-soon page address, which Setup asks for and you may skip.
 
@@ -17,7 +17,7 @@ Two cards read the website of the cinema you picked at Setup: **In Theaters** (w
 1. Click your city's section, then **Coming Soon**.
 2. Wait. The first read can take up to two minutes.
 
-**What you should see:** the films coming soon, by release date, each with its date and a link to the cinema's film page. Films that are already out are left out.
+**What you should see:** the films coming soon, by release date, each with its date and a link to the cinema's film page. A film that is already out stays on the card for as long as the cinema keeps it on its own list; a Setup copy leaves it out.
 
 ## Choose what the cards show
 
@@ -39,10 +39,10 @@ Then save. The change counts after your assistant has started again.
 
 ## Good to know
 
-- Without an Anthropic key, only pages that carry their showtimes as structured data can be read. With a key, the page text is read too. See **Add, change or remove a key**.
+- The pages are read without AI; the AI only translates the films. In a Setup copy without an Anthropic key, only pages that carry their showtimes as structured data can be read; with a key, the page text is read too. See **Add, change or remove a key**.
 - When a page cannot be read or lists no films, the card says so in plain words. It never guesses.
 - Sometimes the cinema's site asks for a robot check, to make sure a person is there. Your assistant then opens a browser window on your screen and asks you to click the check in it. It waits up to 5 minutes, goes on reading when you have passed the check, and closes the window by itself. If you do not pass it, the card says that the site is asking for a robot check. Your assistant never answers the check itself.
-- The free map data lists few cinema web addresses, so a card may say it needs a key to read a page.
+- The cards never ask for a key. In a Setup copy one may say it needs a key to read a page, as the free map data lists few cinema web addresses.
 - If no cinema is set up, the cards say what is missing.
 
 If a card is empty or shows an error, see **Problems and fixes**.

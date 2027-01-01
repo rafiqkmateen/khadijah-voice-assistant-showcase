@@ -67,6 +67,18 @@
         }).finally(function () { clearTimeout(timer); });
     }
 
+    // Every Add, typed or from the box. One without a yes may still have been saved: the same words sent again keep their id,
+    // so they are not written twice.
+    function sendAdd(task) {
+        var adding = st.adding;
+        var id = adding.get(task) || newId();
+        adding.set(task, id);
+        return post('/api/tasks/add', { task: task }, id).then(function (d) {
+            if (adding.get(task) === id) adding.delete(task);
+            return d;
+        });
+    }
+
     function panelEl() { return st.page.document.getElementById('panel'); }
     function tasksOpen() { var p = panelEl(); return !!p && p.classList.contains('open') && p.dataset.tool === 'tasks'; }
 
@@ -116,7 +128,9 @@
         st.sig = sig;
         var putBack = keepTyping(); // reads the old TASKS
         // the task of an Add without a yes was in her list and has left it: the same words are a new task from now on
-        if (st.adding && TASKS.some(function (t) { return t[0] === st.adding.text; }) && open.indexOf(st.adding.text) < 0) st.adding = null;
+        st.adding.forEach(function (id, text) {
+            if (TASKS.some(function (t) { return t[0] === text; }) && open.indexOf(text) < 0) st.adding.delete(text);
+        });
         TASKS = open.map(function (t) { return [t, false]; });
         if (changed && !quiet && typeof st.page.menuChanged === 'function') st.page.menuChanged('tasks');
         if (changed && !quiet) event('Tasks updated');
@@ -233,12 +247,8 @@
             var task = tidy(input.value).slice(0, maxLen());
             if (!task || (btn && btn.disabled)) return;
             if (btn) btn.disabled = true;
-            // an Add without a yes may still have been saved: the same words sent again keep their id, so they are not written twice
-            if (!st.adding || st.adding.text !== task) st.adding = { id: newId(), text: task };
-            var sent = st.adding;
-            post('/api/tasks/add', { task: task }, sent.id).then(function (d) {
+            sendAdd(task).then(function (d) {
                 if (tidy(input.value).slice(0, maxLen()) === task) input.value = ''; // other words typed meanwhile stay
-                if (st && st.adding === sent) st.adding = null;
                 receive(d.tasks, true);
                 event('Task added');
                 var i = tasksOpen() && panelEl().querySelector('.fld input');
@@ -254,7 +264,7 @@
         if (!st) return;
         var task = tidy(text).slice(0, maxLen());
         if (!task) return;
-        post('/api/tasks/add', { task: task }).then(function (d) { receive(d.tasks, true); event('Task added'); }, function () {
+        sendAdd(task).then(function (d) { receive(d.tasks, true); event('Task added'); }, function () {
             failed('Could not add the task to Tasks.md.');
         });
     }
@@ -267,7 +277,7 @@
             page: page,
             sample: TASKS.map(function (t) { return t.slice(); }),
             seen: false, sig: '', unsub: null, undoTimer: null, drawing: false,
-            adding: null, // the Add box's last Add without a yes: { id, text }
+            adding: new Map(), // Adds without a yes yet: words -> id
         };
         TASKS = []; // the sample is off; her list fills it when her socket sends it
         taskUndo = null;

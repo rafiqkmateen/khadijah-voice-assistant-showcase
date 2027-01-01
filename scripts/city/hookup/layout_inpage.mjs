@@ -2,7 +2,7 @@
 // City's own in-page checks T9, T81, T85, T86 and T30, T31, T32, T40, T51, T52 with the bridges on, at his two screens (1707x987 and 3840x1000), by day and
 // by night, in a private headless Chrome against a private look server, with the stand-in for her server (tests\test_city_hookup_harness.mjs).
 // Purpose: one part of scripts\city\hookup\run_layout_tests.sh, written by the layout fix's independent auditor before the build.
-// Owner: maintainer. Version 1.1.0, 2026-11-15 (1.1.0: his two screens only, 1707x987 and 3840x1000; 1.0.0: first version). Builders never change it.
+// Owner: the owner. Version 1.1.0, 2026-11-15 (1.1.0: his two screens only, 1707x987 and 3840x1000; 1.0.0: first version). Builders never change it.
 // Usage: node scripts\city\hookup\layout_inpage.mjs [--port 8404] [--cdp 9592] [--quick]
 //   Fast passes (&hookuponly=1: T9, T81, T85, T86) at every size, at 1200 and at 2200 (&hour=12, &hour=22).
 //   Full passes (T9, T30, T31, T32, T40, T51, T52, after The City's T1 to T13: a few minutes each) at every size, at 1200 and 2200.

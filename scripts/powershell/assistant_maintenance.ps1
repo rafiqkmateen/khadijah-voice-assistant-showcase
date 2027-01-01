@@ -311,43 +311,23 @@ try {
             Say "  REFUSED -- the folder is a link to somewhere else: $full"
             $shotsFailed = 1
         } else {
+            . (Join-Path $PSScriptRoot 'recycle_bin.ps1')
             # 1. How big is it?
-            $sz = 0L; $count = 0
-            $sizeErr = ''
-            try {
-                foreach ($f in [System.IO.Directory]::EnumerateFiles($full, '*', [System.IO.SearchOption]::AllDirectories)) {
-                    $sz += (New-Object System.IO.FileInfo $f).Length; $count++
-                }
-            } catch { $sizeErr = $_.Exception.Message }
+            $measure = Get-FolderBytes $full
+            $sz = $measure.Bytes; $count = $measure.Files
             Say ("  {0:N0} file(s), {1:N1} MB" -f $count, ($sz / 1MB))
 
-            # 2. What can the Recycle Bin hold on that drive?
+            # 2. Will the Recycle Bin keep it? The same questions the full uninstaller asks.
             $go = $false; $why = ''
-            if ($count -eq 0 -and -not $sizeErr) { Say '  already empty, nothing to do' } else {
-            try {
-                if ($sizeErr) { throw "the folder could not be measured ($sizeErr)" }
-                $letter = (Split-Path -Qualifier ([System.IO.Path]::GetFullPath($full)))
-                $vol = Get-CimInstance -ClassName Win32_Volume -Filter ("DriveLetter='{0}'" -f $letter)
-                if (-not $vol) { throw "no volume found for $letter" }
-                $guid = [regex]::Match($vol.DeviceID, '\{[0-9A-Fa-f\-]+\}').Value.ToUpper()
-                $key = "HKCU:\Software\Microsoft\Windows\CurrentVersion\Explorer\BitBucket\Volume\$guid"
-                if (-not (Test-Path -LiteralPath $key)) { throw "no Recycle Bin setting recorded for $letter ($guid)" }
-                $props = Get-ItemProperty -LiteralPath $key
-                $nuke = $props.NukeOnDelete
-                $capMB = $props.MaxCapacity
-                if ($nuke -eq 1) { $why = "the Recycle Bin on $letter is set to delete immediately, so it would be permanent" }
-                elseif ($null -eq $capMB) { $why = "the Recycle Bin size for $letter could not be read" }
-                else {
-                    Say ("  Recycle Bin on {0} holds up to {1:N0} MB" -f $letter, $capMB)
-                    if (($sz / 1MB) -ge ($capMB * 0.9)) { $why = ("the folder ({0:N1} MB) is not safely under the Recycle Bin limit ({1:N0} MB), so Windows would delete it permanently" -f ($sz / 1MB), $capMB) }
-                    else { $go = $true }
-                }
-            } catch { $why = "could not check the Recycle Bin: $($_.Exception.Message)" }
+            if ($count -eq 0 -and -not $measure.Bad) { Say '  already empty, nothing to do' } else {
+            try { $why = [string](Get-BinRefusal (Get-BinFacts $full) $measure 'the screenshots folder' 'The screenshots folder') }
+            catch { $why = "could not check the Recycle Bin: $($_.Exception.Message)" }
+            $go = $why -ceq 'fits'
 
             # 3. Only when the check passed
             if (-not $go) {
                 $shotsFailed = 1
-                Say "  NOT TOUCHED -- $why."
+                Say "  NOT TOUCHED -- $($why.TrimEnd('.'))."
                 Say '  The folder was left exactly as it was.'
             } elseif ($WhatIf) {
                 Say ("  would send the whole folder to the Recycle Bin ({0:N0} files, {1:N1} MB)" -f $count, ($sz / 1MB))

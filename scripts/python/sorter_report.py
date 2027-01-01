@@ -34,7 +34,7 @@ def load_examples():
 
 def current_rule():
     """Return the digest's present alert test, the thing the sorter has to beat."""
-    from services.local_digest import is_alert, record_words
+    from services.cartagena_digest import is_alert, record_words
 
     words = record_words().alerts  # read once, not for each headline
     return lambda title: is_alert(title, words)

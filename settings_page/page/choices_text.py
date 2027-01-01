@@ -83,6 +83,23 @@ def holds_key(value):
     return isinstance(value, str) and bool(KEY_LOOKS.match(value.strip()))
 
 
+def short_words(value, limit, dropped=""):
+    """Return a name or word as plain short text; "" for none, or when it is a pasted key.
+
+    dropped: more characters to take out. The two joining marks (U+200C-D) stay between letters:
+    emoji and some languages need them. The home page cleans alike (util/plain_text.py).
+    """
+    if not isinstance(value, str):
+        return ""
+    value = re.sub("[\x00-\x1f\x7f\u200b\u200e\u200f\u202a-\u202e\u2066-\u2069<>\"`"
+                   + dropped + "]", "", value)
+    value = " ".join(value.split())
+    bare = value.replace("\u200c", "").replace("\u200d", "")
+    if KEY_LOOKS.match(bare.strip()):  # a pasted key is never shown on a page
+        return ""
+    return value[:limit].strip(" \u200c\u200d")
+
+
 def plain_text(value):
     """Return saved text the page may be shown, or None (not text, or shaped like a key)."""
     if not isinstance(value, str) or not value.strip() or KEY_LOOKS.match(value.strip()):

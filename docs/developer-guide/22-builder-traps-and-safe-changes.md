@@ -1,14 +1,14 @@
 ## 22. Builder traps and safe changes
 
 Purpose: the hazards that still bite whoever changes her code, and the habits that keep a change safe, each with the reason.
-Owner: maintainer. Version 0.2.7 (0.2.7: the shared backup job is retired, CL-390, 2026-12-27; 0.2.6: `window.open` throws on an address it cannot read, and what it returns says nothing, 2026-12-27; 0.2.5: the folder-move test's list of files is shared, and it fails when git gives none, 2026-12-23; 0.2.4: the microphone trap rewritten for her own ear, change A7, 2026-12-23; 0.2.3: the folder-move test opens only files git tracks, and where it may be run, 2026-12-23; 0.2.2: what the folder-move test leaves out, and that it may not be run yet, 2026-12-23; 0.2.1: the sports trap names Highlightly's errors and the key in request errors, CL-343, 2026-12-03; 0.2.0: draft, not yet agreed; 0.1.1: the voice and face Python rule no longer rests on Smart App Control, which is off on this laptop, 2026-11-26; 0.1.0: first version, carried forward from the earlier guides' traps page and checked against today's code, 2026-11-16). Date: 2026-12-27.
+Owner: the owner. Version 0.2.8 (0.2.8: when the hooks cannot be installed, 2026-12-30; 0.2.7: the shared backup job is retired, CL-390, 2026-12-27; 0.2.6: `window.open` throws on an address it cannot read, and what it returns says nothing, 2026-12-27; 0.2.5: the folder-move test's list of files is shared, and it fails when git gives none, 2026-12-23; 0.2.4: the microphone trap rewritten for her own ear, change A7, 2026-12-23; 0.2.3: the folder-move test opens only files git tracks, and where it may be run, 2026-12-23; 0.2.2: what the folder-move test leaves out, and that it may not be run yet, 2026-12-23; 0.2.1: the sports trap names Highlightly's errors and the key in request errors, CL-343, 2026-12-03; 0.2.0: draft, not yet agreed; 0.1.1: the voice and face Python rule no longer rests on Smart App Control, which is off on this laptop, 2026-11-26; 0.1.0: first version, carried forward from the earlier guides' traps page and checked against today's code, 2026-11-16). Date: 2026-12-30.
 
 Every item that names a file was checked against that file on 2026-11-16 (moving her folder, the Playwright import line and git's checks on 2026-11-26; the microphone item was rewritten on 2026-12-23), and the file is named in backticks at the end of the item. Items marked habit or browser behaviour name no project file and are carried forward as practice. Values that live in `settings.py` are owned by page 20 and are named here, not repeated.
 
 ### The laptop and her Pythons
 
 - **Never run `taskkill /im python.exe`.** It ends every Python program on the laptop, not only hers: other tools, a test run, her voice server. End one process by its number instead, with its children, the way her own off switch does (`taskkill /F /T /PID <number>`). `services\processes.py` (`kill_tree`)
-- **Never run `pip install --upgrade` in her voice Python or her face Python.** Her voice Python (`.venv-voice`, named by `OMNIVOICE_PYTHON`) and the face Python (named by `FACE_LIVE_PYTHON`, in the face tool's own folder) hold package versions that work together. A newer build can break them, and then she goes silent or loses her face. The same holds for any other voice or face Python built by hand. The weekly patch check upgrades only the main server's Python, so it does not touch them. `settings.py`, `services\patch_python.py`
+- **Never run `pip install --upgrade` in her voice Python or her face Python.** Her voice Python (`.venv-voice`, named by `OMNIVOICE_PYTHON`) and the face Python (named by `FACE_LIVE_PYTHON`, in the face tool's own folder) hold package versions that work together. A newer build can break them, and then she goes silent or loses her face. The same holds for any other voice or face Python built by hand. The weekly patch check only looks (in a copy made by Setup it also upgrades, but only Node.js and the main server's Python), so it does not touch them. `settings.py`, `services\patch_python.py`
 
 ### Moving her folder
 
@@ -65,7 +65,7 @@ Every item that names a file was checked against that file on 2026-11-16 (moving
 
 ### Line endings and the byte-order mark
 
-- **Line endings are set per file, not per project.** Read a file's endings off the file before writing it: `git ls-files --eol <file>`. The `w/` column is what is on disk now, and that is what a scripted write must keep. `.gitattributes` fixes endings only for `.bat` files. `.gitattributes`
+- **Line endings are set per file, not per project.** Read a file's endings off the file before writing it: `git ls-files --eol <file>`. The `w/` column is what is on disk now, and that is what a scripted write must keep. `.gitattributes` fixes endings only for `.bat` files (Windows ones) and the git hooks in `scripts/githooks` (Unix ones). `.gitattributes`
 - **Write with `newline=''`.** Open the file with `newline=''` for both reading and writing, so Python does not convert the endings. (habit, no project file)
 - **Keep the byte-order mark on `bridge.mjs`.** The WhatsApp bridge file starts with a byte-order mark and has Windows line endings; a rewrite must keep both. `whatsapp-baileys\bridge.mjs`
 - **Check the byte count rises after a scripted insert.** A file that shrinks after an insert had its line endings converted. A byte count that moves the wrong way is a failed write, not a small one. (habit, no project file)
@@ -85,6 +85,7 @@ Why: a half-applied or doubled edit, or a converted file, is caught before it re
 ### The checks git runs
 
 - **A commit can be refused by a file you did not touch.** Before a commit the hook runs the document check over the documents on disk, and `ruff` over the Python files in the commit. A staged file that differs from its copy on disk is judged by the copy on disk. Git runs this hook for a plain commit only, not for a merge, cherry-pick, rebase or revert. `scripts\python\git_hook_checks.py`, `scripts\python\check_docs.py`
+- **A clone has no hooks.** Write them with `.venv\Scripts\python.exe scripts\python\git_hook_checks.py install`. When git is set to take its hooks from another folder, it writes nothing, says which folder that is and ends with code 1, because hooks in `.git\hooks` would never run. `scripts\python\git_hook_checks.py`
 - **A push is checked too.** The hook lets only `main` go, only to the exact GitHub address (web, with or without `.git`, or SSH) of the private repository, whose name the script builds by adding `-private` to the name written in it, and only when the document check and the secret scan are clean. `scripts\python\git_hook_checks.py`
 ### Checking a change from a browser Claude drives
 

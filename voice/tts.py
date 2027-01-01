@@ -3,8 +3,8 @@
 Two engines, picked by settings.VOICE_ENGINE. "omni" is her own voice, made on this PC by the local OmniVoice speech
 server (services/personal_voice.py starts it); before a chunk goes to it, every word in settings.VOICE_SPEAK_AS is swapped for the
 spelling that makes OmniVoice say it right, and the text on screen is not touched. "elevenlabs" is the ElevenLabs service: its key
-(and, if set, the voice and model) come from config.json through config_loader, the key is never printed and goes nowhere
-but the ElevenLabs request header, and with no key found the assistant stays silent and says why in the log, once.
+comes from the Windows key store only (and, if set, the voice and model from config.json), both through config_loader; the key is
+never printed and goes nowhere but the ElevenLabs request header, and with no key found the assistant stays silent and says why in the log, once.
 The same VOICE_SPEAK_AS swaps are made before a chunk goes to ElevenLabs.
 """
 
@@ -57,15 +57,15 @@ def _first(cfg, names, needles):
 
 
 def eleven_settings():
-    """(key, voice id, model id) for ElevenLabs. The key is "" when config.json has none. With an agent_id (and branch_id) and no
+    """(key, voice id, model id) for ElevenLabs. The key is "" when the key store has none. With an agent_id (and branch_id) and no
     voice of its own, the voice is the one the agent is set to speak with (looked up once, see agent_voice)."""
     global _eleven
     if _eleven is None:
         cfg = dict(load_config())
-        for name, value in list(cfg.items()):  # a nested block such as "elevenlabs": {"api_key": ..., "voice_id": ...}
+        key = str(cfg.get("elevenlabs_api_key") or "")  # the key store's, taken before the file's blocks are read
+        for name, value in list(cfg.items()):  # a nested block such as "elevenlabs": {"voice_id": ..., "model": ...}
             if "eleven" in name.lower() and isinstance(value, dict):
                 cfg.update({f"elevenlabs_{k}": v for k, v in value.items()})
-        key = _first(cfg, ("elevenlabs_api_key", "ELEVENLABS_API_KEY", "elevenlabs_key"), ("eleven", "key"))
         voice = _first(cfg, ("elevenlabs_voice_id", "elevenlabs_voice"), ("eleven", "voice")) or ELEVEN_DEFAULT_VOICE
         model = _first(cfg, ("elevenlabs_model_id", "elevenlabs_model"), ("eleven", "model")) or ELEVEN_DEFAULT_MODEL
         own_voice = _first(cfg, ("elevenlabs_voice_id", "elevenlabs_voice"), ("eleven", "voice"))
@@ -73,7 +73,7 @@ def eleven_settings():
         branch = _first(cfg, ("branch_id", "elevenlabs_branch_id"), ("branch", "id"))
         _eleven = (key, voice, model, agent if not own_voice else "", branch)
         if not key:
-            print("  Voice: no ElevenLabs key found in config.json - " + ("no backup for the own voice" if settings.VOICE_ENGINE == "omni" else "replies will be silent"), flush=True)
+            print("  Voice: no ElevenLabs key in the Windows key store -" + ("no backup for the own voice" if settings.VOICE_ENGINE == "omni" else "replies will be silent"), flush=True)
         else:
             print(f"  Voice: ElevenLabs ready (model {model})", flush=True)
     return _eleven[:3]

@@ -14,6 +14,7 @@ read again and again.
 """
 
 import re
+import unicodedata
 from functools import lru_cache
 
 
@@ -31,7 +32,7 @@ def without_action_marks(text):
     # The list is read at each call, so an action added to it is cleaned as well.
     from actions import execute  # noqa: PLC0415
 
-    return _mark_pattern(frozenset(execute.ALLOWED_ACTIONS)).sub("[", text)
+    return _as_read(_mark_pattern(frozenset(execute.ALLOWED_ACTIONS)), "[", text)
 
 
 def without_equals_runs(text):
@@ -39,4 +40,16 @@ def without_equals_runs(text):
 
     Such a run opens and closes what she is given as data. One "=" stays behind, so the two halves
     of a mark that was cut in two by it are never joined."""
-    return re.sub(r"={3,}", "=", text)
+    return _as_read(_EQUALS_RUN, "=", text)
+
+
+_EQUALS_RUN = re.compile(r"={3,}")
+
+
+def _as_read(pattern, new, text):
+    """Replace in the text as it is read, without its invisible (format) characters.
+
+    A text with nothing to replace comes back untouched, so joined emoji stay joined."""
+    shown = "".join(c for c in text if unicodedata.category(c) != "Cf")
+    cleaned = pattern.sub(new, shown)
+    return text if cleaned == shown else cleaned

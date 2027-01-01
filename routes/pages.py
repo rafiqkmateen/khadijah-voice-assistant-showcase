@@ -44,8 +44,8 @@ def head_icon():
     """The head picture when the tab and app window show it, else None (The City's own robot).
 
     R-INS-88, as the desktop icons read it: data\\app_icon.txt holding "robot" keeps the robot,
-    anything else is the head. A Setup puts the head at the top of the install; a source tree has
-    none, so it keeps the robot.
+    anything else is the head. A Setup puts the head at the top of the install; Git holds none there, so a fresh
+    source tree keeps the robot.
     """
     try:
         with open(os.path.join(DATA_DIR, "app_icon.txt"), encoding="utf-8-sig") as f:

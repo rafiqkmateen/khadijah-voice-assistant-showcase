@@ -8,12 +8,12 @@ function localSourceLabels(sources) {
     const saved = ((typeof globalThis !== 'undefined' && globalThis.PAGE_WORDS) || {}).local_source_labels;
     const pairs = saved && typeof saved === 'object' ? Object.entries(saved).filter(([, v]) => typeof v === 'string' && v.trim()) : [];
     if (pairs.length) return pairs.map(([k, v]) => [k, v.trim()]);
-    return Object.keys(sources || {}).map(k => [k, k === 'first_paper' ? 'Local news' : (k.charAt(0).toUpperCase() + k.slice(1)).replace(/_/g, ' ')]);
+    return Object.keys(sources || {}).map(k => [k, k === 'el_bolivarense' ? 'Local news' : (k.charAt(0).toUpperCase() + k.slice(1)).replace(/_/g, ' ')]);
 }
 
 // The dollar's recent trend, drawn as a line instead of spelled out in block characters. The old
 // version was a string of ▁▂▃▄▅▆▇█ built on the server: whenever most days sat near the top of the
-// range -- six days of a barely-moving rate, say -- it came out as a solid white smear rather than a
+// range -- six days of a barely-moving peso, say -- it came out as a solid white smear rather than a
 // chart (the owner, 23-OCT-26: "what is that white stuff"). The server already sends the raw daily rates
 // as rate_history, so the card draws them itself and the oldest and newest rate sit either side of
 // the line, which is what makes it readable at a glance rather than a shape with no numbers on it.
@@ -32,14 +32,14 @@ function fxSparkline(history) {
 
     const first = rates[0];
     const last = rates[rates.length - 1];
-    // The movement is worked out from the same rounded numbers the row shows, so the amount and the percent never disagree.
+    // The movement is worked out from the same rounded numbers the row shows, so the pesos and the percent never disagree.
     const shownFirst = Math.round(first);
     const shownLast = Math.round(last);
     const move = shownLast - shownFirst;
     const pct = shownFirst ? (Math.abs(move) / shownFirst) * 100 : 0;
     const size = pct < 1 ? 'less than 1%' : `about ${Math.round(pct)}%`;
-    const units = Math.abs(move) === 1 ? 'unit' : 'units';
-    const verdict = move === 0 ? 'no change' : `${move > 0 ? 'up' : 'down'} ${Math.abs(move).toLocaleString()} ${units}, ${size}`;
+    const pesos = Math.abs(move) === 1 ? 'peso' : 'pesos';
+    const verdict = move === 0 ? 'no change' : `${move > 0 ? 'up' : 'down'} ${Math.abs(move).toLocaleString()} ${pesos}, ${size}`;
     const svg = svgEl('svg');
     svg.setAttribute('viewBox', `0 0 ${FX_SPARK_W} ${FX_SPARK_H}`);
     svg.setAttribute('width', FX_SPARK_W);
@@ -49,7 +49,7 @@ function fxSparkline(history) {
     svg.setAttribute(
         'aria-label',
         `The dollar over ${rates.length} days: ${verdict}, ` +
-            `${shownFirst.toLocaleString()} to ${shownLast.toLocaleString()} units`
+            `${shownFirst.toLocaleString()} to ${shownLast.toLocaleString()} pesos`
     );
 
     const line = svgEl('polyline');
@@ -65,7 +65,7 @@ function fxSparkline(history) {
     svg.append(dot);
 
     const row = el('div', 'fx-spark-row');
-    // Words on every part, so the row reads "Past 14 days 3,221 [line] now 3,316 up 95 units, about 3%" and not
+    // Words on every part, so the row reads "Past 14 days 3,221 [line] now 3,316 up 95 pesos, about 3%" and not
     // two bare numbers and a count (the owner, 17-NOV-26: "it doesn't make sense").
     row.append(el('span', 'fx-spark-end', `Past ${rates.length} days ${Math.round(first).toLocaleString()}`));
     row.append(svg);
@@ -74,18 +74,34 @@ function fxSparkline(history) {
     return row;
 }
 
-async function openLocalNews() {
-    const tk = openPanel(nodeTitle('local-news'), 'Gathering news and exchange rates...', 'local-news');
+// The credit the travel guide's licence asks for, under the list made of it (R-CTG-26).
+function activitiesCredit(credit) {
+    const line = el('div', 'card-bullets-credit');
+    const link = (words, url) => {
+        const a = el('a', '', words);
+        a.href = url;
+        a.target = '_blank';
+        a.rel = 'noopener noreferrer';
+        return a;
+    };
+    line.append('From ', link('Wikivoyage', credit.page_url), ' and its contributors, shortened. Licence: ');
+    line.append(link(credit.license, credit.license_url));
+    return line;
+}
+
+async function openCartagena() {
+    const tk = openPanel(nodeTitle('cartagena-digest'), 'Gathering news and COP rates...', 'cartagena-digest');
     try {
-        const d = await getJSON('/digest/local');
+        const d = await getJSON('/digest/cartagena');
         if (!d.ok) return noteCard(tk, d.note || 'Digest unavailable.');
         const box = el('section', 'card-team');
+        box.dataset.asWritten = ''; // headlines: not renamed
         if (d.weather) {
             const w = d.weather;
             const parts = [w.temp, w.condition, w.humidity && 'humidity ' + w.humidity, w.precip && 'precipitation ' + w.precip];
             box.append(el('div', 'card-txt', 'Weather: ' + parts.filter(Boolean).join(', '))); // what the service left out is not named
         }
-        const rate = d.bullets.find(b => /\bEUR\b/.test(b)) || d.bullets.find(b => /\b1 [A-Z]{3} = [\d.,]+ [A-Z]{3}\b/.test(b)); // any currency
+        const rate = d.bullets.find(b => /\bCOP\b/.test(b)) || d.bullets.find(b => /\b1 [A-Z]{3} = [\d.,]+ [A-Z]{3}\b/.test(b)); // any currency
         if (rate) box.append(el('div', 'card-txt', rate));
         const spark = fxSparkline(d.rate_history);
         if (spark) box.append(spark);
@@ -104,6 +120,9 @@ async function openLocalNews() {
             if (items && items.length) bulletSection(box, label, items.slice(0, 5));
         });
         if (d.activities && d.activities.length) bulletSection(box, 'Beyond El Centro', d.activities);
+        else if (d.activities_note) box.append(el('div', 'card-div', 'Beyond El Centro'));
+        if (d.activities_credit) box.append(activitiesCredit(d.activities_credit));
+        if (d.activities_note) box.append(el('div', 'card-txt', d.activities_note)); // why the list is empty, or an older one
         showCard(tk, box);
     } catch (e) {
         noteCard(tk, 'Digest unavailable.');

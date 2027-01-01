@@ -318,6 +318,26 @@ def _saved_place(cfg):
     return place
 
 
+def _with_ticks(cfg):
+    """Give a copy with no saved list of items the ones its group switches leave on.
+
+    The rule of k2_page.nodes_shown. Without it the page starts with nothing ticked and a Save
+    switches every section off.
+    """
+    on = cfg.get("features")
+    if isinstance(cfg.get("nodes_on"), list) or cfg.get("nodes") is not True:
+        return cfg
+    if not isinstance(on, dict):
+        return cfg
+    import companion_setup  # beside personal_path, as in saved_config
+
+    ticks = [n["id"] for s in SECTIONS for n in s["nodes"]
+             if (on.get(n["group"]) is True or n["group"] == "system")  # Home always shows it
+             and (n["id"] != companion_setup.NODE_ID or companion_setup.installed() is not None)
+             and (not n["id"].endswith("-github") or cfg.get("github_url"))]
+    return dict(cfg, nodes_on=ticks)
+
+
 def saved_sections(cfg):
     """Return the saved ticks and own nodes, per section still offered."""
     node_section = {n["id"]: s["id"] for s in SECTIONS for n in s["nodes"]}
@@ -454,7 +474,7 @@ def saved_progress(folder, key_saved=None):
     if isinstance(saved_ticks, dict):  # saved since 1.0.3; without it (1.0.2) the old guess stays
         tools = {t: saved_ticks.get(t) is True if t in saved_ticks else tools[t]
                  for t in TOOL_IDS}
-    state = {"place": _saved_place(cfg), "sections": saved_sections(cfg),
+    state = {"place": _saved_place(cfg), "sections": saved_sections(_with_ticks(cfg)),
              "own_sections": _saved_own_sections(cfg),
              "tools": tools, "answers": answers,
              "calendar": calendar}

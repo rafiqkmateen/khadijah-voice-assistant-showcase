@@ -5,6 +5,7 @@
 # Usage: python stab.py <src> <offset> <p0> <p1> <x0 y0 x1 y1 region in p0 full px> <out.npy>
 """Find a source's camera path by point tracking."""
 
+import os
 import subprocess
 import sys
 
@@ -12,8 +13,8 @@ import cv2
 import numpy as np
 
 FF = (
-    r"C:\Users\you\AppData\Local\Microsoft\WinGet\Packages"
-    r"\Gyan.FFmpeg_Microsoft.Winget.Source_8wekyb3d8bbwe\ffmpeg-9.0.2-full_build\bin\ffmpeg.exe"
+    os.path.expanduser(r"~\AppData\Local\Microsoft\WinGet\Packages")
+    + r"\Gyan.FFmpeg_Microsoft.Winget.Source_8wekyb3d8bbwe\ffmpeg-9.0.2-full_build\bin\ffmpeg.exe"
 )
 src, off, p0, p1 = sys.argv[1], int(sys.argv[2]), int(sys.argv[3]), int(sys.argv[4])
 X0, Y0, X1, Y1 = [int(v) / 2 for v in sys.argv[5:9]]

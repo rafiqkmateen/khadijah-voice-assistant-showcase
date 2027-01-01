@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Her face in The City's pill (CL-185, R-SCR-82, C69): runs every test the face fix's independent auditor wrote or changed, and writes
 # one results file. Purpose: the one way to run the face fix's tests, for the builder and for the audit.
-# Owner: maintainer. Version 1.1.0, 2026-11-15 (1.1.0: his two screens only, 1707x987 and 3840x1000; 1.0.0: first version), written by the independent auditor before the build. Builders never change it.
+# Owner: the owner. Version 1.1.0, 2026-11-15 (1.1.0: his two screens only, 1707x987 and 3840x1000; 1.0.0: first version), written by the independent auditor before the build. Builders never change it.
 #
 # Usage (Git Bash, from anywhere):
 #   bash scripts/city/hookup/run_face_tests.sh <label> [--port 8404] [--cdp 9591] [--quick]

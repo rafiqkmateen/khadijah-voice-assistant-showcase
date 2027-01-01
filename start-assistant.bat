@@ -14,8 +14,8 @@ if not exist "%PY%" goto no_python
 taskkill /FI "WINDOWTITLE eq Assistant Server*" /F >nul 2>&1
 set "ASSISTANT_SERVER=%~dp0server.py"
 powershell -NoProfile -Command "Get-CimInstance Win32_Process | Where-Object { $_.Name -in 'cmd.exe','py.exe','python.exe' -and $_.CommandLine -and $_.CommandLine.IndexOf($env:ASSISTANT_SERVER,[StringComparison]::OrdinalIgnoreCase) -ge 0 } | ForEach-Object { & taskkill /PID $_.ProcessId /F /T | Out-Null }" >nul 2>&1
-for /f "tokens=5" %%p in ('netstat -ano ^| findstr /C:":8340 " ^| findstr LISTENING') do taskkill /PID %%p /F /T >nul 2>&1
-for /f "tokens=5" %%p in ('netstat -ano ^| findstr /C:":3101 " ^| findstr LISTENING') do taskkill /PID %%p /F /T >nul 2>&1
+set "ASSISTANT_ROOT=%~dp0"
+powershell -NoProfile -Command "Get-NetTCPConnection -LocalPort 8340,3101 -State Listen -ErrorAction SilentlyContinue | ForEach-Object { $p = Get-CimInstance Win32_Process -Filter ('ProcessId=' + $_.OwningProcess); if (($p.CommandLine -and $p.CommandLine.IndexOf($env:ASSISTANT_ROOT,[StringComparison]::OrdinalIgnoreCase) -ge 0) -or ($p.ExecutablePath -and $p.ExecutablePath.StartsWith($env:ASSISTANT_ROOT,[StringComparison]::OrdinalIgnoreCase))) { & taskkill /PID $p.ProcessId /F /T | Out-Null } }" >nul 2>&1
 
 :: 2. Find Chrome: Program Files, then Program Files (x86), then this user's own install
 set "CHROME="

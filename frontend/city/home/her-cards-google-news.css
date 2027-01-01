@@ -299,18 +299,18 @@
 
 /* A narrow card (a narrow window): the related headlines stack, one under another. */
 @container (max-width: 560px) {
-    .gn-related {
+    :is(#card-panel, #debate-panel) .gn-related {
         grid-template-columns: minmax(0, 1fr);
     }
-    .gn-rel,
-    .gn-rel:first-child,
-    .gn-rel:last-child {
+    :is(#card-panel, #debate-panel) .gn-rel,
+    :is(#card-panel, #debate-panel) .gn-rel:first-child,
+    :is(#card-panel, #debate-panel) .gn-rel:last-child {
         padding: 10px 0;
     }
-    .gn-rel:first-child {
+    :is(#card-panel, #debate-panel) .gn-rel:first-child {
         padding-top: 0;
     }
-    .gn-rel + .gn-rel {
+    :is(#card-panel, #debate-panel) .gn-rel + .gn-rel {
         border-left: 0;
         border-top: 1px solid var(--gn-line);
     }

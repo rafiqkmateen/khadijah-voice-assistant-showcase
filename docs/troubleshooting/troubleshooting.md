@@ -1,7 +1,7 @@
 # Problems and fixes
 
 Purpose: help you fix a problem with your assistant, starting from what you see.
-Owner: the owner. Version 0.42.14. Date: 2026-12-27.
+Owner: the owner. Version 0.46.2. Date: 2027-01-01.
 
 Every problem below has the same four parts: **What you see**, **Why it happens**, **What to do**, and **How you know it worked**. The commands are for your own terminal. They work from any folder. Your assistant's page is The City, at `http://localhost:8340` (the address takes you to `/city/home/`).
 
@@ -20,7 +20,7 @@ Builder detail, such as file names and tests, is in the Developer Guide.
 | Your assistant's name stays over the city and the menu never comes in | "Your assistant's name stays over the city and the menu never comes in" |
 | Pictures or the Home video are missing, or your assistant's face circle shows the turning globe | "Pictures or the Home video are missing" |
 | A button does nothing | "A button does nothing" |
-| The Local LLM node says a source could not be read | "The Local LLM node says a source could not be read" |
+| The LLM card says a source could not be read | "The LLM card says a source could not be read" |
 | A cinema card says a check is already running | "In Theaters or Coming Soon says a check is already running" |
 | Restart does nothing | "Restart does nothing" |
 | Your assistant says "I'm afraid I had nothing to say" | "Your assistant says it had nothing to say" |
@@ -49,7 +49,10 @@ Builder detail, such as file names and tests, is in the Developer Guide.
 | No morning brief came | "No morning brief came" |
 | Cards say the hidden browser could not be started, also after a restart | "Cards cannot use the hidden browser" |
 | The Storage cleaner will not clean | "The Storage cleaner will not clean" |
+| The Storage card says a clean could not all be added to the record, or the record could not be read | "The record of what was cleaned could not be saved or read" |
 | Flush System Resources closed nothing | "Flush System Resources closed nothing" |
+| Ask on the Flush System Resources card gives no answer | "Ask gives no answer" |
+| Brief me on a calendar event gives no text | "Brief me gives no text" |
 | Restart Claude did not open Claude again | "Restart Claude did not open Claude again" |
 | The Reverse Engineer cannot find my program | "The Reverse Engineer cannot find my program" |
 | The Network Doctor card says not installed, blocked, not measured or too soon | "The Network Doctor card says it is not installed, blocked, not measured or too soon" |
@@ -59,7 +62,6 @@ Builder detail, such as file names and tests, is in the Developer Guide.
 | A security patch check could not finish, or your assistant could not install a fix | "A security patch check could not finish, or your assistant says it could not install a fix" |
 | Your assistant asks which screen and then does not look | "Your assistant asks which screen and then does not look" |
 | Your assistant's pill says OFFLINE and nobody pressed STOP | "Your assistant stopped by itself" |
-| The backup says a file could not be read | "The backup says a file could not be read" |
 | The cleaner does not offer the Resolve cache | "The Storage cleaner will not clean" |
 | The DRS Companion card says it could not start, or Setup did not set it up | "DRS Companion will not open" |
 | A mission import leaves a photo behind | "A mission import leaves a photo behind" |
@@ -109,7 +111,7 @@ cd <your assistant's folder>; py -3.14 -m venv .venv; .venv\Scripts\python.exe -
 
 **What you see.** A bookmark of your assistant's, such as `http://localhost:8340/static/index.html`, shows "Not Found".
 
-**Why it happens.** Your assistant's old home page was removed on 2026-11-19. Every address that starts with `/static/` now answers Not Found. The City is your assistant only page.
+**Why it happens.** Your assistant's old home page was removed on 2026-11-19. Every address that starts with `/static/` now answers Not Found. The City is your assistant's only page.
 
 **What to do.**
 1. Open `http://localhost:8340/` and make a new bookmark of it.
@@ -120,7 +122,7 @@ cd <your assistant's folder>; py -3.14 -m venv .venv; .venv\Scripts\python.exe -
 
 **What you see.** When you start your assistant, a small box says: "Chrome has updated since it was started. Close all Chrome windows and restart it, or your assistant may open as a blank page." The server log may say the same, with two times in it. Or your assistant's page opens blank, with the tab titled "Untitled".
 
-**Why it happens.** Chrome updates itself in the background. A Chrome window that was already open before the update can no longer draw new pages. Your assistant's start script checks for this. It only warns you. It never closes Chrome for you.
+**Why it happens.** Chrome updates itself in the background. A Chrome window that was already open before the update can no longer draw new pages. Your assistant's start script checks for this, unless you picked another browser at Setup. It only warns you. It never closes Chrome for you.
 
 **What to do.**
 1. Save anything you need in Chrome.
@@ -174,11 +176,11 @@ cd <your assistant's folder>; git checkout start-assistant.bat
 
 **What you see.** The City opens with your assistant's name, "your assistant", over the city, and it stays there. The menu, your assistant's pill, the message bar and the STOP and RESTART buttons never come in.
 
-**Why it happens.** The City holds its opening title until your assistant's server says it is ready. It asks `http://localhost:8340/api/ready` every 0.7 seconds. If the server answers but never says it is ready, the title stays. The server needs one page file, `frontend\city\home\parts\graph-nodes.js`, to be there, and its graph routes (`routes\graph.py`) to load. If the server cannot be reached at all, the page stops waiting after three tries and shows everything anyway.
+**Why it happens.** The City holds its opening title until your assistant's server says it is ready. It asks `http://localhost:8340/api/ready` every 0.7 seconds. If the server answers but never says it is ready, the title stays. The server needs one page file, `frontend\city\home\parts\graph-nodes.js`, to be there. If the server cannot be reached at all, the page stops waiting after three tries and shows everything anyway. A broken `routes\graph.py` is a different fault: the server then does not start at all.
 
 **What to do.**
 1. Click anywhere on the page or press any key. That ends the title at once and everything comes in.
-2. Open `http://localhost:8340/api/ready`. If it says `graph files not available`, restore the page file (and, if the server log shows an import error from `routes\graph.py`, tell the builder):
+2. Open `http://localhost:8340/api/ready`. If nothing answers there, the server is not running: read the server log, and tell the builder if it names `routes\graph.py`. If it says `graph files not available`, restore the page file:
 
 ```powershell
 cd <your assistant's folder>; git checkout frontend\city\home\parts\graph-nodes.js
@@ -199,7 +201,7 @@ A place set to **Plain** stays plain dark on purpose. A picked backdrop waits, a
 
 **How you know it worked.** After a reload with Ctrl+F5 your own pictures or videos play behind each place.
 
-### The Local LLM node says a source could not be read
+### The LLM card says a source could not be read
 
 **What you see.** You press **Check for new items** and one source shows "Could not be read right now" or "The answer was not a feed". The other sources still show.
 
@@ -255,7 +257,7 @@ A place set to **Plain** stays plain dark on purpose. A picked backdrop waits, a
 
 **What you see.** A web search starts with "Tavily was unavailable, so I'm using DuckDuckGo" and a browser window opens.
 
-**Why it happens.** Your assistant first search service could not be used. It has no key, the hourly limit of 30 was reached, or the call failed. Your assistant says this once a session. At the monthly limit of 900 your assistant says so once and uses DuckDuckGo until next month.
+**Why it happens.** Your assistant's first search service could not be used. It has no key, the hourly limit of 30 was reached, or the call failed. Your assistant says this once a session. At the monthly limit of 900 your assistant says so once and uses DuckDuckGo until next month.
 
 **What to do.** DuckDuckGo is the spare. It needs its own browser, which Setup downloads. If Setup said it could not be downloaded, the cause is usually not your internet: the download tool tries the IPv6 address first, and on a network where IPv6 does not work it gives up after 5 seconds, while the same file downloads normally in Windows. Setup already retries with IPv4 only, and the assistant's patch check does the same, so running Setup again will not change anything. Web search still works without this browser as long as a Tavily key is saved, so you can leave it. If you want Tavily, save its key:
 
@@ -293,14 +295,14 @@ cd <your assistant's folder>; .venv\Scripts\python.exe scripts\python\set_key.py
 
 ### Your assistant's mouth does not move
 
-**What you see.** Your assistant speaks, but its face in the pill's face circle only plays its recorded clip. The server log says "Face: this reply plays the loop" and gives a reason.
+**What you see.** Your assistant speaks, but its face in the pill's face circle only plays its recorded clip. With the live face on, the server log says "Face: this reply plays the loop" and gives a reason. With it off, the log says nothing about it.
 
 **Why it happens.** The live face is off, not ready, or paused. It is off by choice for now.
 
-**What to do.** Read the reason in the server log.
-- *Switched off:* see **Settings you can change**.
-- *Not ready:* wait a minute.
-- *Paused:* it comes back by itself, after one to five minutes.
+**What to do.** Look for that line in the server log.
+- *No such line:* most often the live face is switched off, or its software is not on this computer. See **Settings you can change**.
+- *"not ready":* wait a minute.
+- *"switched off for a while":* it is paused, and comes back by itself after one to five minutes.
 
 **How you know it worked.** Your assistant's mouth moves to its words.
 
@@ -312,10 +314,10 @@ cd <your assistant's folder>; .venv\Scripts\python.exe scripts\python\set_key.py
 - Windows may have the master switch off: Settings, Privacy, Microphone, "Let desktop apps access your microphone". It is one switch for every desktop app (Chrome, OBS and the rest), so check it first. After a refusal your assistant's page turns the microphone off by itself and does not retry.
 - Chrome may have blocked the microphone for the page.
 - The listening model may still be loading. It is about 460 MB and downloads the first time.
-- Listening may be turned off with `"mic_whisper": false`. She then says that listening is switched off in her settings file.
+- Listening may be turned off with `"mic_whisper": false`. Your assistant then says that listening is switched off in its settings file.
 - A clip longer than 8 MB, or a wait longer than 45 seconds, is refused.
 
-**What to do.** Turn the Windows switch on if it is off. Allow the microphone for `localhost` in Chrome. Wait for the model the first time. Remove `"mic_whisper": false` to turn it back on. The file `data\activation-heard.txt` shows what your assistant heard.
+**What to do.** Turn the Windows switch on if it is off. Allow the microphone for `localhost` in Chrome. Wait for the model the first time. Remove `"mic_whisper": false` to turn it back on. To see what your assistant heard, read the `Heard:` lines in the server log. The file `data\activation-heard.txt` keeps only the wake phrases it heard.
 
 **How you know it worked.** You press Space, say "hey" and your assistant's name, and it answers.
 
@@ -368,7 +370,7 @@ cd <your assistant's folder>; .venv\Scripts\python.exe scripts\python\set_key.py
 **Why it happens.**
 - Your tasks are one file, `Tasks.md`, in the folder named by `obsidian_inbox_path` in `data\config.json`. Here that is `<your assistant's folder>\user-tasks`. If the setting is empty your assistant can neither read nor change tasks: the card answers "Could not ..." with no line in the log, and a spoken task command says "Tasks are switched off, sir."
 - If Windows will not let your assistant write the file (it is marked read-only, or its folder cannot be written to), the change fails. The server log has a line "Tasks file error:" with the error's name. A file your assistant cannot read is logged once as "reading Tasks.md failed" with the error's name.
-- The card shows a copy of the list that your assistant sent when the page connected or after it last reply. If you changed `Tasks.md` yourself since, the task on the card may no longer be in the file, and a tick, change or delete is refused.
+- The card shows a copy of the list that your assistant sent when the page connected or after its last reply. If you changed `Tasks.md` yourself since, the task on the card may no longer be in the file, and a tick, change or delete is refused.
 - Only a line that starts with `- [ ]` is an open task. A finished task is `- [x]`. A line written another way, such as `* [ ]` or `-[ ]`, is not seen.
 
 **What to do.**
@@ -381,7 +383,7 @@ cd <your assistant's folder>; .venv\Scripts\python.exe scripts\python\set_key.py
 
 ## If your problem is not here
 
-This page covers the problems seen so far, not every part. These parts have no entry of their own: the Great Debate, your GitHub link, and the IBKR Tracker link, Stock Portfolio Status and the Claude Usage card (see the end of the Webull entry). For any problem not on this page, note the time and read `logs\assistant_server.log` around it.
+This page covers the problems seen so far, not every part. These parts have no entry of their own: the Great Debate, your GitHub link, and the IBKR Tracker card, Stock Portfolio Status and the Claude Usage card (see the end of the Webull entry). For any problem not on this page, note the time and read `logs\assistant_server.log` around it.
 
 ## Spoken commands
 
@@ -403,14 +405,14 @@ This page covers the problems seen so far, not every part. These parts have no e
 
 ### Your assistant's health page says WhatsApp is waiting or down
 
-**What you see.** The City itself does not show the bridge's state. Your assistant's health page, `http://localhost:8340/api/health`, has a part for the WhatsApp bridge. It says "waiting" ("The bridge is up and waiting for WhatsApp (pairing or reconnecting)." or "The bridge is starting.") or "down" ("The bridge is not running." or "The bridge process is running but not answering."). With WhatsApp off it says "Turned off in settings."
+**What you see.** The City itself does not show the bridge's state. Your assistant's health page, `http://localhost:8340/api/health`, has a part for the WhatsApp bridge. It says "waiting" ("Scan the code on your phone.", "The bridge is up and waiting for WhatsApp (pairing or reconnecting)." or "The bridge is starting.") or "down" ("The bridge is not running." or "The bridge process is running but not answering."). With WhatsApp off it says "Turned off in settings."
 
 **Why it happens.** "Turned off" means `whatsapp_enabled` is not `true` in `data\config.json`. "Waiting" means the bridge is running but no phone is paired, or it is reconnecting. "Down" means the bridge is not running. It also says "down" if the `whatsapp-baileys\node_modules` folder is missing. WhatsApp can also log a device out on its own. The bridge does not restart after that, because you must pair again. The earlier assistant was logged out twice on 2026-11-02, and the cause is not known.
 
 **What to do.**
 1. If it says "Turned off in settings.", set `"whatsapp_enabled": true` in `data\config.json` and restart your assistant.
-2. If it says "waiting" and no phone is paired, or the app was logged out, pair again. Restart your assistant. As it starts, it checks the link and opens its code page in a new Chrome tab when it needs scanning. If WhatsApp has logged the old link out, or the link is damaged, your assistant first sets its folder aside; it never deletes it. Scan the code in WhatsApp under Linked devices. If no tab opens within about a minute, open `http://localhost:8340/wa/pair`. See **WhatsApp** in the guide.
-3. If it says "down" with WhatsApp on, look in the server log for the lines that start with `[WhatsApp]`.
+2. If it says "waiting" and no phone is paired, or the app was logged out, pair again. Restart your assistant. As it starts, it checks the link and opens its code page in your browser when it needs scanning. If WhatsApp has logged the old link out, or the link is damaged, your assistant first sets its folder aside; it never deletes it. Scan the code in WhatsApp under Linked devices. If no tab opens within about a minute, open `http://localhost:8340/wa/pair`. See **WhatsApp** in the guide.
+3. If it says "down" with WhatsApp on, look in the server log for lines with `WhatsApp` in them. Most carry the tag `[WhatsApp]`, but the ones that say why the bridge did not start ("WhatsApp enabled but not installed" or "WhatsApp bridge not started") do not.
 4. Keep only one assistant paired to your WhatsApp at a time.
 
 **How you know it worked.** The WhatsApp part of the health page says "Connected to WhatsApp."
@@ -430,13 +432,13 @@ This page covers the problems seen so far, not every part. These parts have no e
 | `Bridge returned error 504:` | The bridge waited 20 seconds and gave up. The reply may still arrive. |
 | `Bridge returned error 403:` with nothing after it | An old bridge from an earlier start still holds port 3101. It knows only the old start's secret, so it turns your assistant away. |
 | `WhatsApp send failed (ConnectError); repeats of this error are not logged` | The bridge is not running, so nothing answered. The line is written only the first time in each run. Later failures of the same kind leave no line. |
-| `Rejected outbound send to '...': not an active conversation this session.` | Your assistant replies only to the last 20 chats that wrote to it since it started. This chat is from before your assistant last restart, or it dropped off that list. |
+| `Rejected outbound send to '...': not an active conversation this session.` | Your assistant replies only to the last 20 chats that wrote to it since it started. This chat is from before your assistant's last restart, or it dropped off that list. |
 
 **What to do.**
 1. For "not connected", check your assistant's health page. See **Your assistant's health page says WhatsApp is waiting or down**.
-2. For error 403, close your assistant and start it again with `start-assistant.bat`. The start script ends whatever holds port 3101, and a new bridge starts with the new secret.
+2. For error 403, close your assistant and start it again with `start-assistant.bat`. The start script ends an old bridge of this same assistant, and a new one starts with the new secret. If the error stays, another program or another copy of the assistant holds port 3101: close that one first.
 3. For "WhatsApp send failed", restart your assistant. If it comes back, read the lines above it in the log.
-4. For error 504, look in WhatsApp on your phone first. If the message is not there, send it again. Your assistant will not send it twice.
+4. For error 504, look in WhatsApp on your phone first. If the message is not there, send the same words again within 10 minutes: your assistant then knows it is the same reply and does not send it twice. After 10 minutes a resend goes out as a new message.
 5. For "not an active conversation", wait until that person writes again. Then you can reply.
 
 **How you know it worked.** The reply leaves the box, and the log says `Reply delivered successfully`.
@@ -460,13 +462,13 @@ Not tried yet: what the card says offline.
 
 ### The local news card is empty or says local news is unavailable
 
-**What you see.** The card says "Local news is unavailable right now." or "Nothing could be read right now; try again in a few minutes.", or a part of it is missing: a newspaper says it "could not be read right now", or there is no weather or no exchange rate. A card that is not set up says what is missing, such as "The local news card is not set up: no city is saved."
+**What you see.** The card says "Digest unavailable." or "No data sources reachable right now." (in a copy made by Setup, "Local news is unavailable right now." or "Nothing could be read right now; try again in a few minutes."). Or a part of it is missing: a newspaper's headlines (a copy made by Setup says the newspaper "could not be read right now"), the weather or the exchange rate. In a copy made by Setup, a card that is not set up says what is missing, such as "The local news card is not set up: no city is saved."
 
-**Why it happens.** The card reads several free outside sources, and each can fail on its own: the weather, the Google News headlines for your city, the exchange rate you chose and up to three newspapers. A newspaper with a feed is read from it; one without is read in your assistant's hidden Chrome window, which opens by itself and can take up to a minute. The short Today list needs your Anthropic key. A part that failed is left out and the rest still shows.
+**Why it happens.** The card reads several free outside sources, and each can fail on its own: the weather, the Google News headlines for your city, the exchange rate you chose and up to three newspapers. A newspaper with a feed is read from it; one without is read in your assistant's hidden Chrome window, which opens by itself and can take up to a minute. A source that failed is left out and the rest still shows. The short Today list is written by an AI: Anthropic's when its key is saved, else the other AI your assistant uses. If that fails, the card shows the exchange rate, festivals and headlines themselves (in a copy made by Setup the Today list needs your Anthropic key, and only that list is left out).
 
 **What to do.**
 1. Wait a minute and click **<your city> News** again. The facts are kept 15 minutes.
-2. If the Today list is missing, check the Anthropic key and the internet connection (see **Add, change or remove a key**).
+2. If the Today list only repeats headlines, or is missing, check the key of the AI your assistant uses (in a copy made by Setup, the Anthropic key) and the internet connection (see **Add, change or remove a key**).
 3. If only one newspaper is missing, check that its site opens in your own Chrome, or run Setup again to change it.
 
 **How you know it worked.** The card shows the weather line and the headlines.
@@ -501,9 +503,9 @@ Not tried yet: a real error line, and a game in progress.
 
 ### In Theaters or Coming Soon could not read the cinema's page
 
-**What you see.** In Theaters or Coming Soon says "Could not read this cinema's page just now." or "The cinema's page took too long to read." Either card can also say "The cinema's site is asking for a robot check, so its page cannot be read right now," or "The cinema's site answered with an empty page, so nothing can be read right now."
+**What you see.** In Theaters or Coming Soon says "Could not read the cinema page." or "The cinema page took too long to read.", with the cinema chain's name in place of "cinema" when one is set. Either card can also say "The cinema site is asking for a robot check, so its page cannot be read right now." or "The cinema site answered with an empty page, so nothing can be read right now." A copy made by Setup words these a little differently, such as "Could not read this cinema's page just now."
 
-**Why it happens.** Both cards read the website of the cinema you picked at Setup, in your assistant's hidden Chrome window. A site can be slow, send a blank page, or show its own robot check, which lets your assistant's window through at some times and not at others. Your assistant never tries to get past it: it opens a browser window on your screen and waits up to 5 minutes for you to click the check. A page that gives no showtimes in a form your assistant can read by itself needs an Anthropic key, and the card says so.
+**Why it happens.** Both cards read the website of the cinema you picked at Setup, in your assistant's hidden Chrome window. A site can be slow, send a blank page, or show its own robot check, which lets your assistant's window through at some times and not at others. Your assistant never tries to get past it: it opens a browser window on your screen and waits up to 5 minutes for you to click the check. In a copy made by Setup, a page that gives no showtimes in a form your assistant can read by itself needs an Anthropic key, and the card says so.
 
 **What to do.**
 1. Wait a minute and click **Coming Soon** again. It can take up to two minutes.
@@ -559,13 +561,13 @@ Not tried yet: seeing either message on the page.
 
 **How you know it worked.** The card is titled "Portfolio Check (Webull Main)" and shows your balances.
 
-IBKR Tracker is a plain link to Interactive Brokers' Client Portal and reads nothing. Stock Portfolio Status uses the Webull keys, like Webull Main and Webull Crypto, and says that IBKR is not included. Neither needs a sign-in. Claude Usage counts your assistant's own calls on this computer, and reads your plan's numbers from Claude's own usage page in a hidden browser, which must be signed in to Claude. When it is not, the card keeps its last saved numbers, or says there is no usage data yet. Not tried yet: a failure of the Webull keys on this laptop. An entry for each is written when it has been seen.
+IBKR Tracker reads a summary of your IBKR account through Claude's website in a hidden browser, which must be signed in to Claude. Stock Portfolio Status uses the Webull keys, like Webull Main and Webull Crypto, and includes IBKR the same way. In a copy made by Setup IBKR is not read, and Stock Portfolio Status says it is not included. Claude Usage counts your assistant's own calls on this computer, and reads your plan's numbers from Claude's own usage page in a hidden browser, which must be signed in to Claude. When it is not, the card keeps its last saved numbers, or says there is no usage data yet. Not tried yet: a failure of the Webull keys on this laptop. An entry for each is written when it has been seen.
 
 ### No morning brief came
 
 **What you see.** It is past 0700 and no WhatsApp message with your day arrived.
 
-**Why it happens.** Your assistant sends it once a day, at 0700 or when it starts before 1100. It is skipped for the whole day if your assistant was not running before 1100, if WhatsApp was off or not paired when the time came (the day then counts as tried), or if the place to send to is not set. A send that fails is tried again every minute, up to 15 times.
+**Why it happens.** Your assistant sends it once a day, at 0700 or when it starts before 1100. It is skipped for the whole day if your assistant was not running before 1100, if WhatsApp was switched off when the time came (the day then counts as tried), or if the place to send to is not set. If WhatsApp is not paired, or the message surely did not go, your assistant tries again every minute, up to 15 times, and only then counts the day as tried.
 
 **What to do.**
 1. Check that `http://localhost:8340/api/health` says "Connected to WhatsApp." See **Your assistant's health page says WhatsApp is waiting or down**.
@@ -600,6 +602,18 @@ Not tried yet: this with a real Chrome of another program (tests cover it with a
 2. If the card says the preview is out of date, scan again and clean from the new list.
 
 **How you know it worked.** The scan shows the item, and after you press the delete button the card reports the space freed.
+
+### The record of what was cleaned could not be saved or read
+
+**What you see.** After a clean the Storage card says "The clean worked, but it could not all be added to the record." Or **What was cleaned** says "The record could not be read."
+
+**Why it happens.** The record is one small file, `data\cleaner-history.json` in your assistant's folder. Another program had it open, the disk was full, or the file is damaged. The clean itself is not affected.
+
+**What to do.**
+1. Close any program that has the file open, such as an editor, and check that the disk has room.
+2. Clean again when you next need to. If the file was damaged, your assistant then renames it, with `damaged` and the date and time in its name, and starts a new record. It does not delete the old one.
+
+**How you know it worked.** The next clean shows no such line, and **What was cleaned** lists it. What could not be added stays missing: that earlier clean may be listed with only a part of what went, or not at all.
 
 ### DRS Companion will not open
 
@@ -664,6 +678,49 @@ This entry is for you if you chose Adobe Premiere Pro at Setup.
 
 **How you know it worked.** Your assistant says what closed and your free memory before and after.
 
+### Ask gives no answer
+
+**What you see.** You pressed **Ask** beside a program on the Flush System Resources card, and one line shows in place of an answer.
+
+**Why it happens.** The line says which it is:
+- "The AI did not answer. Try again in a minute." The AI was busy, the internet was down, or no answer came within 20 seconds. A wrong key, or an AI account with no credit, shows the same line: if it keeps coming back, check both.
+- "Too many questions this hour. Try again later." You can ask 30 times an hour. A question that got no answer counts too.
+- "No AI is set up." Your assistant has no key for any AI.
+- "That program is not on the current list. Open the card again." The list was made again since this card opened.
+- "Could not reach the server." The page got no answer from your assistant's server.
+- "Ask is not available." The page is newer than the server that is running.
+
+**What to do.**
+1. Did not answer: check that the internet works, wait a minute and press Ask again.
+2. Too many questions: wait. Each question stops counting an hour after you asked it.
+3. No AI: save a key with the steps in **Add, change or remove a key**, then restart your assistant.
+4. Not on the list: close the card and open it again.
+5. Server not reached, or Ask not available: restart your assistant, then open the card again.
+
+**How you know it worked.** Two or three sentences show under the program, then a line that says it is an AI's answer from the name only.
+
+### Brief me gives no text
+
+**What you see.** You pressed **Brief me** on a calendar event, and one line shows in place of the text. Or the event has no Brief me button.
+
+**Why it happens.** The line says which it is:
+- "The AI did not answer. Try again in a minute." The AI was busy, the internet was down, or no answer came within 20 seconds. The event, and the notes and tasks that the card lists, may have been sent all the same. A wrong key, or an AI account with no credit, shows the same line: if it keeps coming back, check both.
+- "Too many questions this hour. Try again later." You can ask 30 times an hour, counted together with **Ask** on the Flush System Resources card. Nothing was sent.
+- "No AI is set up." Your assistant has no key for any AI. Nothing was sent.
+- "That event is no longer on the calendar." It was deleted meanwhile, on your phone for example.
+- "Google Calendar could not be reached.", or another line about Google or the calendar. The event could not be read, so nothing was sent to the AI.
+- "The brief did not come back. Try again." The page got no answer from your assistant's server within a minute.
+- No button: the event can only be read. The list of its day says why.
+
+**What to do.**
+1. Did not answer, or did not come back: check that the internet works, wait a minute, click **Back** and press Brief me again. If it still does not come back, restart your assistant.
+2. Too many questions: wait. Each question stops counting an hour after you asked it.
+3. No AI: save a key with the steps in **Add, change or remove a key**, then restart your assistant.
+4. No longer on the calendar: click **Back**, press **Cancel**, then **Refresh**.
+5. A line about Google or the calendar: read "The calendar is empty or not connected" on this page.
+
+**How you know it worked.** A few sentences show under the event's title, time and place, then "From the saved event. Written by an AI: check the details."
+
 ### Restart Claude did not open Claude again
 
 **What you see.** About a minute after your go, your assistant says Claude did not open again.
@@ -672,7 +729,8 @@ This entry is for you if you chose Adobe Premiere Pro at Setup.
 
 **What to do.**
 1. Open Claude from the Start menu. Every session stays saved; open one again from the sidebar.
-2. Look for the line `Claude restart result` in `logs\assistant_server.log`. It says `back` or `not_back` with the time.
+2. Look for the line `Claude restart result` in `logs\assistant_server.log`. It says `back`, `not_back` (Claude closed but did not open again) or `not_closed` (Claude never closed, so it did not restart), with the time.
+3. If your assistant said that the installed Restart Claude could not be trusted, install that program again. Until then your assistant uses its own copy.
 
 **How you know it worked.** Claude is open and the sessions are in its sidebar.
 
@@ -686,16 +744,16 @@ This entry is for you if you chose Adobe Premiere Pro at Setup.
 1. Type the full path to the file, such as `C:\Users\<you>\Downloads\GHelper.exe`.
 2. A program read takes about a minute. Wait for the card to answer.
 
-**How you know it worked.** Your assistant names the file it read and saves the report in the Reverse Engineer reports folder in Downloads.
+**How you know it worked.** Your assistant names the file it read and saves the report in the Reverse Engineer reports folder in "Claude finished work" in your user folder (in Downloads in a copy made by Setup).
 
 ### The Network Doctor card says it is not installed, blocked, not measured or too soon
 
 **What you see.** The card says "Network Doctor is not installed here", or "Windows blocked Network Doctor's program file", or the speed says "Not measured", or a box says "Too soon to test again".
 
-**Why it happens.** Network Doctor is part of your assistant; its check program is installed in `C:\Program Files\Network Doctor`, and your assistant's Setup does not put it there. The card finds its check program, `netdoctor.exe`, at the path written in a one-line file, `network-doctor.txt` in her `conf` folder, if that file exists (today it does not), else in `C:\Program Files\Network Doctor`, else on the PATH; if none is there, it says so. "Not measured" means the speed test could not finish, usually because the speed server refused a repeat test; it is never shown as 0. "Too soon" is on purpose: the tool does not test again for 2 minutes after Ookla's test or 10 minutes after the other one, and the box says when to come back. "Windows blocked" means Windows refused to start `netdoctor.exe`; the server log says "An Application Control policy has blocked this file". Trying again will not help.
+**Why it happens.** Network Doctor is part of your assistant; its check program is installed in `C:\Program Files\Network Doctor`, and your assistant's Setup does not put it there. The card finds its check program, `netdoctor.exe`, at the path written in a one-line file, `network-doctor.txt` in its `conf` folder, if that file exists (today it does not), else in `C:\Program Files\Network Doctor`, else on the PATH; if none is there, it says so. "Not measured" means the speed test could not finish, usually because the speed server refused a repeat test; it is never shown as 0. "Too soon" is on purpose: the tool does not test again for 2 minutes after Ookla's test or 10 minutes after the other one, and the box says when to come back. "Windows blocked" means Windows refused to start `netdoctor.exe`; the server log says "An Application Control policy has blocked this file". Trying again will not help.
 
 **What to do.**
-1. Not installed: tell Claude; Network Doctor's check program must be installed in `C:\Program Files\Network Doctor`, and your assistant's Setup does not carry it. If a one-line file `network-doctor.txt` is in her `conf` folder, the path in it is used first, so take that file out if it names an old copy.
+1. Not installed: tell Claude; Network Doctor's check program must be installed in `C:\Program Files\Network Doctor`, and your assistant's Setup does not carry it. If a one-line file `network-doctor.txt` is in its `conf` folder, the path in it is used first, so take that file out if it names an old copy.
 2. Blocked: Windows refused to start the file. Your assistant never changes a Windows setting itself; tell Claude and give it the line from the server log.
 3. Not measured or too soon: wait until the time the box gives, then press Check again.
 
@@ -705,7 +763,7 @@ This entry is for you if you chose Adobe Premiere Pro at Setup.
 
 **What you see.** Your assistant's pill says OFFLINE and nobody pressed STOP, and its log has no shutdown line.
 
-**Why it happens.** Not known yet. A small watcher, `scripts\python\watch_her.py`, writes one line to `logs\her_stops.log` the moment your assistant stops answering. It records what started your assistant, which of those programs still exist, it last log lines, the Windows events around that time and whether the internet answered; when your assistant answers again it writes how long it was down. It only looks. It stops when the laptop restarts and your assistant does not start it.
+**Why it happens.** Not known yet. A small watcher, `scripts\python\watch_her.py`, writes one line to `logs\her_stops.log` the moment your assistant stops answering. It records what started your assistant, which of those programs still exist, its last log lines, the Windows events around that time and whether the internet answered; when your assistant answers again it writes how long it was down. It only looks. It stops when the laptop restarts and your assistant does not start it.
 
 **What to do.**
 1. Open `logs\her_stops.log` and read the newest line first.
@@ -713,16 +771,6 @@ This entry is for you if you chose Adobe Premiere Pro at Setup.
 3. To start the watcher again after a restart, run `pythonw scripts\python\watch_her.py` from your assistant's folder.
 
 **How you know it worked.** Your assistant is back, the page connects, and the log says how long it was down.
-
-### The backup says a file could not be read
-
-**What you see.** The backup tool finishes with a line like "1 file(s) could not be read and are NOT in the zip: whatsapp-baileys\bridge.log".
-
-**Why it happens.** Your assistant is running and holds that file open (the WhatsApp bridge writes to its log all the time). Windows will not let another program read it.
-
-**What to do.** Nothing, for a log. Everything else is in the zip. If the file matters, stop your assistant with the page's Stop button, run the backup again, and start it again.
-
-**How you know it worked.** The tool lists no file it could not read, and the zip is in `C:\Users\<you>\backups\<your assistant's name>`.
 
 ## The machine and your screen
 
@@ -738,7 +786,7 @@ This entry is for you if you chose Adobe Premiere Pro at Setup.
 
 **What to do.**
 1. "Not found yet": open the card again after a minute. If the file is still missing from `<your assistant's folder>\logs`, start it again with `start-assistant.bat`. Your assistant makes the file when it starts.
-2. "Could not reach the server": open `http://localhost:8340/api/health`. If nothing answers, start your assistant again with `start-assistant.bat`, and see **It stopped by itself**.
+2. "Could not reach the server": open `http://localhost:8340/api/health`. If nothing answers, start your assistant again with `start-assistant.bat`, and see **Your assistant stopped by itself**.
 3. "Switched off": set `"system": true` under `"features"`, and `"nodes": true`, in `data\config.json`, then restart your assistant.
 4. If the lines are old, bring the tab to the front and wait 3 seconds.
 
@@ -815,7 +863,7 @@ The four update lines are spoken on the page, shown on the event line and kept i
 **Why it happens.**
 - Your assistant checks once a week, and when you ask. Your assistant reads your Node.js version from Node.js itself and asks Windows' package tool, winget, whether a newer one exists. If Node.js cannot run, the check says it could not check. If only winget fails, your assistant cannot see a newer version, so the answer can say your Node.js is up to date when it is not. Python packages are checked with pip-audit, which needs the internet. If it cannot run, the check says so and gives a reason.
 - Your assistant installs a Python fix only when every other package that needs that package allows the new version. If one forbids it, your assistant installs nothing for that package and says which one. On 2026-11-04 and 2026-11-09 the Webull program needed the older `cryptography`, so that fix was held back.
-- After an install your assistant checks that the packages still agree and runs all of its own tests, stopping at the first one that fails. If anything fails, your assistant puts every saved version back from the list it saved first in `data\patch-snapshots`.
+- After an install your assistant checks that the packages still agree and runs all of its own tests, stopping at the first one that fails (a copy made by Setup comes without the tests, so it checks instead that its program files still load). If anything fails, your assistant puts every saved version back from the list it saved first in `data\patch-snapshots`.
 - The Windows Node.js installer stops your assistant, so a small helper does the job: it stops it, installs, checks that the WhatsApp bridge still loads, and always starts it again. A newer Node.js is not installed if a part your assistant depends on forbids it.
 - A new Node.js update is refused while the file `data\node-update.lock` is less than 30 minutes old, because a helper is still working. Your assistant then says "The Node.js update did not finish." and the detail on the screen says "a Node.js update is already running". A lock older than that is ignored.
 
@@ -847,7 +895,7 @@ Seen on the real laptop: the held-back `cryptography` fix (2026-11-04, 2026-11-0
 
 **What to do.**
 1. Ask again, then answer in a few words, using a name from your assistant's question: "laptop screen", or "all". Answer within 2 minutes.
-2. If the log shows "Result: ok=False" and you have no Anthropic key saved, save it. Use the steps in **Add, change or remove a key**.
+2. If your assistant says that looking at the screen needs a Claude key, save your Anthropic key. Use the steps in **Add, change or remove a key**. The server log then says "a screen look needs a Claude key" and has no "Result:" line.
 3. Close anything private first. A look sends a picture of that screen to the AI. Never let your assistant look while your broker or Claude Usage pages are open.
 
 **How you know it worked.** Your assistant describes the screen in a few sentences. The server log has "Screen approved:" and then "Result: ok=True".
@@ -858,7 +906,7 @@ Seen on 2026-11-02: your assistant asked which screen, the answer "laptop screen
 
 ### The log is full of ConnectionResetError lines
 
-**What you see.** The server log, `logs\assistant_server.log`, has blocks like this one, often many times a day:
+**What you see.** Older parts of the server log, `logs\assistant_server.log`, have blocks like this one, often many times a day. Your assistant now leaves them out, so new ones should not appear:
 
 ```
 ERROR asyncio: Exception in callback _ProactorBasePipeTransport._call_connection_lost()
@@ -868,7 +916,7 @@ ConnectionResetError: [WinError 10054] An existing connection was forcibly close
 
 **Why it happens.** A browser tab or another program closed its link to your assistant without saying goodbye. This happens when you close a tab, or when the laptop goes to sleep and wakes. Python on Windows writes it down as an error, but nothing is wrong. Your assistant carries on.
 
-**What to do.** Nothing. You can skip these blocks when you read the log.
+**What to do.** Nothing. You can skip these blocks when you read the log. Only this kind is left out: a ConnectionResetError without `_call_connection_lost` in its block is still written, and can be a real fault.
 
 **How you know it worked.** Your assistant keeps answering, and the page stays connected.
 

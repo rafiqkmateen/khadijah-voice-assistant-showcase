@@ -106,6 +106,7 @@ from setup_basics import (  # noqa: F401  (read as first_run.NAME by the page an
     get_dotted,
     load_json,
     no_hidden,
+    on_globe,
     plain_value,
     print_list,
     put_dotted,

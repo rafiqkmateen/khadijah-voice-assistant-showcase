@@ -1,7 +1,7 @@
 // Her face in The City's pill (CL-185, R-SCR-82, C69): runs The City's own in-page checks T9, T18 and T84 in a private headless Chrome
 // against a private look server, with the stand-in for her server from tests\test_city_hookup_harness.mjs.
 // Purpose: one part of scripts\city\hookup\run_face_tests.sh, written by the face fix's independent auditor before the build.
-// Owner: maintainer. Version 1.1.0, 2026-11-15 (1.1.0: his two screens only, 1707x987 and 3840x1000; 1.0.0: first version). Builders never change it.
+// Owner: the owner. Version 1.1.0, 2026-11-15 (1.1.0: his two screens only, 1707x987 and 3840x1000; 1.0.0: first version). Builders never change it.
 // Usage: node scripts\city\hookup\face_inpage.mjs [--port 8404] [--cdp 9591] [--quick]
 //   --quick: the normal passes (bridges off, bridges on) use the fast path (&hookuponly=1, T9 and T84 only, no T18) instead of the full one (about 10 minutes each).
 // Prints one PASS / FAIL / SKIP line per check, each with what it saw, and "N passed, M failed" at the end. Never port 8340.

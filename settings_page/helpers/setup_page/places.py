@@ -28,19 +28,18 @@ def _text(value):
     return " ".join(first_run.no_hidden(str(value or "")).split())[:TEXT_MAX]
 
 
-def _place(item):
+def one_place(item):
     """One place from the lookup's answer, or None when it has no name or no position."""
     if not isinstance(item, dict):
         return None
-    lat = first_run.finite_number(item.get("latitude"))
-    lon = first_run.finite_number(item.get("longitude"))
+    position = first_run.on_globe(item.get("latitude"), item.get("longitude"))
     name = _text(item.get("name"))
-    if not name or lat is None or lon is None or abs(lat) > 90 or abs(lon) > 180:
+    if not name or position is None:
         return None
     return {"name": name, "region": _text(item.get("admin1")),
             "county": _text(item.get("admin2")), "country": _text(item.get("country")),
             "country_code": _text(item.get("country_code")).upper()[:2],
-            "latitude": float(lat), "longitude": float(lon),
+            "latitude": position[0], "longitude": position[1],
             "timezone": _text(item.get("timezone"))}
 
 
@@ -71,7 +70,7 @@ def find_places(text, fetch=None):
     except Exception:  # boundary: no internet, a slow or odd answer: the person types it
         return {"places": [], "problem": NO_LOOKUP}
     results = data.get("results") if isinstance(data, dict) else None
-    places = [p for p in map(_place, results if isinstance(results, list) else []) if p]
+    places = [p for p in map(one_place, results if isinstance(results, list) else []) if p]
     places = places[:PLACES_MAX]
     plain = [_label(p) for p in places]
     for place, label in zip(places, plain):

@@ -542,7 +542,7 @@ def handle_command(text):
             routing["active"] = ai_id
             return f"Switched to {ai.name}."
     if cmd.other.match(text):
-        names = ["Haiku", "Sonnet", "Opus", "Gemini", *openai_style.NAMES.values()]
+        names = openai_style.SWITCH_NAMES
         return f"Only {', '.join(names[:-1])} and {names[-1]} are available."
     m = cmd.auto.match(text)
     if m:

@@ -2,7 +2,7 @@ r"""Check the plain Network Doctor demo video against the plan's finished-video 
 
 Purpose: run every machine check of the finished-video test written for the 2026-11-18 demo
 video, name the checks only a person can do, and write one results file.
-Owner: maintainer. Version 0.2.1 (0.2.0: the length range is 45 to 90 seconds, after his go to
+Owner: the owner. Version 0.2.1 (0.2.0: the length range is 45 to 90 seconds, after his go to
 shorten the wait, 2026-11-18; 0.1.0: first version, written before the video, 2026-11-18).
 
 Run it::

@@ -129,6 +129,7 @@ SONNET_EFFORT = "medium"  # Opus too
 SONNET_MAX_TOKENS = 1500  # Opus too; their thinking comes out of this
 AUTO_HEAVY_MAX_PER_HOUR = 10
 ORACLE_MAX_PER_HOUR = 6  # Great Debate runs per rolling hour (each run is up to nine Haiku calls)
+ASK_MAX_PER_HOUR = 30  # small questions from the cards (Flush's Ask, Brief me) per rolling hour
 CLASSIFIER_MAX_PER_HOUR = 60
 CLASSIFIER_TIMEOUT_SECONDS = 4
 MODEL_IDLE_RESET_SECONDS = 5 * 60  # a manual pick (Sonnet, Opus, Gemini) returns to Haiku after this much silence
@@ -183,34 +184,36 @@ EASY_PATTERNS = [
 THINK_HARD_PATTERN = re.compile(r"\bthink hard\b", re.I)
 
 
-# local_digest.py: daily USD-to-local-currency snapshots for the digest card's trend line (one row per day, oldest
-# dropped past RATE_HISTORY_KEEP_DAYS). Also under DATA_DIR: created when first needed, never shipped.
+# city_digest.py, cartagena_digest.py: daily USD-to-local-currency snapshots for the digest card's
+# trend line (a row a day, old ones dropped past RATE_HISTORY_KEEP_DAYS). Under DATA_DIR, unshipped.
 FX_HISTORY_FILE = os.path.join(DATA_DIR, "fx-history.json")
 
-# local_activities.py: the person's own hand-edited local events/activities file (name, date, description). No
-# generic "any city's events" data source exists, so this is a pluggable stub the person fills in themselves.
+# The person's own hand-edited events file (name, date, description). Not read today: no code opens
+# it. No generic "any city's events" data source exists, so it was left for the person to fill in.
 LOCAL_ACTIVITIES_FILE = os.path.join(DATA_DIR, "local-activities.json")
 
-# local_extras.py: the local-news card's extra pages, only when config.json names them ("local_sources",
-# "activities_source"; features.local_extras_config()). Both are read in the debug Chrome.
+# city_extras.py, cartagena_extras.py: the local-news card's extra pages, only when config.json names
+# them ("local_sources", "activities_source"; features.local_extras_config()). Read in debug Chrome.
 LOCAL_EXTRAS_CACHE_SECONDS = 3600  # the news pages: read again about once an hour
 LOCAL_EXTRAS_TIMEOUT_SECONDS = 60  # one page's whole read, page load included
 LOCAL_ACTIVITIES_CACHE_SECONDS = 7 * 24 * 3600  # the activities page barely changes: read again about once a week
 LOCAL_ACTIVITIES_RETRY_SECONDS = 600  # after a failed or empty read: try again after ten minutes, not a week
 
-# The digest card's own pages (Guide 13.7), read in the hidden browser by services/local_digest_extras.py: two newspaper
-# pages and a weekly activities list. Card-only: never reaches get_digest_data() or the WhatsApp brief. The cache and
+# The Local News card's own pages (Guide 13.7), read in the hidden browser by
+# services/cartagena_extras.py: newspaper pages and a weekly activities list. Card-only: never
+# reaches get_digest_data() or the WhatsApp brief. The cache and
 # retry times are the LOCAL_* values above. The pages come only from config.json (load(), _digest_values()):
 # "local_digest_papers" {"<card slot>": {"url", "href_regex"}} (a link is kept only when it matches the pattern; the
-# slots the card reads are the ones services/local_digest_extras.py asks for) and "local_digest_activities" {"url",
-# "keywords"} (a listing is kept only when it holds one of the words). A slot not filled, or not usable, is left out:
-# that page is not read and its list is empty.
+# slots the card reads are the ones services/cartagena_extras.py asks for) and "local_digest_activities" {"url",
+# "keywords"}: a "url" says that the activities list is wanted. The list is the city's page in the Wikivoyage travel
+# guide (services/travel_guide.py); only a "url" of that guide is itself read, and the keywords are no longer used.
+# A slot not filled, or not usable, is left out: that page is not read and its list is empty.
 LOCAL_DIGEST_PAPERS = {}
 LOCAL_DIGEST_ACTIVITIES_URL = ""
 LOCAL_DIGEST_ACTIVITIES_KEYWORDS = ()
-LOCAL_EXTRAS_LIMIT = 8  # headlines kept per source, after translation
-LOCAL_ACTIVITIES_TIMEOUT_SECONDS = 60
-# The digest reader's own values (services/local_digest.py), also from config.json at load(): "local_digest_point"
+CARTAGENA_EXTRAS_LIMIT = 8  # kept per newspaper, and of activities
+CARTAGENA_ACTIVITIES_TIMEOUT_SECONDS = 60
+# The digest reader's own values (services/cartagena_digest.py), also from config.json at load(): "local_digest_point"
 # {"lat", "lon"} (the weather's point; blank, the "location" point), "local_digest_edition" {"hl", "gl", "ceid"} (the
 # Google News edition its searches use; blank, US English), "local_digest_searches" {"news", "festivals", "dollar"}
 # (blank, that search is not run) and "local_digest_press_language" (the language the AI is told the headlines are
@@ -224,7 +227,7 @@ LOCAL_DIGEST_PRESS_LANGUAGE = ""
 
 
 def live_card_heading(city):
-    """The heading of the live local block the AI is given (services/local_digest.py writes it, llm/prompt.py names
+    """The heading of the live local block the AI is given (services/cartagena_digest.py writes it, llm/prompt.py names
     it): the city in capitals, else LOCAL."""
     return f"REAL-TIME {(city or 'local').upper()} CONTEXT"
 
@@ -376,7 +379,7 @@ CITY_RECORD_ID = ""
 # all the same, and a kind of showing is told of on the card. None: nothing saved.
 CINEMA_CITY_CHOICE = None
 # The shipped record whose names of a page's parts are tried on a page that no record is for.
-CINEMA_PARTS_RECORD = "sample-cinema"
+CINEMA_PARTS_RECORD = "cine-colombia"
 CINEMA_MAX_DAYS = 6  # date tabs tried, starting with today, before giving up
 CINEMA_SETTLE_TRIES = 20  # reads of a date's list before the last one is taken as it is
 CINEMA_SETTLE_MS = 500  # pause between those reads
@@ -456,7 +459,7 @@ CLEANER_SCAN_SECONDS = 150  # the whole preview; a part still running at this po
 CLEANER_PREVIEW_SECONDS = 600  # a preview can be deleted from for this long, then it needs a new scan
 CLEANER_TEMP_MAX_AGE_SECONDS = 24 * 3600  # Temp items changed more recently than this are kept
 BRIEFING_STATE = os.path.join(DATA_DIR, "briefing_state.json")  # the day the 7 AM briefing was last attempted
-BRIEF_RATES_FILE = os.path.join(DATA_DIR, "brief-rates.json")  # daily readings of each exchange pair the brief shows
+BRIEF_RATES_FILE = os.path.join(DATA_DIR, "brief-rates.json")  # not read today
 # The Google News card's followed topics, local places, sources and saved searches (routes/news.py). Made from the setup answers
 # (config.json "google_news") at start-up by services/news_follow.py; edit it to follow or unfollow something. A topic is
 # {"name"} or {"name", "id"} (the id from its news.google.com/topics/<id> address); read on every request.

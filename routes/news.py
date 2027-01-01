@@ -43,6 +43,7 @@ from routes.security import same_origin_local
 from util.jsonfile import read_json
 from util.logutil import warn_once
 from util.runtime import rt
+from util.safe_feed import refuse_entities
 
 log = logging.getLogger("assistant.news")
 router = APIRouter()
@@ -289,6 +290,7 @@ def _strip_source(title: str, source: str) -> str:
 
 def parse_feed(content: bytes) -> list[dict]:
     """[{title, url, source, site, at, related: [...], more}] - story groups, in the feed's own order."""
+    refuse_entities(content)
     raw = []
     for n, it in enumerate(ET.fromstring(content).iterfind("./channel/item")):
         if n >= NEWS_ITEMS_MAX:

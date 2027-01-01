@@ -8,7 +8,8 @@ Before a commit: scripts/python/check_docs.py is clean, and ruff is clean on the
 the commit. A failed check prints why on the error stream and exits 1, and git then refuses the
 commit. This file has no switch to skip it; git's own --no-verify would, and CLAUDE.md says never
 to use it. The hooks live in .git/hooks, which a clone does not carry: write them again with
-`.venv\\Scripts\\python.exe scripts\\python\\git_hook_checks.py install`.
+`.venv\\Scripts\\python.exe scripts\\python\\git_hook_checks.py install`, which writes nothing when
+git is set to take its hooks from another folder.
 Before a push: only `main` goes, only to the private repository, and the documents and the
 secret scan are clean. Left out: the earlier app's showcase-repo, Prettier and reference-sync
 checks.
@@ -115,6 +116,17 @@ def pre_commit(repo):
     return docs_problems(repo) + ruff_problems(repo, staged_python_files(repo))
 
 
+def other_hooks_folder(repo):
+    """Return the folder git takes its hooks from when that is not repo/.git/hooks, else None."""
+    done = _run(["git", "rev-parse", "--git-path", "hooks"], repo)
+    used = done.stdout.strip()
+    if done.returncode != 0 or not used:
+        return None
+    if (Path(repo) / used).resolve() == (Path(repo) / ".git" / "hooks").resolve():
+        return None
+    return used
+
+
 def write_launchers(repo):
     """Write the pre-commit launcher into repo/.git/hooks (a clone does not carry it)."""
     hooks = Path(repo) / ".git" / "hooks"
@@ -136,6 +148,14 @@ def write_launchers(repo):
 def main(argv):
     """Run the named check; print the reasons to the error stream and return the exit code."""
     if argv[:1] == ["install"]:
+        other = other_hooks_folder(ROOT)
+        if other:
+            print(
+                f"Nothing was written: git takes its hooks from {other}, "
+                "so hooks in .git/hooks would never run.",
+                file=sys.stderr,
+            )
+            return 1
         write_launchers(ROOT)
         print(f"Wrote the pre-commit and pre-push hooks in {ROOT / '.git' / 'hooks'}")
         return 0

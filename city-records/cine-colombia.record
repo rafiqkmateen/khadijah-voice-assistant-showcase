@@ -1,14 +1,14 @@
 # The city record of a cinema chain: plain "name = value" lines, values only (never script).
-# It holds the chain and no city. A person's own record names it (based_on = sample-cinema) and
+# It holds the chain and no city. A person's own record names it (based_on = cine-colombia) and
 # adds the city and the address of the city's own page as site_url.
-site_url = https://cinema.example.com/
-chain_name = Sample Cinema
-cinema_words = a sample cinema
+site_url = https://www.cinecolombia.com/
+chain_name = CineColombia
+cinema_words = a Colombian cinema
 site_language = es
 words_language = en
-order_url_prefix = https://cinema.example.com/peliculas/
+order_url_prefix = https://www.cinecolombia.com/peliculas/
 poster_url = https://film-cdn.moviexchange.com/api/cdn/release/{id}/media/Poster?width={n}
-time_zone = Etc/UTC
+time_zone = America/Bogota
 clock_style = 12h
 format_word = subtitulad
 filter = subtitulad | Subtitled
@@ -62,7 +62,7 @@ genre = suspenso | Thriller
 genre = teatro | Theatre
 genre = terror | Horror
 # Films coming soon. The word of the "more" button is only its start: capitals do not matter.
-coming_soon_url = https://cinema.example.com/films/?vista=estrenos
+coming_soon_url = https://www.cinecolombia.com/films/?vista=estrenos
 coming_soon_film_path = /peliculas/{film}
 coming_soon_more_word = Ver m
 coming_soon_release_word = estreno

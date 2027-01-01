@@ -193,10 +193,19 @@ def start_menu_path(known_folder=None):
                         SHORTCUT_NAME)
 
 
+def _secure_only(url):
+    """Refuse an address that is not https."""
+    if not url.lower().startswith("https://"):
+        raise CompanionError("download-failed")
+
+
 def _download(url, path):
+    _secure_only(url)
     request = urllib.request.Request(url, headers={"User-Agent": USER_AGENT})
-    with urllib.request.urlopen(request, timeout=TIMEOUT) as reply, open(path, "wb") as out:
-        shutil.copyfileobj(reply, out, CHUNK)
+    with urllib.request.urlopen(request, timeout=TIMEOUT) as reply:
+        _secure_only(reply.geturl())  # GitHub sends each download on to another address
+        with open(path, "wb") as out:
+            shutil.copyfileobj(reply, out, CHUNK)
 
 
 def _get_json(url):

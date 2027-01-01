@@ -6,7 +6,8 @@ reads and sets its state; the HTTP, the guard and the session's life are server.
 own pieces are owner_mode.py's.
 
 Routes this mode answers (docs/project/setup-page-build.md): GET /api/catalog, /api/places?q=,
-/api/teams?league=, /api/cinemas, POST /api/check-key, /api/progress, /api/finish, /api/bye, and
+/api/teams?league=, /api/cinemas, POST /api/check-key, /api/progress, /api/finish, /api/bye,
+GET /api/open (the request an open tab holds), and
 POST /api/backdrop?place=&name= (one photo or video's own bytes, streamed to <folder>\backdrops-in
 a chunk at a time; Finish confirms them), /api/assistant-photo?name= (jpg, png or webp, PHOTO_MAX,
 checked by its first bytes, kept under a fixed name until Finish), /api/picture-name (a still the

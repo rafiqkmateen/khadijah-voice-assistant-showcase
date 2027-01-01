@@ -1,7 +1,7 @@
 # Settings you can change
 
 Purpose: show you where to change your settings, and list the ones in the settings file in plain words.
-Owner: the owner. Version 0.4.3 (0.4.3: the Settings page comes first, then the file, 2026-12-27, not yet agreed; 0.4.2: the choices about films, 2026-12-24; 0.4.1: `face_live_root` is empty on this laptop, 2026-11-05; 0.4.0: agreed by the owner, 2026-11-04; no words changed; 0.3.2: the F5 voice is gone, 2026-11-03; 0.3.1: 0.1.0 was agreed by the owner, 2026-11-02; "Opening things by voice" and the corrections of 2026-11-02 were added after, not yet agreed). Date: 2026-12-27.
+Owner: the owner. Version 0.4.4 (0.4.4: saved ticks go before the group switches, and which wrong values give a warning, 2026-12-30; 0.4.3: the Settings page comes first, then the file, 2026-12-27, not yet agreed; 0.4.2: the choices about films, 2026-12-24; 0.4.1: `face_live_root` is empty on this laptop, 2026-11-05; 0.4.0: agreed by the owner, 2026-11-04; no words changed; 0.3.2: the F5 voice is gone, 2026-11-03; 0.3.1: 0.1.0 was agreed by the owner, 2026-11-02; "Opening things by voice" and the corrections of 2026-11-02 were added after, not yet agreed). Date: 2026-12-30.
 
 Start with the Settings page. Click **SETTINGS** beside the message bar. On an assistant made by Setup, you can also open it from the Start menu: look for your assistant's name followed by **Settings**. The page opens in your browser. Change what you want, then press **Save** on the last step. What you do not touch stays as it is.
 
@@ -17,7 +17,7 @@ A change takes effect after your assistant restarts. After a Save on the Setting
 
 | Setting | What it does | Example |
 |---|---|---|
-| `user_name` | The name your assistant uses for you. Without it your assistant says "the user". | `"the owner"` |
+| `user_name` | The name your assistant uses for you. Without it your assistant says "the user". | `"Alex"` |
 | `user_address` | How your assistant addresses you at the end of a spoken line. Without it your assistant uses none. | `"sir"` |
 | `user_role` | What you do. Your assistant adds it to its instructions. | |
 | `user_about` | A few words about you, in your own words. Up to 500 letters. | |
@@ -47,8 +47,8 @@ A change takes effect after your assistant restarts. After a Save on the Setting
 
 | Setting | What it does |
 |---|---|
-| `nodes` | Set to `true` so your assistant can open a node by name ("open Network Doctor"). With `false` your assistant opens none, and says it can only open the Claude and Anthropic console websites (its wording varies). It is `true` on this laptop. |
-| `features` | One switch for each group of nodes, such as `system` or `money`. A node answers to its name only when its group is `true`. All are `true` on this laptop. |
+| `nodes` | Set to `true` so your assistant can open a node by name ("open Network Doctor"). With `false` your assistant opens none, and says it can only open the Claude and Anthropic console websites (its wording varies). |
+| `features` | One switch for each group of nodes, such as `system` or `money`. When your ticks for single cards are saved (`nodes_on`, written by Setup or Settings), those decide which nodes answer to their names, whatever the groups say. With no ticks saved, a node answers only when its group is `true`. |
 
 See **Spoken commands**.
 
@@ -68,4 +68,4 @@ Many other values, such as time limits and the list of words that make a questio
 
 - You changed the file and did not restart your assistant. Restart your assistant.
 - The file has a typing mistake. A missing quote mark or comma stops your assistant from starting. The server log says "Setup is not finished" and names the line. Fix it and start your assistant again.
-- A value is the wrong kind. For most of the settings above your assistant prints a warning in the server log and uses the usual value. For `time_style`, `date_order`, `voice_engine`, `mic_whisper`, `whisper_model`, `face_live` and `face_live_root` your assistant says nothing and uses the usual value, so check your spelling.
+- A value is the wrong kind. For most of the settings above your assistant prints a warning in the server log and uses the usual value. For `voice_engine` and `face_live_root` the warning comes only when the value is not text, such as a number; a misspelled one gives no warning. For `time_style`, `date_order`, `mic_whisper`, `whisper_model` and `face_live` your assistant says nothing and uses the usual value, so check your spelling.

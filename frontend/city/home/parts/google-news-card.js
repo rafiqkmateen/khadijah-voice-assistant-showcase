@@ -328,6 +328,7 @@ function openGoogleNews() {
     cats.setAttribute('role', 'tablist');
     cats.setAttribute('aria-label', 'Categories');
     const body = el('div', 'gn-body');
+    body.dataset.asWritten = ''; // headlines: not renamed
     const foot = el('div', 'gn-foot');
     foot.append(cardButton('Open Google News', () => window.open(googleNewsUrl(), '_blank', 'noopener')));
     col.append(tabs, cats, body, foot);

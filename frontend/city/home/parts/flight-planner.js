@@ -400,7 +400,13 @@ function createFlightPlanner(box, mission, call, save, kept) {
             row.append(el('span', 'card-w', `P${i + 1}`), el('span', 'fp-wp-text', `Point of interest at ${p.height_ft} ft`));
             const heightIn = fpInput(`Height of point ${i + 1} in feet`, 'ft');
             heightIn.value = p.height_ft;
-            heightIn.addEventListener('change', () => change(() => (p.height_ft = Number(heightIn.value))));
+            heightIn.addEventListener('change', () => {
+                // the edit box's own rule: a blank or unreadable height changes nothing
+                const r = fpFieldsFromForm({ height: heightIn.value, speed: '', tilt: '', stay: '' });
+                if ('height_ft' in r.fields) return change(() => (p.height_ft = r.fields.height_ft));
+                heightIn.value = p.height_ft;
+                if (r.error) editNote.textContent = r.error;
+            });
             const del = cardButton('Delete', () => {
                 if (f.waypoints.some(w => w.heading.mode === 'poi' && w.heading.poi === i)) {
                     editNote.textContent = `A waypoint still faces point ${i + 1}. Change its heading first.`;

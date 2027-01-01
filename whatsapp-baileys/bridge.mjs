@@ -28,7 +28,7 @@ const LOG_LEVEL = process.env.ASSISTANT_WA_LOG_LEVEL || 'warn';
 const AUTH_DIR = path.join(DIR, 'auth_state');
 const LOG_PATH = path.join(DIR, 'bridge.log');
 const LOG_ROLL_BYTES = 1024 * 1024;
-const MAX_BODY_BYTES = 8192;
+const MAX_BODY_BYTES = Math.max(65536, MAX_CHARS * 12 + 4096);  // a character may arrive as 12 bytes
 const FORWARD_TIMEOUT_MS = 5000;
 const FORWARD_TIMEOUT_AUDIO_MS = 15000;           // per-attempt timeout when the payload carries a voice note
 const FORWARD_RETRY_MS = [2000, 5000, 10000];     // 3 tries
@@ -49,20 +49,23 @@ const EXIT_LOGGED_OUT = 2, EXIT_REPLACED = 3, EXIT_BAD_SESSION = 4;
 if (!TOKEN) { console.error('ASSISTANT_WA_TOKEN missing; refusing to start.'); process.exit(1); }
 
 // ---------------------------------------------------------------- log: console + bridge.log (async stream, rolls at 1 MB)
-let logStream = null, logBytes = 0;
+let logStream = null, logBytes = 0, logHeld = null;  // logHeld: lines waiting while the log rolls
 function openLog() {
     try { logBytes = fs.existsSync(LOG_PATH) ? fs.statSync(LOG_PATH).size : 0; } catch { logBytes = 0; }
     logStream = fs.createWriteStream(LOG_PATH, { flags: 'a' });
     logStream.on('error', () => { logStream = null; });
 }
 function writeRaw(s) {
+    if (logHeld) { logHeld.push(s); return; }
     if (!logStream) return;
     if (logBytes + s.length > LOG_ROLL_BYTES) {
         const old = logStream; logStream = null;
+        logHeld = [s];
         old.end(() => {
             try { fs.renameSync(LOG_PATH, LOG_PATH + '.1'); } catch {}
             openLog();
-            if (logStream) { logStream.write(s); logBytes = s.length; }
+            const held = logHeld.join(''); logHeld = null;
+            if (logStream) { logStream.write(held); logBytes = held.length; }
         });
         return;
     }

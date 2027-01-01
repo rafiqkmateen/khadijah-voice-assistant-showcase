@@ -1,7 +1,7 @@
 # Google News
 
 Purpose: show you how to read Google News stories on your assistant's Google screen and how to change what you follow.
-Owner: the owner. Version 0.4.3 (0.4.3: an out-of-date sentence taken out, 2026-11-26; 0.4.2: how you reach the card in The City, your assistant's new home screen; the old menu picture taken out, 2026-11-16; 0.4.1: Following tabs corrected, 2026-11-05; 0.4.0: agreed by the owner 2026-11-03; 0.3.0: more pictures added 2026-11-02). Date: 2026-11-26.
+Owner: the owner. Version 0.4.4 (0.4.4: what For you lists, 2026-12-30; 0.4.3: an out-of-date sentence taken out, 2026-11-26; 0.4.2: how you reach the card in The City, your assistant's new home screen; the old menu picture taken out, 2026-11-16; 0.4.1: Following tabs corrected, 2026-11-05; 0.4.0: agreed by the owner 2026-11-03; 0.3.0: more pictures added 2026-11-02). Date: 2026-12-30.
 
 The Google News card shows today's stories from Google News. It only reads. It signs in to nothing. It needs no key.
 
@@ -13,10 +13,8 @@ The Google News card shows today's stories from Google News. It only reads. It s
 **What you should see:** a card with three tabs at the top: **Home**, **For you** and **Following**. Under them are nine sections: U.S., World, Local, Business, Technology, Entertainment, Sports, Science and Health.
 
 - **Home** shows "Top stories". Each story has a headline, its source, how long ago it came out, and a few related headlines from other papers. "See more headlines & perspectives" shows the rest.
-- **For you** shows "From your topics": the newest story for each topic you follow, with the topic's name above it.
+- **For you** shows "From your topics": the stories of all the topics and places you follow in one list, newest first, up to 16, each with its topic's name above it.
 - **Following** has three tabs. **Topics & sources** lists what you follow in three groups: Topics, Local and Sources. **Saved searches** lists your searches. **Saved stories** only says they stay in your Google account.
-
-How it went on 2026-11-02: Home, For you and Following all showed stories or your list. Following showed the topics followed in that Google account, and a city under Local.
 
 ## What you follow
 

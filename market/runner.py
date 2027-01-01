@@ -12,6 +12,7 @@ from services import chrome_debug
 from appstate import market_cache
 from settings import (
     MARKET_CACHE_MAX_ENTRIES,
+    MARKET_CACHE_SECONDS,
     MARKET_AUTO_START_DEBUG_CHROME,
     MARKET_DEBUG_WAIT_SECONDS,
     MARKET_TIMEOUT_SECONDS,
@@ -180,6 +181,15 @@ def run_script(cmd, run, timeout=MARKET_TIMEOUT_SECONDS):
     if proc.returncode != 0 and err:
         log.warning("%s exited %s:\n%s", os.path.basename(cmd[1]), proc.returncode, err[-4000:])
     return out or "", proc.returncode
+
+
+def report_reusable(cached, now):
+    """Tell whether a saved (made_at, html) report may be shown again.
+
+    It must be there, young enough, and have no part marked "data unavailable".
+    """
+    return (bool(cached) and now - cached[0] < MARKET_CACHE_SECONDS
+            and "data unavailable" not in cached[1])
 
 
 def cache_market_report(key, html):

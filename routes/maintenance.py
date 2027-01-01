@@ -9,7 +9,7 @@ from fastapi.responses import JSONResponse
 import features
 from routes.schemas import CleanerClean
 from routes.security import same_origin_local
-from services import cleaner, killswitch, maintenance, wa_bridge
+from services import cleaner, cleaner_history, killswitch, maintenance, wa_bridge
 
 router = APIRouter()
 
@@ -48,6 +48,16 @@ async def cleaner_clean(request: Request):
         return JSONResponse({"ok": False, "note": "Bad request."}, status_code=400)
     result = await asyncio.to_thread(cleaner.clean_sync, str(body.scan or ""), body.items)
     return JSONResponse(result, status_code=409 if result.get("stale") else 200)
+
+
+@router.get("/api/cleaner/history")
+async def cleaner_past_cleans(request: Request):
+    """The record of past cleans, newest first. Only reads."""
+    if not same_origin_local(request):
+        return Response(status_code=403)
+    if not features.enabled("system"):
+        return SYSTEM_OFF
+    return await asyncio.to_thread(cleaner_history.recent)
 
 
 @router.post("/api/restart")

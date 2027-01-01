@@ -23,6 +23,38 @@ function flushResultPanel(box, result) {
     box.append(cardRow('Gained', mb(result.gained_mb)));
 }
 
+// One row per program on the list, each with Ask: the server sends an AI the program's name, nothing else.
+function flushAskRows(box, programs) {
+    return programs.map(p => {
+        const item = el('div', 'card-team'); // one ruled block, so an answer stays with its program
+        const row = el('div', 'card-row');
+        row.style.alignItems = 'center';
+        const answer = el('div', 'card-txt', '');
+        const source = el('div', 'card-dim', '');
+        const ask = cardButton('Ask', async () => {
+            ask.disabled = true;
+            source.textContent = '';
+            answer.textContent = 'Asking...';
+            answer.classList.add('card-loading');
+            let r;
+            try {
+                r = await getJSON('/api/flush/explain', { method: 'POST', json: { name: p.name }, timeoutMs: 30000 });
+            } catch (e) {
+                r = { ok: false, note: 'Could not reach the server.' };
+            }
+            answer.classList.remove('card-loading');
+            answer.textContent = r.ok ? r.answer : r.note || 'Ask is not available.'; // an older server sends no note
+            if (r.ok) source.textContent = "An AI's answer from the name only. It has not looked at this computer.";
+            ask.disabled = box.dataset.gone === 'true';
+        });
+        row.append(el('span', '', `${p.name} (${p.count}) · ${Math.round(p.mb).toLocaleString('en-US')} MB`), ask);
+        ask.style.marginTop = '0';
+        item.append(row, answer, source);
+        box.append(item);
+        return ask;
+    });
+}
+
 async function openFlush() {
     const tk = openPanel('Flush System Resources', 'Listing what is running...', 'flush-resources');
     try {
@@ -34,12 +66,15 @@ async function openFlush() {
         const lastRun = el('div', 'card-dim', d.last_run ? 'Last run ' + d.last_run.when.replace('T', ' ') + ': ' + d.last_run.report : '');
         if (d.last_run) box.append(lastRun);
         box.append(el('div', 'card-txt', d.line));
+        const asks = flushAskRows(box, d.programs);
         if (d.steps && d.steps.length) bulletSection(box, 'What a run does', d.steps);
         if (d.caveat) box.append(el('div', 'card-dim', d.caveat));
         if (d.programs.length || (d.helpers && d.helpers.count)) {
             box.append(
                 cardButton('Go', async () => {
                     const pressed = Date.now();
+                    box.dataset.gone = 'true';
+                    asks.forEach(b => (b.disabled = true));
                     out.textContent = 'Windows will ask for permission. Press Yes on the screen.';
                     const live = el('div', 'card-team card-noline', '');
                     box.append(live);

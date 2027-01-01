@@ -2,7 +2,7 @@
 
 The button shows only when Claude's desktop app is installed for this Windows user (the owner's
 word of 2026-11-25: "if the app is installed then a restart if it is web only then no restart")
-and the restart script itself is installed, so a press never runs a script that is not there.
+and there is a restart script to run, the installed Restart Claude tool's or the app's own copy.
 Only files and folders are looked at; nothing is started.
 """
 
@@ -24,5 +24,5 @@ def claude_app_installed(local_app_data=None):
 
 
 def restart_offered(local_app_data=None):
-    """Say whether the card shows its Restart Claude button: the app and the script are there."""
-    return claude_app_installed(local_app_data) and os.path.isfile(claude_restart.SCRIPT)
+    """Say whether the card shows its Restart Claude button: the app and a script are there."""
+    return claude_app_installed(local_app_data) and claude_restart.script_here(local_app_data)

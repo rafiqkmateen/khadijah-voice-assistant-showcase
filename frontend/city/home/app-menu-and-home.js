@@ -28,7 +28,7 @@ function menuCount() { const b = $('menu').querySelector('[data-tool="whatsapp"]
   const m = $('menu');
   // the small place word under each menu entry: his saved words (config.json "page_words" "menu_places", by view id,
   // "home", and "calendar", "tasks", "whatsapp" for the three tools), else none (separation batch 6, fix 7). The city's
-  // line is read under its view id ("city"). WhatsApp says "Off" while config.json "whatsapp_enabled" is not true
+  // line is read under its view id ("cartagena"). WhatsApp says "Off" while config.json "whatsapp_enabled" is not true
   // (window.WA_ON, from template-config.js; fix 11).
   const MPLACE = TPL ? TPL.menuPlace : (((globalThis.PAGE_WORDS || {}).menu_places) || {});
   const MHOME = TPL ? TPL.homeWord : (MPLACE.home || '');
@@ -90,7 +90,7 @@ setInterval(() => {
 addEventListener('pointerdown', () => lastActive = performance.now());
 
 // ---------------------------------------------------------------- Home (SPEC C15 to C18)
-// Map: the two neighborhoods that are really in the avenue shot are marked where they are and follow the footage; the other
+// Map: the two neighborhoods that are really in the Parkway shot are marked where they are and follow the footage; the other
 // rest are in the side menu, where pointing shows their footage (SPEC C27). Postcards: one small card per neighborhood with its own footage.
 // Home (SPEC C17): every node is a colored dot with its name, on the city, grouped by neighborhood; each group sits on its own tracked
 // spot with a soft glow of its section's color behind it. No heading, no anchor, no line. Two sets of spots (the 49-inch spreads wide,
@@ -153,8 +153,8 @@ function updateHome() {
 // middle: right of the side menu, below the readout, above the place name and the typing bar. Same spots all day, same at both screens.
 // In px of the page; used while they are clear there, else fit-screen.js places the names (homePlaces, tag-places.js).
 const FXSLOT = { k: '', slots: {} };
-const HOME_COLS = TPL ? TPL.cols3 : [['financial', 'personal', 'google'], ['system', 'claude'], ['research', 'city', 'drone']]; // three stacks, left of where the card opens
-const HOME_COLS_WIDE = TPL ? TPL.cols4 : [['financial', 'personal'], ['system', 'google'], ['research', 'city'], ['claude', 'drone']]; // four stacks on a wide screen
+const HOME_COLS = TPL ? TPL.cols3 : [['financial', 'personal', 'google'], ['system', 'claude'], ['research', 'cartagena', 'drone']]; // three stacks, left of where the card opens
+const HOME_COLS_WIDE = TPL ? TPL.cols4 : [['financial', 'personal'], ['system', 'google'], ['research', 'cartagena'], ['claude', 'drone']]; // four stacks on a wide screen
 function homeSlots() {
   const mr = $('menu').getBoundingClientRect().right, hhe = $('homeHead'), hb = hhe.classList.contains('beside') ? hhe.getBoundingClientRect() : null, k = `${W}x${H}x${mr | 0}x${hb ? (hb.top | 0) + ':' + (hb.right | 0) : 0}`; // the heading's width changes with the hour (its sub text)
   if (FXSLOT.k === k) return FXSLOT.slots;

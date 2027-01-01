@@ -42,6 +42,8 @@ CODE_DIRS = (
     "market",
     "routes",
     "services",
+    "settings_page",
+    "sorter",
     "util",
     "voice",
     "whatsapp-baileys",

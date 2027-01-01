@@ -52,6 +52,7 @@ from util import config_loader, usage_tracker
 from util.action_marks import without_action_marks, without_equals_runs
 from util.jsonfile import read_json, write_json
 from util.logutil import warn_once
+from util.safe_feed import read_xml
 
 log = logging.getLogger("assistant.city_digest")
 
@@ -431,7 +432,7 @@ def parse_feed(content):
 
     Only http(s) links are kept (safe_link); an item with any other link keeps its title.
     """
-    root = ET.fromstring(content)
+    root = read_xml(content)
     atom = "{http://www.w3.org/2005/Atom}"
     out = []
     for item in root.iterfind("./channel/item"):

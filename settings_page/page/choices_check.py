@@ -83,7 +83,7 @@ def own_key(place, name, url):
             web_page(url) or url.strip())
 
 
-def _own_gone(raw):
+def own_gone_keys(raw):
     """Return the keys of the links the person took away on the page (R-STP-49); never raises."""
     return [own_key(*x) for x in (raw if isinstance(raw, list) else [])
             if isinstance(x, list) and len(x) == 3 and all(isinstance(t, str) for t in x)]
@@ -317,7 +317,7 @@ def validate(choices):
              "node_words": check_node_words(choices.get("node_words"), ticked, problems),
              "menu_places": check_menu_places(choices.get("menu_places"), sections, tools,
                                               problems),
-             "own_gone": _own_gone(choices.get("own_gone"))}
+             "own_gone": own_gone_keys(choices.get("own_gone"))}
     photo = choices.get("assistant_photo")  # R-INS-68: "new", "remove", or absent (kept)
     if photo in PHOTO_CHOICES:
         clean["assistant_photo"] = photo

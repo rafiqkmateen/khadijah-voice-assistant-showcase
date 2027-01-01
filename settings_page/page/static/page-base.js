@@ -67,6 +67,21 @@
   // the tab is really unloaded (closed, or left for another page; not kept in the back-forward cache): tell Setup, so its window
   // does not wait 30 minutes. A reload says this too, but its first request follows at once and Setup keeps waiting.
   addEventListener('pagehide', e => { if (!e.persisted && !S.gone) try { fetch('/api/bye', { method: 'POST', keepalive: true, credentials: 'same-origin', cache: 'no-store', headers: { 'Content-Type': 'application/json' }, body: '{}' }); } catch (_) { /* nothing to do */ } });
+  // one request stays open for as long as this tab lives: the browser ends it with the tab, so Setup notices also when the
+  // goodbye above never arrives. The browser opens it again by itself when it is cut; one it ended for good (readyState 2, as
+  // Esc does while the page loads) is asked for anew here. After the last step, or 30 misses in a row, Setup is gone.
+  let held = null, heldMisses = 0;
+  function holdOpen() {
+    if (typeof EventSource === 'undefined' || S.gone) return;
+    held = new EventSource('/api/open');
+    held.onopen = () => { heldMisses = 0; };
+    held.onerror = () => {
+      heldMisses += 1;
+      if (S.gone || S.step === STEP.DONE || heldMisses >= 30) held.close();
+      else if (held.readyState === 2) setTimeout(holdOpen, heldMisses > 1 ? 1000 : 0);
+    };
+  }
+  holdOpen();
   async function api(path, body) {
     const opts = { method: body === undefined ? 'GET' : 'POST', credentials: 'same-origin', cache: 'no-store', redirect: 'error', headers: {} };
     if (body !== undefined) { opts.headers['Content-Type'] = 'application/json'; opts.body = JSON.stringify(body); }

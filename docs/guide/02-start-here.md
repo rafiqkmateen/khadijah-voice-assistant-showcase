@@ -1,20 +1,20 @@
 # Start here
 
 Purpose: walk you from a switched-off laptop program to asking your assistant a question, and then shutting it down.
-Owner: the owner. Version 0.5.3 (0.5.3: Home is not named after your city, the event line does not show your question, and SETTINGS sits beside RESTART and STOP, 2026-12-23; 0.5.2: an out-of-date line about ports taken out, 2026-11-26; 0.5.1: the restart button reads RESTART and your assistant's name; the picture of the box is unchanged, not yet agreed, 2026-11-16; 0.5.0: written for The City, your assistant's new home screen: the opening title, its written answer line, the event line, the restart steps and new pictures, 2026-11-16; 0.4.0: agreed by the owner, 2026-11-04; Escape now says it stops your assistant's reply, and the restart wait is about ten seconds; 0.2.0 was agreed by the owner, 2026-11-02). Date: 2026-12-23.
+Owner: the owner. Version 0.6.0 (0.6.0: your page opens in the browser picked at Setup, and the restart wait, 2026-12-30; 0.5.3: Home is not named after your city, the event line does not show your question, and SETTINGS sits beside RESTART and STOP, 2026-12-23; 0.5.2: an out-of-date line about ports taken out, 2026-11-26; 0.5.1: the restart button reads RESTART and your assistant's name; the picture of the box is unchanged, not yet agreed, 2026-11-16; 0.5.0: written for The City, your assistant's new home screen: the opening title, its written answer line, the event line, the restart steps and new pictures, 2026-11-16; 0.4.0: agreed by the owner, 2026-11-04; Escape now says it stops your assistant's reply, and the restart wait is about ten seconds; 0.2.0 was agreed by the owner, 2026-11-02). Date: 2026-12-30.
 
 Do these steps in order the first time. It takes about five minutes.
 
 ## Before you start
 
-- Your AI key must be saved. If it is not, your assistant will tell you when it starts. The page "Add, change or remove a key" shows how.
+- Your AI key must be saved. Without one your assistant does not start, and the reason is written only in the server log, `logs\assistant_server.log`. The page "Add, change or remove a key" shows how.
 
 ## 1. Start your assistant
 
 1. Open your assistant's folder, `<your assistant's folder>`.
 2. Double-click `start-assistant.bat`.
 
-A black window may flash up for a few seconds and go down again. That means the start worked. Your assistant's working rooms (the server and the file watcher) run out of sight, so there is nothing to leave open. After a short wait, Chrome opens your assistant's page at `http://localhost:8340`.
+A black window may flash up for a few seconds and go down again. That means the start worked. Your assistant's working rooms (the server and the file watcher) run out of sight, so there is nothing to leave open. After a short wait, your assistant's page opens at `http://localhost:8340`, in the browser you picked at Setup, or else in Chrome.
 
 **What you should see:** your assistant's screen, **The City**. First a short title shows your assistant's name, "Your personal assistant" and your city over the picture. When your assistant's server is ready, the title fades and you see Home, with the menu on the left and its card names on the picture. Your assistant's pill in the upper right corner says STANDBY and MIC OFF. A click or any key skips the title.
 
@@ -61,7 +61,7 @@ The button says "Shutting down…". Your assistant's page stops working and its 
 1. Click **RESTART**, right of the message bar.
 2. A box asks whether to restart your assistant. Click **OK**.
 
-The button says "Restarting…". The old tab dims. It closes if it is the tab your assistant's start-up opened; any other tab goes blank, and you can close it. After about ten seconds your assistant starts again, and its page opens again by itself. The new page always loads fresh, with the opening title.
+The button says "Restarting…". The old tab dims. It closes if it is the tab your assistant's start-up opened; any other tab goes blank, and you can close it. After about six seconds your assistant starts again, and a little later its page opens again by itself. The new page always loads fresh, with the opening title.
 
 If your assistant's start file is missing, the restart does not start. A box says so, and nothing is stopped.
 

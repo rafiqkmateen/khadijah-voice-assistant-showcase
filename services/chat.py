@@ -52,7 +52,7 @@ from util.logutil import warn_once
 from util.ratelimit import take_slot
 from market.intent import process_market_intent
 from market.voice import market_by_voice
-from services.local_digest import get_live_digest_context
+from services.cartagena_digest import get_live_digest_context
 from services import claude_restart_voice, flush_voice, premiere
 from services import status_voice
 from services.rea_voice import process_rea_intent, rea_by_voice, rea_program_by_voice
@@ -334,7 +334,7 @@ async def python_reply(session_id, user_text, ws, reply_id):
     # "restart Claude", then "go": Python and the existing restart script only, no model call. A bare "go" counts only
     # right after the question (services/claude_restart_voice.py), so ordinary speech never starts a restart.
     restart_on = features.node_enabled("claude-usage")
-    restart_line = claude_restart_voice.reply(user_text) if restart_on else None
+    restart_line = await asyncio.to_thread(claude_restart_voice.reply, user_text) if restart_on else None
     if restart_line:
         await send_reply(ws, reply_id, restart_line)
         _record_pair(session_id, user_text, restart_line)

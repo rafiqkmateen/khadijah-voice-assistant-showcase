@@ -1,7 +1,7 @@
 # Your notes
 
 Purpose: show you how to save a note and how your assistant uses your notes.
-Owner: the owner. Version 0.1.3 (0.1.3: a heading and the Reverse Engineer name brought up to date, 2026-11-26; 0.1.2: the brief time is military time and its notes are the saved ones, 2026-11-05; 0.1.1: agreed by the owner, 2026-11-02). Date: 2026-11-26.
+Owner: the owner. Version 0.1.4 (0.1.4: Brief me uses notes too, 2026-12-31; 0.1.3: a heading and the Reverse Engineer name brought up to date, 2026-11-26; 0.1.2: the brief time is military time and its notes are the saved ones, 2026-11-05; 0.1.1: agreed by the owner, 2026-11-02). Date: 2026-12-31.
 
 Notes are plain text files on this laptop. They are in the `data\notes` folder inside your assistant's folder.
 
@@ -16,6 +16,8 @@ Notes are plain text files on this laptop. They are in the `data\notes` folder i
 How the note is named: today's date and the first six words. If that name is already used, your assistant adds -2, -3 and so on. Your assistant never replaces an old note.
 
 A note is cut off at 2000 letters.
+
+**Brief me** on a calendar event also sends the AI up to three notes that match the event. See [Tasks and calendar](04-tasks-and-calendar.md).
 
 If you type `remember that` and nothing else, your assistant asks "Remember what?" and adds your form of address, for example "Remember what, sir?"
 

@@ -1,4 +1,4 @@
-"""The Local LLM node's "Check for new items" button (R-LLM-02 to R-LLM-05).
+"""The LLM node's "Check for new items" button (R-LLM-02 to R-LLM-05).
 
 Reads a fixed list of public feeds, only when the button is pressed, and answers with each source's three latest items.
 Nothing is saved, nothing about the person is sent (a request names only the assistant), and a source that fails gives
@@ -17,6 +17,7 @@ from urllib.parse import urlparse
 import httpx
 
 import features
+from util.safe_feed import refuse_entities
 
 log = logging.getLogger("assistant.llm_watch")
 
@@ -158,8 +159,7 @@ def parse_feed(text, site):
 
     An item whose link is not an https address on `site` is left out. A feed that declares entities is refused
     (ValueError), and so is text that is not XML."""
-    if "<!ENTITY" in text:
-        raise ValueError("a feed may not declare entities")
+    refuse_entities(text)
     try:
         root = ET.fromstring(text)
     except ET.ParseError as exc:

@@ -117,3 +117,9 @@ class CalEvent(_Body):
 
 class CalDelete(_Body):
     id: Any = None
+
+
+class CalBrief(_Body):
+    """From "Brief me" on an event: its id and nothing else."""
+
+    id: Any = None

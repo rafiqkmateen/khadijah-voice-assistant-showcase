@@ -280,6 +280,8 @@ def report(flight):
         speed = a.get("speed_mph")
         if _number(speed) and speed > 0:
             minutes += leg / FEET_PER_MILE / speed * 60
+    stays = [point.get("stay_s") for point in waypoints if isinstance(point, dict)]
+    minutes += sum(stay for stay in stays if _number(stay) and stay > 0) / 60
     return {
         "distance_miles": round(feet / FEET_PER_MILE, 3),
         "minutes": round(minutes, 1),

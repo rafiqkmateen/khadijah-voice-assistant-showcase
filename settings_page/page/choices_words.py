@@ -4,23 +4,16 @@ Each is cleaned as plain short text, checked from a sent choice set, put in the 
 with what is saved kept, and read back for the page.
 """
 
-import re
-
 import first_run
 import personal_path
 
 from .choices_catalog import BACKDROP_TOOLS, NODE_WORD_MAX
-from .choices_text import KEY_LOOKS
+from .choices_text import short_words
 
 
 def node_word(value):
     """Return the small word under a node as plain short text ("" for none), R-INS-90."""
-    if not isinstance(value, str):
-        return ""
-    value = re.sub("[\x00-\x1f\x7f\u200b-\u200f\u202a-\u202e\u2066-\u2069<>\"`&]", "",
-                   value)
-    value = " ".join(value.split())[:NODE_WORD_MAX].strip()
-    return "" if KEY_LOOKS.match(value) else value  # a pasted key is never shown on a page
+    return short_words(value, NODE_WORD_MAX, "&")
 
 
 def check_node_words(raw, ticked, problems):

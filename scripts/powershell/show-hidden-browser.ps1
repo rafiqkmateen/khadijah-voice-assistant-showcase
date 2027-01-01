@@ -2,7 +2,7 @@
 show-hidden-browser.ps1
 Purpose: open Khadijah's hidden browser (remote-debugging port 9322) in a window on the screen, so you can sign in
 to a site yourself, or close it with -Hide.
-Owner: maintainer. Version 2.0.1. Date: 2026-12-24. The browser normally runs on a separate Windows desktop that is never
+Owner: the owner. Version 2.0.1. Date: 2026-12-24. The browser normally runs on a separate Windows desktop that is never
 on screen, and a window cannot be moved from one desktop to another: so the browser is closed and started again as a
 window, with the same sign-ins. The work is done by services\chrome_debug.py; this script asks it and says the answer.
 It looks for this app's own port, 9322, and never the earlier app's.
@@ -12,8 +12,8 @@ Close the window when you are done; left alone for five minutes while the app ru
 is closed, a card that needs the browser says so. With -Hide the browser is closed, and the next read starts it hidden.
 
 Usage (works from any folder):
-  powershell -File C:\Users\you\projects\khadijah\scripts\powershell\show-hidden-browser.ps1          # on screen, in front
-  powershell -File C:\Users\you\projects\khadijah\scripts\powershell\show-hidden-browser.ps1 -Hide    # closed
+  powershell -File $env:USERPROFILE\projects\khadijah\scripts\powershell\show-hidden-browser.ps1          # on screen, in front
+  powershell -File $env:USERPROFILE\projects\khadijah\scripts\powershell\show-hidden-browser.ps1 -Hide    # closed
   Add -WhatIf to say what it would do without opening or closing anything.
 #>
 param(

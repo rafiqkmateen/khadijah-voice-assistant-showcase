@@ -13,11 +13,11 @@ from market.runner import (
     cache_market_report,
     kill_process_tree,
     market_debug_chrome_ready,
+    report_reusable,
     run_market_script,
 )
 from market.sanitizer import market_report_or_error
 from settings import (
-    MARKET_CACHE_SECONDS,
     MARKET_MIN_INTERVAL_SECONDS,
     MARKET_RENDER_WAIT_SECONDS,
 )
@@ -53,7 +53,7 @@ async def market_by_voice(
 
     now = time.time()
     cached = market_cache.get(timeframe)
-    if cached and not refresh and now - cached[0] < MARKET_CACHE_SECONDS:
+    if not refresh and report_reusable(cached, now):
         age = int(now - cached[0])
         minutes = age // 60
         ago = "less than a minute ago" if age < 60 else f"{minutes} minute{'s' if minutes != 1 else ''} ago"

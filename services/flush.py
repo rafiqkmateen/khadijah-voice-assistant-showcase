@@ -6,7 +6,8 @@ hands the script every process id that must be left alone (her server and its ch
 every Claude process), asks for the list first and the go second, and lets Windows ask the owner for Administrator
 rights for the run, waiting up to five minutes for his answer (R-FLU-01 to R-FLU-07, Developer Guide 13.10). While a
 run goes the script writes a progress file after each step, and `progress_sync` turns it into ticks for the card; the
-end of a run becomes a result panel that is kept with the last run (R-FLU-13 to R-FLU-15)."""
+end of a run becomes a result panel that is kept with the last run (R-FLU-13 to R-FLU-15).
+`explain` asks the AI what one listed program is, by its name alone (R-FLU-16 to R-FLU-18)."""
 
 import json
 import logging
@@ -21,7 +22,7 @@ import time
 import psutil
 
 from appstate import rea_state
-from services import chrome_debug, go_pending
+from services import chrome_debug, go_pending, haiku
 import settings
 from util.jsonfile import read_json, write_json
 
@@ -51,7 +52,9 @@ HELPER_ID = re.compile(r"\d+:\d+")  # a browser helper the scan listed: process 
 BROWSERS = ("chrome.exe", "msedge.exe")
 ARM_SECONDS = 600  # a go counts this long after the list was shown
 ADMIN_WAIT_SECONDS = 300  # how long the Windows prompt waits for the owner
-RUN_GRACE_SECONDS = 120  # after a Yes in time, how long a started run may take to send its answer back
+RUN_GRACE_SECONDS = (
+    120  # after a Yes in time, how long a started run may take to send its answer back
+)
 QUESTION = "Say go and I will close them. Windows will ask for permission, and you press Yes."
 LAST_FILE = os.path.join(
     settings.DATA_DIR, "flush-last.json"
@@ -61,6 +64,14 @@ CAVEAT = (
     "Browsers also start new helpers within seconds, so a list made after a flush can show some again. "
     "That is normal."
 )  # R-FLU-09
+EXPLAIN_SYSTEM = (
+    "You are given the name of a Windows program and nothing else. In at most three short "
+    "sentences of plain text, say what a program of this name usually is and what stops working "
+    "when it is closed. If you do not know the name, say so and do not guess. You have not seen "
+    "the program itself, so never call it safe."
+)  # R-FLU-17: the same text for every program
+EXPLAIN_MAX_TOKENS = 200
+NOT_LISTED = "That program is not on the current list. Open the card again."
 
 _lock = threading.Lock()
 _state = {
@@ -176,7 +187,12 @@ def compute_protected_pids():
         if p["name"].lower() == "node.exe" and "claude" in p["cmdline"].lower()
     }  # fmt: skip
     roots |= _browser_roots(
-        procs, {p["pid"] for p in procs if p["name"].lower() in BROWSERS and "--headless" in p["cmdline"]}
+        procs,
+        {
+            p["pid"]
+            for p in procs
+            if p["name"].lower() in BROWSERS and "--headless" in p["cmdline"]
+        },
     )
     roots |= _page_chrome_roots(procs, _browser_roots(procs, _port_clients()))
     protected, stack = _ancestors(procs), list(roots)
@@ -282,6 +298,17 @@ def _run_script(mode, programs, protect, helpers=(), program_ids=()):
     handle, out_file = tempfile.mkstemp(prefix="flush_", suffix=".json")
     os.close(handle)
     os.remove(out_file)
+    try:
+        return _answer_from_script(out_file, mode, programs, protect, helpers, program_ids)
+    finally:  # read or not, the answer file is not left in Temp
+        try:
+            os.remove(out_file)
+        except OSError:
+            pass  # the script wrote none
+
+
+def _answer_from_script(out_file, mode, programs, protect, helpers, program_ids):
+    """Start the script, which writes its answer to `out_file`, and return that answer."""
     run = mode == "run"
     deadline = time.time() + ADMIN_WAIT_SECONDS if run else None
     progress = progress_file() if run else None
@@ -434,12 +461,13 @@ def build_steps(shown, helpers):
     """The plain steps a run takes, for the card (R-FLU-08)."""
     count, mb = helpers.get("count", 0), helpers.get("mb", 0)
     named = ", ".join(f"{p['name']} ({p['count']})" for p in shown)
-    return [
-        f"Close {count} browser helpers that are not windows, about {_megabytes(mb)} MB. Your windows, the network, sound and extension helpers, and the Chrome showing the assistant's page are left alone.",
-        f"Close these programs if they are running: {named}." if named else "Close the listed programs if they are running (none are now).",
-        "Clear the name lookup cache (DNS).",
-        "Trim the memory held by your other open programs. The assistant's server, the Chrome showing its page, its page-reading Chrome and every Claude process are skipped.",
-    ]  # fmt: skip
+    words = {
+        "helpers": f"Close {count} browser helpers that are not windows, about {_megabytes(mb)} MB. Your windows, the network, sound and extension helpers, and the Chrome showing the assistant's page are left alone.",
+        "programs": f"Close these programs if they are running: {named}." if named else "Close the listed programs if they are running (none are now).",
+        "dns": "Clear the name lookup cache (DNS).",
+        "trim": "Trim the memory held by your other open programs. The assistant's server, the Chrome showing its page, its page-reading Chrome and every Claude process are skipped.",
+    }  # fmt: skip
+    return [words[key] for key, _ in STEP_ORDER]  # the order a run takes them
 
 
 def last_run():
@@ -458,7 +486,14 @@ def _save_last_run(done):
         "free_after_mb": done.get("free_mb_after", 0),
         "result": build_result(done),
     }
-    write_json(LAST_FILE, record)
+    try:
+        write_json(LAST_FILE, record)
+    except OSError:
+        # the programs are already closed: he still gets the report (R725)
+        log.warning("the flush record could not be saved", exc_info=True)
+        unsaved = " I could not save this run's record."
+        record["report"] += unsaved
+        record["result"]["headline"] += unsaved
     return record
 
 
@@ -527,6 +562,18 @@ def scan_sync(runner=None):
         "free_mb": found.get("free_mb_before"), "question": QUESTION,
         "steps": build_steps(shown, helpers), "caveat": CAVEAT, "last_run": last_run(),
     }  # fmt: skip
+
+
+async def explain(name):
+    """Ask the AI what one program on the shown list is, by its name and nothing else (R-FLU-17).
+
+    This closes nothing and leaves a waiting go as it was. The lock is free while the AI thinks."""
+    with _lock:
+        listed = isinstance(name, str) and name in _state["shown"]
+    if not listed:
+        return {"ok": False, "note": NOT_LISTED}
+    answer, note = await haiku.ask_small(EXPLAIN_SYSTEM, name, EXPLAIN_MAX_TOKENS)
+    return {"ok": False, "note": note} if note else {"ok": True, "answer": answer}
 
 
 def run_sync(go, runner=None):
@@ -599,7 +646,7 @@ def _run_claimed(runner, programs, protect, shown, helpers, program_ids):
     last = _save_last_run(done)
     return {
         "ok": True,
-        "report": report_line(done),
+        "report": last["report"],
         "last_run": last,
         **done,
         "result": last["result"],

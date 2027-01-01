@@ -38,8 +38,6 @@
             /* the frame's business */
         }
     };
-    const clock = () => { const d = new Date(); return String(d.getHours()).padStart(2, '0') + String(d.getMinutes()).padStart(2, '0'); };
-
     // Her api() in short: same origin, JSON in and out, a failed answer throws with its status.
     async function api(path, opts = {}) {
         const init = { method: opts.method || 'GET' };
@@ -133,7 +131,7 @@
         if (!c) return;
         c.sending = false;
         if (d.ok) {
-            c.msgs.push({ out: true, text: String(d.text || ''), time: clock() });
+            c.msgs.push({ out: true, text: String(d.text || ''), time: state().now() });
             if (c.msgs.length > WA_MSG_KEEP) c.msgs.shift();
             c.failed = false;
             c.lastSent = '';

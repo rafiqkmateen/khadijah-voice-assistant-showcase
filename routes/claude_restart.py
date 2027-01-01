@@ -1,6 +1,8 @@
 """Restart Claude routes: ask, run on go, and read the state. The work is services/claude_restart.py; this file only
 guards the request the way every other local route is guarded (same origin) and checks the feature is switched on."""
 
+import asyncio
+
 from fastapi import APIRouter, Request, Response
 
 import features
@@ -28,7 +30,8 @@ async def claude_restart_post(request: Request):
         except ValueError:
             return Response(status_code=400)
         go = isinstance(body, dict) and body.get("go") is True
-    return claude_restart.confirm() if go else claude_restart.ask()
+    # A go checks the installed tool first, which takes a moment, so it runs beside the server's loop.
+    return await asyncio.to_thread(claude_restart.confirm) if go else claude_restart.ask()
 
 
 @router.get("/api/claude-restart/status")

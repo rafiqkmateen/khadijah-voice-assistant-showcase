@@ -7,6 +7,11 @@ function sizeCanvases() { DPR = Math.min(2, devicePixelRatio || 1); fx.width = W
 sizeCanvases();
 const motes = Array.from({ length: 34 }, () => ({ x: Math.random(), y: Math.random(), z: .3 + Math.random() * .7, r: 1 + Math.random() * 3, ph: Math.random() * 6.28 }));
 let trail = null; // {id, t0, color}
+// Where the light trail leaves from: the picture of her on screen (the face circle in her pill), else her globe's spot.
+function trailStart() {
+  const face = document.querySelector('#pill .pf'), r = face && face.getBoundingClientRect();
+  return r && r.width ? { x: r.left + r.width / 2, y: r.top + r.height / 2 } : { x: planet.x, y: planet.y };
+}
 // The point that bends the light trail (a quadratic curve) between its two ends. A long one flattens, so that its highest point stays
 // TRAIL_TOP px under the top edge of the window: the glow of its head reaches 22. An end that stands higher is then the highest point.
 const TRAIL_TOP = 24;
@@ -54,7 +59,7 @@ function drawFx(dt, now) {
   // light trail from Khadijah to a building
   if (trail) {
     const to = screenPos[trail.id];
-    const from = { x: planet.x, y: planet.y };
+    const from = trailStart();
     if (to && to.a > .05) {
       const age = (now - trail.t0) / 1000;
       const head = clamp(ease(clamp(age / 1.3, 0, 1)), 0, 1);
@@ -205,7 +210,7 @@ function pillSet(s) {
   const w = (window.CityBridge && CityBridge.mic && CityBridge.mic.word && CityBridge.mic.word(s)) || PILL_WORD[s] || 'LISTENING'; pill.word = w; // hookup-A: her real state word once her mic is hooked up (R-SCR-52)
   const el = $('pill'); if (!el) return;
   $('pillState').textContent = w;
-  el.style.setProperty('--sc', PILL_COL[w] || TONE[(GROUP_SECTIONS.find(s => s.id === 'city') || {}).group]); // the city section's tone
+  el.style.setProperty('--sc', PILL_COL[w] || TONE[(GROUP_SECTIONS.find(s => s.id === 'cartagena') || {}).group]); // the city section's tone
   el.classList.toggle('thinking', w === 'THINKING');
   faceStep(); // hookup-D earlier
 } // hookup-D earlier

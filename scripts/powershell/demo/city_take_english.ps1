@@ -1,7 +1,7 @@
 # Purpose: record one third of the English part of the City demo video (demo-video.md section 4.1, short version) with OBS.
 #          The three thirds are recorded as separate takes, each on its own hidden hour setting (decimal hours):
 #          third 1 day (hour=12), third 2 dusk (hour=16.95, about 1657), third 3 night (hour=22), then spliced in order.
-# Owner: maintainer. Version 1.2.0 (2026-11-16; 1.2.0: three thirds on three hours; 1.1.0: short holds, no Flush run).
+# Owner: the owner. Version 1.2.0 (2026-11-16; 1.2.0: three thirds on three hours; 1.1.0: short holds, no Flush run).
 # Run:   powershell -File scripts\powershell\demo\city_take_english.ps1 -Third 1   (then 2, then 3)
 #        extra switches: -IncludeNetworkDoctor, -IncludeReverseEngineer, -IncludeWhatsApp (all off by default)
 # Third 1: her title (plays on a reload), opening look, greeting, what can you do, the place walk.
@@ -71,7 +71,7 @@ function Invoke-Third1 {
     Add-Line $Lines 'row3' 'What can you do'
     # row 4: the places, about 3 seconds each (the footage fades in over about a second), no card opened
     Add-Mark 'row4-starts'
-    foreach ($p in 'market', 'system', 'personal', 'claude', 'google', 'city', 'drone') { Open-Place $p; Hold 3 }
+    foreach ($p in 'market', 'system', 'personal', 'claude', 'google', 'cartagena', 'drone') { Open-Place $p; Hold 3 }
     Add-Mark 'row4-done'
 }
 
@@ -94,12 +94,12 @@ function Invoke-Third2 {
     Open-FirstCard
     Add-Mark 'row8-starts'
     Hold 5
-    Open-Place 'city'; Hold 1.5
+    Open-Place 'cartagena'; Hold 1.5
     Open-FirstCard
     Add-Mark 'row9-starts'
     Hold 3
     Open-Place 'home'; Hold 1
-    Add-Line $Lines 'row9-weather' 'What is the weather in Springfield'
+    Add-Line $Lines 'row9-weather' 'What is the weather today'
     Open-Place 'calendar'; Hold 2
     Add-Line $Lines 'row10-calendar' 'What is on my calendar this week'
     Open-Place 'tasks'; Hold 2

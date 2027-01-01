@@ -11,15 +11,15 @@ const GRAPH = {
     { "id": "reverse-engineer", "label": "Reverse Engineer", "group": "Market Research", "color": "#ffffff", "val": 6, "type": "reverseengineer", "excerpt": "Looks at a website, a program or an app and explains how it is built. It never runs the program.", "logo": { "files": ["/city/home/logos/reverse-engineer.png"], "badge": "TECH" } },
     { "id": "server-info", "label": "Server Info", "group": "System Applications", "color": "#ff2244", "val": 6, "type": "serverlog", "excerpt": "A live list of what the assistant is doing: replies, voice and connections.", "logo": { "files": ["/city/home/logos/server-info.png"], "badge": "LOG" } },
     { "id": "storage-auditor", "label": "Local Storage Auditor", "group": "System Applications", "color": "#ff2244", "val": 5, "type": "storage", "excerpt": "Shows how full your disk is, and cleans only what you tick.", "logo": { "files": ["/city/home/logos/storage-auditor.svg"], "badge": "DISK" } },
-    { "id": "sports-teams", "label": "Sports Teams", "group": "Personal Core", "color": "#0099ff", "val": 7, "type": "sports", "excerpt": "Scores and schedules for your teams.", "logo": { "files": ["/city/home/logos/sports-teams.png"], "badge": "TEAM" } },
+    { "id": "philly-sports", "label": "Sports Teams", "group": "Personal Core", "color": "#0099ff", "val": 7, "type": "sports", "excerpt": "Scores and schedules for your teams.", "logo": { "files": ["/city/home/logos/phi-eagles.png"], "badge": "TEAM" } },
     { "id": "portfolio-status", "label": "Stock Portfolio Status", "group": "Financial Engines", "color": "#00ff66", "val": 9, "type": "portfolio", "excerpt": "Adds up your accounts in one report.", "logo": { "files": ["/city/home/logos/portfolio-status.svg"], "badge": "STOCK" } },
     { "id": "claude-usage", "label": "Claude Usage", "group": "AI", "color": "#ff8800", "val": 7, "type": "claude", "excerpt": "Claude plan limits and credits from your latest snapshot, plus Khadijah's live API spend.", "logo": { "files": ["/city/home/logos/claude-usage.png"], "badge": "PLAN" } },
     { "id": "google-news", "label": "Google News", "group": "Google", "color": "#ff33aa", "val": 6, "type": "googlenews", "excerpt": "Top stories from Google News; each headline opens its article in a new tab.", "logo": { "files": ["/city/home/logos/google-news.png"], "light": true, "badge": "NEWS" } },
     { "id": "tbu-2", "label": "TBU", "group": "TBU", "color": "#888888", "val": 4, "type": "tbu", "excerpt": "Reserved." },
     { "id": "tbu-3", "label": "TBU", "group": "TBU", "color": "#888888", "val": 4, "type": "tbu", "excerpt": "Reserved." },
-    { "id": "local-news", "label": "Local News", "group": "City", "color": "#ffd700", "val": 7, "type": "digest", "excerpt": "Your city's weather, alerts, headlines, local events and an exchange rate.", "logo": { "files": ["/city/home/logos/local-news.svg"], "badge": "LOCAL" } },
-    { "id": "in-theaters", "label": "In Theaters", "group": "City", "color": "#ffd700", "val": 6, "type": "cinema", "excerpt": "Films showing now.", "logo": { "files": ["/city/home/logos/cinema-mark.png"], "badge": "FILM" } },
-    { "id": "coming-soon", "label": "Coming Soon", "group": "City", "color": "#ffd700", "val": 6, "type": "comingsoon", "excerpt": "Films coming soon, by release date.", "logo": { "files": ["/city/home/logos/cinema-mark.png"], "badge": "SOON" } },
+    { "id": "cartagena-digest", "label": "Local News", "group": "City", "color": "#ffd700", "val": 7, "type": "digest", "excerpt": "Your city's weather, alerts, headlines, local events and an exchange rate.", "logo": { "files": ["/city/home/logos/cartagena-digest.svg"], "badge": "LOCAL" } },
+    { "id": "in-theaters", "label": "In Theaters", "group": "City", "color": "#ffd700", "val": 6, "type": "cinema", "excerpt": "Films showing now.", "logo": { "files": ["/city/home/logos/cinecolombia-mark.png"], "badge": "FILM" } },
+    { "id": "coming-soon", "label": "Coming Soon", "group": "City", "color": "#ffd700", "val": 6, "type": "comingsoon", "excerpt": "Films coming soon, by release date.", "logo": { "files": ["/city/home/logos/cinecolombia-mark.png"], "badge": "SOON" } },
     { "id": "tbu-6", "label": "TBU", "group": "TBU", "color": "#888888", "val": 4, "type": "tbu", "excerpt": "Reserved." },
     { "id": "tbu-8", "label": "TBU", "group": "TBU", "color": "#888888", "val": 4, "type": "tbu", "excerpt": "Reserved." },
     { "id": "tbu-9", "label": "TBU", "group": "TBU", "color": "#888888", "val": 4, "type": "tbu", "excerpt": "Reserved." },
@@ -41,19 +41,19 @@ const GRAPH = {
   ],
   "links": [
     { "source": "portfolio-status", "target": "ibkr-tracker" }, { "source": "portfolio-status", "target": "webull-main" }, { "source": "portfolio-status", "target": "webull-crypto" },
-    { "source": "portfolio-status", "target": "sports-teams" }, { "source": "portfolio-status", "target": "claude-usage" },
+    { "source": "portfolio-status", "target": "philly-sports" }, { "source": "portfolio-status", "target": "claude-usage" },
     { "source": "claude-usage", "target": "google-news" }, { "source": "claude-usage", "target": "tbu-2" }, { "source": "claude-usage", "target": "tbu-3" },
-    { "source": "sports-teams", "target": "local-news" },
-    { "source": "local-news", "target": "in-theaters" }, { "source": "in-theaters", "target": "coming-soon" }, { "source": "coming-soon", "target": "tbu-6" },
+    { "source": "philly-sports", "target": "cartagena-digest" },
+    { "source": "cartagena-digest", "target": "in-theaters" }, { "source": "in-theaters", "target": "coming-soon" }, { "source": "coming-soon", "target": "tbu-6" },
     { "source": "tbu-8", "target": "tbu-9" }, { "source": "tbu-9", "target": "tbu-10" },
     { "source": "tbu-11", "target": "tbu-12" }, { "source": "tbu-12", "target": "local-llm" }, { "source": "local-llm", "target": "great-debate" },
     { "source": "portfolio-status", "target": "tbu-11" },
     { "source": "tbu-13", "target": "tbu-14" }, { "source": "tbu-14", "target": "tbu-15" }, { "source": "tbu-15", "target": "tbu-16" }, { "source": "drs-companion", "target": "mission-planner" },
     { "source": "great-debate", "target": "tbu-13" }, { "source": "google-news", "target": "tbu-15" },
     { "source": "great-debate", "target": "reverse-engineer" },
-    { "source": "storage-auditor", "target": "tbu-16" }, { "source": "local-news", "target": "mission-planner" }, { "source": "webull-crypto", "target": "tbu-14" },
+    { "source": "storage-auditor", "target": "tbu-16" }, { "source": "cartagena-digest", "target": "mission-planner" }, { "source": "webull-crypto", "target": "tbu-14" },
     { "source": "ibkr-tracker", "target": "webull-main" }, { "source": "webull-main", "target": "webull-crypto" }, { "source": "server-info", "target": "storage-auditor" },
-    { "source": "network-doctor", "target": "server-info" }, { "source": "in-theaters", "target": "sports-teams" }, { "source": "claude-usage", "target": "gemini-usage" }, { "source": "storage-auditor", "target": "flush-resources" }
+    { "source": "network-doctor", "target": "server-info" }, { "source": "in-theaters", "target": "philly-sports" }, { "source": "claude-usage", "target": "gemini-usage" }, { "source": "storage-auditor", "target": "flush-resources" }
   ]
 };
 
@@ -67,7 +67,7 @@ const GROUP_SECTIONS = [
     { id: 'personal', group: 'Personal Core', tone: '#4da8ff' },
     { id: 'claude', group: 'AI', tone: '#f09a3e' },
     { id: 'google', group: 'Google', tone: '#ee5fb7' },
-    { id: 'city', group: 'City', tone: '#e8c64a' },
+    { id: 'cartagena', group: 'City', tone: '#e8c64a' },
     { id: 'drone', group: 'Drone Ops & Editing', tone: '#3fd6c0' }
 ];
 
@@ -84,5 +84,5 @@ const GROUP_SECTIONS = [
     if (text(excerpts[n.id])) n.excerpt = text(excerpts[n.id]);
     if (text(labels[n.id])) n.label = text(labels[n.id]);
   });
-  if (city) GROUP_SECTIONS.forEach(s => { if (s.id === 'city') s.group = city; });
+  if (city) GROUP_SECTIONS.forEach(s => { if (s.id === 'cartagena') s.group = city; });
 })();

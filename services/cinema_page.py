@@ -139,7 +139,17 @@ def web_address(value):
     text = value.strip() if isinstance(value, str) else ""
     if len(text) > 500 or any(c.isspace() for c in text):
         return ""
-    return text if re.match(r"^https?://[^\s/?#]+\.[^\s/?#]+", text, re.I) else ""
+    if not re.match(r"^https?://[^\s/?#]+\.[^\s/?#]+", text, re.I):
+        return ""
+    return "" if _unsafe_site_part(text) else text
+
+
+def _unsafe_site_part(url):
+    """Tell whether a link's site part carries a login, or cannot be read."""
+    try:
+        return "@" in urllib.parse.urlsplit(url).netloc
+    except ValueError:  # boundary: the parser refuses some odd characters
+        return True
 
 
 def _host(url):
@@ -235,7 +245,7 @@ def clean_link(link, saved_url, base_url=None):
         parts = urllib.parse.urlsplit(full)
     except ValueError:  # boundary: the parser refuses some odd characters; that link is dropped
         return ""
-    if parts.scheme not in ("http", "https") or not parts.hostname:
+    if parts.scheme not in ("http", "https") or not parts.hostname or _unsafe_site_part(full):
         return ""
     return full if _site(parts.hostname.lower()) == _site(_host(saved_url)) else ""
 
@@ -708,7 +718,10 @@ async def english_synopses(films, cfg):
                     and all(isinstance(x, str) and x.strip() for x in english)):
                 raise ValueError("the synopses did not come back one for one")
             if len(_synopses) + len(todo) > SYNOPSIS_CACHE_MAX:
+                wanted = {f.get("synopsis") for f in films}
+                shown = {k: v for k, v in _synopses.items() if k in wanted}
                 _synopses.clear()
+                _synopses.update(shown)
             _synopses.update(zip(todo, (clean(x, 800) for x in english)))
         except (*API_ERRORS, ValueError) as exc:
             warn_once(log, "the cinema synopsis translation", exc)

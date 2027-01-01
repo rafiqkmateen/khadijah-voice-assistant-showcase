@@ -21,7 +21,7 @@ const FXOWN = {
   'system night': [[3781, FXNIGHT.system.w], [2500, [[.6, .78], [.56, .46], [.48, .16], [.32, 0], [.41, .72]]], [2041, [[.68, .78], [.6, .56], [.42, .28], [.36, 0], [.36, .7]]]],
   'research night': [[2601, FXNIGHT.research.w], [2041, [[.29, .82], [.332, .108], [.75, .6]]]], 'personal night': [[2601, FXNIGHT.personal.w], [2041, [[.65, .7]]]],
   'city day': [[2041, FXTHREE]], // the city section of a copy made by Setup, which is never at night
-  'research day': [[2041, FXTHREE]], 'city day': [[2041, FXTHREE]], 'city night': [[2041, FXTHREE]],
+  'research day': [[2041, FXTHREE]], 'cartagena day': [[2041, FXTHREE]], 'cartagena night': [[2041, FXTHREE]],
   'claude night': [[2041, FXNIGHT.claude.w]],
 };
 // What a film shows, in its own px (left, top, right, bottom), measured over its whole loop on 2026-12-27: the heads a name keeps clear

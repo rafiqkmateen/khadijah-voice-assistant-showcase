@@ -6,7 +6,7 @@ Purpose: how her server serves The City as her home screen. Owner: the owner. Ve
 
 - `/city`, `/city/`, `/city/home` redirect to `/city/home/` (the slash matters: City links its clips as `../assets/`).
 - `/city/home/<file>` comes from frontend\city\home (integration, 2026-11-15): index.html, city.css, web-address.js, template.js, app.js and the app-*.js files split from it, her-cards.css and the other her-cards-*.css sheets (one per card job, loaded in order), her-seams.js, boot.js, tracks.js, tracks-4k.js. Her scripts (three.min.js, graph-nodes.js, the cards-*.js files and the rest) are in `home\parts\`, `home\parts\vendor\` and `home\logos\`, served at `/city/home/parts/...` and `/city/home/logos/...`.
-- `/city/assets/<file>` comes from the clips folder, the one setting `HOME_MEDIA_DIR` in settings.py (the `KHADIJAH_HOME_MEDIA_DIR` variable, else `home-media` in the install folder), with byte ranges (seek and loop work).
+- `/city/assets/<file>` comes from the clips folder, the one setting `HOME_MEDIA_DIR` in settings.py (the folder named by `home_media_live_dir` in the settings file, else `home-media` in the install folder), with byte ranges (seek and loop work).
 - The page gets her content policy (routes\security.py). It has no inline script.
 - There is no `/static/` any more: every `/static/...` address answers Not found.
 - `/city/bridge/bridge-*.js` comes from frontend\city, bridge scripts only. Notes and backup stay hidden.

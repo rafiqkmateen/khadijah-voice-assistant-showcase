@@ -20,6 +20,7 @@ from urllib.parse import urlparse
 from playwright import async_api as pw_api
 
 from services import chrome_debug
+from services import cinema_record
 from services import rea_tool
 import settings
 
@@ -132,10 +133,14 @@ def _tracker_hits(hostnames):
     return {label: sorted(hosts) for label, hosts in hits.items()}
 
 
-def _header_hits(headers_seen):
-    """A short list of (label, evidence) pairs from response headers (Server, X-Powered-By and friends)."""
+def _header_hits(replies, site):
+    """(label, evidence) pairs from `site`'s own Server and X-Powered-By headers."""
     hits = []
-    seen_values = {v.lower() for h in headers_seen for v in h.values()}
+    seen_values = {
+        headers.get(name, "").lower()
+        for url, headers in replies if site and cinema_record.site_host(url) == site
+        for name in ("server", "x-powered-by")
+    }
     checks = (
         ("cloudflare", "Cloudflare (CDN)", "a response header named Cloudflare"),
         ("vercel", "Vercel (hosting)", "a response header named Vercel"),
@@ -236,7 +241,7 @@ async def teardown(url, scope="full"):
     """Reads `url` in the shared debug Chrome and returns a dict describing its stack, with every claim tied to
     the evidence that produced it. {"ok": False, "note": ...} on a failed read. scope ("full" or "stack") only
     changes which lines the voice layer speaks back -- the full report is always built and always saved."""
-    hostnames, headers_seen = [], []
+    hostnames, replies = [], []
     shown = rea_tool.plain_line(url, 2000)  # for what she says; the page is opened by its real address
 
     def on_response(response):
@@ -244,7 +249,7 @@ async def teardown(url, scope="full"):
             return
         hostnames.append(_hostname(response.url))
         with contextlib.suppress(Exception):
-            headers_seen.append(response.headers)
+            replies.append((response.url, response.headers))
 
     async with debug_tab() as (_context, page):
         page.on("response", on_response)
@@ -268,7 +273,7 @@ async def teardown(url, scope="full"):
     final_url = rea_tool.plain_line(final_url, 2000)  # the site chose it (redirects): kept as data
     tracker_hits = _tracker_hits(hostnames)
     stack = [(label, ", ".join(hosts)) for label, hosts in tracker_hits.items()]
-    stack += _header_hits(headers_seen)
+    stack += _header_hits(replies, cinema_record.site_host(real_url))
     stack += _dom_hits(dom.get("signals") or {})
     # same label from two kinds of evidence (e.g. Cloudflare by host AND by header): keep one row, merge the evidence.
     merged = {}

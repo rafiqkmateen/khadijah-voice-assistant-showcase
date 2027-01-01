@@ -44,7 +44,7 @@
    (`var(--accent)`, already used for `.card-bar i`) so a linked headline reads differently from a plain one at a glance,
    with a visible underline at rest and a solid one on hover/focus -- never the browser's default blue/visited-
    purple, which would clash with everything else on this card. */
-:is(#card-panel, #debate-panel) .card-bullets li a {
+:is(#card-panel, #debate-panel) .card-bullets li a, :is(#card-panel, #debate-panel) .card-bullets-credit a {
     color: var(--accent);
     text-decoration: underline;
     text-decoration-color: rgba(var(--accent-rgb), 0.55);
@@ -52,6 +52,11 @@
 :is(#card-panel, #debate-panel) .card-bullets li a:hover, :is(#card-panel, #debate-panel) .card-bullets li a:focus-visible {
     text-decoration-color: currentColor;
 }
-:is(#card-panel, #debate-panel) .card-bullets li a:visited {
+:is(#card-panel, #debate-panel) .card-bullets li a:visited, :is(#card-panel, #debate-panel) .card-bullets-credit a:visited {
     color: var(--accent);
+}
+/* The credit under a list made from a free travel guide: smaller than the list it belongs to. */
+:is(#card-panel, #debate-panel) .card-bullets-credit {
+    font-size: 0.85em;
+    color: #b8cbdc;
 }

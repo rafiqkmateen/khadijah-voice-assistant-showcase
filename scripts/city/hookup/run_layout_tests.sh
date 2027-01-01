@@ -2,7 +2,7 @@
 # The event line at the lower left and the cards to the right margin (CL-188, CL-189; R-SCR-63, R-SCR-83, R-SCR-84; C70): runs every
 # test the layout fix's independent auditor wrote or changed, and writes one results file.
 # Purpose: the one way to run the layout fix's tests, for the builder and for the audit.
-# Owner: maintainer. Version 1.1.0, 2026-11-15 (1.1.0: his two screens only, 1707x987 and 3840x1000; 1.0.0: first version), written by the independent auditor before the build. Builders never change it.
+# Owner: the owner. Version 1.1.0, 2026-11-15 (1.1.0: his two screens only, 1707x987 and 3840x1000; 1.0.0: first version), written by the independent auditor before the build. Builders never change it.
 #
 # Usage (Git Bash, from anywhere):
 #   bash scripts/city/hookup/run_layout_tests.sh <label> [--port 8404] [--cdp 9592] [--quick]

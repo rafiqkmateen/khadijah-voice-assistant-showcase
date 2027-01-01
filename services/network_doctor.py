@@ -80,17 +80,6 @@ def find_tool():
     return None
 
 
-# Windows refuses to start the program: 4551 is Smart App Control or another application control policy, 1260 is a
-# group policy. Trying again never helps, so the card says what happened instead of "try again" (the owner, 17-NOV-26).
-WINDOWS_BLOCKED = {4551, 1260}
-BLOCKED_NOTE = (
-    "Windows blocked Network Doctor's program file, so the check did not run. "
-    "Windows refuses programs it does not recognize, and this one is free and not signed. "
-    "To use it, turn Smart App Control off in Windows Security. "
-    "Trying again will not help."
-)
-
-
 def _fail(note, **extra):
     """A plain note and no readings."""
     return {"ok": False, "note": note, **extra}
@@ -286,8 +275,8 @@ def run_check(runner=None):
         code, out = (runner or network_doctor_tool.run_tool)(tool, CHECK_ARGS)
     except (OSError, subprocess.SubprocessError) as e:
         log.warning("Network Doctor did not run: %s", e)
-        if getattr(e, "winerror", None) in WINDOWS_BLOCKED:
-            return _fail(BLOCKED_NOTE, blocked=True)
+        if network_doctor_tool.was_blocked(e):
+            return _fail(network_doctor_tool.BLOCKED_NOTE, blocked=True)
         return _fail("Network Doctor could not run. Try again in a moment.")
     finally:
         end()

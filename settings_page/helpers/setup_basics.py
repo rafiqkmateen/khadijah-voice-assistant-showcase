@@ -64,6 +64,14 @@ def finite_number(value):
         return None
 
 
+def on_globe(latitude, longitude):
+    """Return (latitude, longitude) as numbers when they are a place on the globe, else None."""
+    lat, lon = finite_number(latitude), finite_number(longitude)
+    if lat is None or lon is None or abs(lat) > 90 or abs(lon) > 180:
+        return None
+    return float(lat), float(lon)
+
+
 def web_address(raw):
     """Return an http(s) web address, or raise BadAnswer."""
     text = no_hidden(str(raw)).strip()

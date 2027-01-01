@@ -393,7 +393,7 @@ def _is_prompt(row):
 
 
 def this_turns_text(transcript_path):
-    """Return what Claude said in words since the owner's last message (no tool calls)."""
+    """Return Claude's words since the owner's last message (no thinking, no tool calls)."""
     return "\n".join(this_turns_messages(transcript_path))
 
 
@@ -433,7 +433,7 @@ def _run_hook(stdin, stdout, config, rules_file):
         problems = find_problems(this_turns_messages(data["transcript_path"]), rules)
         if problems:
             reason = (
-                "the owner's rules were broken in this reply. "
+                "The owner's rules were broken in this reply. "
                 + " ".join(problems)
                 + " Do not write the reply again: it is already on his screen and he would read it"
                 " twice. Say in one short sentence, in plain words and with no question, which"
@@ -529,9 +529,13 @@ def _hook_groups(settings):
     return settings.setdefault("hooks", {}).setdefault("Stop", [])
 
 
-def _ours(group):
-    """Say whether a hook group holds this script."""
-    return any("reply_rules.py" in h.get("command", "") for h in group.get("hooks", []))
+def _without_ours(group):
+    """Return the group without this script's hooks; None when it held nothing else."""
+    hooks = group.get("hooks", [])
+    kept = [h for h in hooks if "reply_rules.py" not in h.get("command", "")]
+    if kept == hooks:
+        return group
+    return {**group, "hooks": kept} if kept else None
 
 
 def _edit_settings(settings_file, add):
@@ -541,7 +545,7 @@ def _edit_settings(settings_file, add):
     backup = path.with_name(path.name + SETTINGS_BACKUP_SUFFIX)
     if path.exists() and not backup.exists():
         backup.write_text(path.read_text(encoding="utf-8"), encoding="utf-8")
-    groups = [g for g in _hook_groups(settings) if not _ours(g)]
+    groups = [g for g in map(_without_ours, _hook_groups(settings)) if g is not None]
     if add:
         groups.append({"hooks": [{"type": "command", "command": _command()}]})
     settings["hooks"]["Stop"] = groups

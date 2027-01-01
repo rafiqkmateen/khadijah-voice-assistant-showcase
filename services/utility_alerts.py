@@ -21,6 +21,7 @@ import httpx
 
 from services import city_digest
 from util.logutil import warn_once
+from util.safe_feed import read_xml
 
 log = logging.getLogger("assistant.utility_alerts")
 
@@ -265,7 +266,7 @@ def _feed_lines(body):
     if not re.match(rb"(?:\xef\xbb\xbf)?\s*<(?:\?xml|rss|feed)\b", body[:200]):
         return None
     try:
-        root = ET.fromstring(body)
+        root = read_xml(body)
     except ET.ParseError:
         return None
     if root.tag.rpartition("}")[2] not in ("rss", "feed"):

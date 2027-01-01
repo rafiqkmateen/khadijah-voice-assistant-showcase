@@ -22,10 +22,9 @@
     names(); // the brand and the tab say Settings (screenshot fix 9)
     $('#settings-lead').textContent = 'Change what you want, then press Save on the last step. Anything you do not touch stays ' +
       'exactly as it is, backdrops and saved keys too. Only the boxes ' + A() + ' reads are shown.';
-    // the usage-card hint says what the public app does; this program counts the other AIs' use in one total
+    // the page's own usage-card hint names items to pick on the next step; only a copy made by Setup has them
     const nocard = $('#nocard-hint');
-    if (nocard) nocard.textContent = 'Claude Usage and Gemini Usage cards are offered on the next step only for Claude and Gemini ' +
-      'when you tick them. ChatGPT, Grok, DeepSeek and Muse have no usage card: the app counts their use together, in one shared total.';
+    if (nocard && S.k2.template !== true) nocard.textContent = 'The card for ChatGPT, Grok, DeepSeek or Muse appears by itself once its key is saved.';
     // "switch to Claude" picks Haiku only in a copy made by Setup (voice/commands.py); this one answers to "Haiku"
     const first = $('#first-hint');
     if (first && S.k2.template !== true) first.textContent = first.textContent.replace('"switch to Claude" (Haiku)', '"switch to Haiku"');
@@ -90,10 +89,13 @@
   }
   // The ticks of "What it does" in a setup made for a person (R-PRV-98). They start from what the program has on, told by
   // the server (k2_page.nodes_shown, tools_shown), so a pick shows with no saved city or AI tick. A section with nothing on
-  // is closed, and its tick opens it. The person's own links are only shown, and count in the six a section holds: a
+  // is closed, and its tick opens it. The person's own links can be removed, and count in the six a section holds: a
   // full one greys out its other boxes, as the regular page does (page-picker.js), and the server refuses a seventh.
   const k2Own = id => list((list((S.cat.savedState || {}).sections).find(s => s.id === id) || {}).own_nodes);
+  // the links taken away here and not yet saved, each as [section, name, address] (R-STP-49)
+  const k2Left = (place, own) => own.filter(o => !S.k2gone.some(g => g[0] === place && g[1] === o.name && g[2] === o.url));
   function k2TicksStart() {
+    S.k2gone = [];
     const on = list(S.k2.nodes_shown), tools = S.k2.tools_shown || {};
     S.k2nodes = {}; S.k2tools = {}; S.k2open = {};
     S.cat.sections.forEach(s => {
@@ -121,19 +123,27 @@
       return nodeCard((on ? ' picked' : '') + (dis ? ' dim' : ''), box('node', n.id, on, fill(n.name), fill(n.what), dis)) +
         (on && n.id === COMPANION ? companionNoticeHtml() : '');
     };
-    const section = (id, look, name, sub, nodes, own, open) => {
+    const linkCard = (place, o, i) => ownCard(o.name, 'Own node: opens ' + o.url, o.kept ? '' :
+      `<button type="button" class="x" data-k2own="${esc(place)}" data-i="${i}" aria-label="Remove ${esc(o.name)}">Remove</button>`);
+    const section = (id, look, name, sub, nodes, all, open, place = id) => {
+      const own = k2Left(place, all);
       const count = nodes.filter(n => S.k2nodes[n.id]).length + own.length, full = isFull(count);
-      const cards = nodes.map(n => node(n, full)).join('') + own.map(o => ownCard(o.name, 'Own node: opens ' + o.url)).join('');
+      const cards = nodes.map(n => node(n, full)).join('') + all.map((o, i) => own.includes(o) ? linkCard(place, o, i) : '').join('');
       const head = box('sec', id, open, name, sub + (own.length ? ' It holds links of your own, so it stays on.' : ''), own.length > 0) + (open ? cntHtml(count, name) : '');
       return secCard(look, open, head, !open ? '' : `<div class="nodes"><div class="ngrid">${cards}</div>${full && nodes.length ? fullNote(count) : !count
         ? '<p class="hint">Nothing ticked yet: this section stays off until you tick a node.</p>' : ''}</div>`);
     };
     const ready = S.cat.sections.map(s => section(s.id, tone(s.id), fill(secName(s)), fill(s.sub), s.nodes, k2Own(s.id), S.k2open[s.id]));
     const added = list((S.cat.savedState || {}).own_sections).filter(o => list(o.own_nodes).length).map((o, i) =>
-      section('own' + (i + 1), 'tone-own', str(o.name), 'A section of your own.', [], list(o.own_nodes), true));
+      section('own' + (i + 1), 'tone-own', str(o.name), 'A section of your own.', [], list(o.own_nodes), true, 'own:' + str(o.name)));
     return `<h2 id="k2-picks-h">Sections</h2><div class="secs" role="group" aria-labelledby="k2-picks-h">${ready.concat(added).join('')}</div>` +
       `<h2 id="k2-picks-tools-h">Everyday tools</h2><div class="tools" role="group" aria-labelledby="k2-picks-tools-h">` +
       `${S.cat.tools.map(t => toolCard(box('tool', t.id, S.k2tools[t.id], t.name, t.what))).join('')}</div>`;
+  }
+  function k2OwnRemove(place, i) {
+    const mine = list((S.cat.savedState || {}).own_sections).find(o => place === 'own:' + str(o.name));
+    const o = (mine ? list(mine.own_nodes) : k2Own(place))[i];
+    if (o) { S.k2gone.push([place, o.name, o.url]); k2RenderPicks(); }
   }
   // a tick changed: true when it was one of these. WhatsApp's tick and the box "WhatsApp on" at Connect are one switch
   function k2Ticked(t) {
@@ -152,6 +162,7 @@
   function k2TicksOut() {
     if (S.k2.template !== true) return {};
     const sent = S.k2sent || {}, nodes = k2NodesNow(), tools = Object.assign({}, S.k2tools), out = {};
+    if (S.k2gone.length) out.own_gone = S.k2gone.slice();
     delete tools.whatsapp;
     const nodeTicks = K2.sentAgain(K2.ticksOut(S.k2nodeBase, nodes), sent.node_ticks, id => !!nodes[id]);
     const toolTicks = K2.sentAgain(K2.ticksOut(S.k2toolBase, tools), sent.tool_ticks, id => !!tools[id]);
@@ -167,7 +178,8 @@
     S.cat.sections.forEach(s => s.nodes.forEach(n => { names[n.id] = fill(n.name); }));
     S.cat.tools.forEach(t => { names[t.id] = t.name; });
     const said = (on, words) => { const l = Object.keys(ticks).filter(id => ticks[id] === on).map(id => names[id] || id); return l.length ? words + esc(l.join(', ')) : ''; };
-    return [said(true, 'On: '), said(false, 'Off: ')].filter(Boolean).join('<br>');
+    const removed = list(c.own_gone).map(g => g[1]).join(', ');
+    return [said(true, 'On: '), said(false, 'Off: '), removed && 'Removed: ' + esc(removed)].filter(Boolean).join('<br>');
   }
   function k2RowsHtml() {
     const rows = S.k2.rows && typeof S.k2.rows === 'object' ? S.k2.rows : {};
@@ -221,7 +233,7 @@
     <h3 class="sub" id="k2menu-h">Side menu subtitles</h3>
     <p class="hint">The small line under each name in the side menu. Leave a box empty for no line.</p>
     ${list(S.k2.menu_words).map(m => `<label class="f" for="k2menu-${esc(m.id)}">${esc(m.label)}</label>
-      <input id="k2menu-${esc(m.id)}" class="in w460" maxlength="60" autocomplete="off" data-k2menu="${esc(m.id)}" value="${esc((S.k2menus || {})[m.id] || '')}">`).join('')}</div>`;
+      <input id="k2menu-${esc(m.id)}" class="in w460" maxlength="${esc(S.k2.menu_max)}" autocomplete="off" data-k2menu="${esc(m.id)}" value="${esc((S.k2menus || {})[m.id] || '')}">`).join('')}</div>`;
   const K2_ENGINES = [['omni', 'Its own voice, on this computer'], ['elevenlabs', 'ElevenLabs, online']];
   // Your AIs: "Which one answers first?" (every AI whose key the owner's program loads); Connect: the key boxes, then the plain warning
   function k2RenderAi(force) {
@@ -236,7 +248,7 @@
       boxes.map(k => k.name === 'google_service_account'
         ? `<div class="kb"><label class="f" for="k2key-${esc(k.name)}">${esc(k.words)}</label>
           <input id="k2key-${esc(k.name)}" type="file" accept=".json,application/json" data-k2file="${esc(k.name)}">
-          <p class="hint">${esc([k.placeholder, k.note].filter(Boolean).join('. '))}</p></div>`
+          <p class="hint">${esc([k.placeholder, k.note].filter(Boolean).join('. '))}</p><p class="err" id="k2key-${esc(k.name)}-err" role="alert"></p></div>`
         : `<div class="kb"><label class="f" for="k2key-${esc(k.name)}">${esc(k.words)}</label>
           <div class="keyrow"><input id="k2key-${esc(k.name)}" class="in w520" type="password" autocomplete="off" spellcheck="false" autocapitalize="off" data-lpignore="true" data-k2key="${esc(k.name)}" placeholder="${esc(k.placeholder || '')}">
           <button type="button" class="btn sm" data-k2show="k2key-${esc(k.name)}" aria-pressed="false" aria-controls="k2key-${esc(k.name)}" hidden>Show</button></div>
@@ -249,6 +261,9 @@
     b.hidden = !typed;
     if (!typed) { box.type = 'password'; b.textContent = 'Show'; b.setAttribute('aria-pressed', 'false'); }
   }
+  const K2_UNREAD = 'That file could not be read. Try picking it again.';
+  // the line under the recording box: the file chosen, else what is saved
+  const k2VoiceHint = vo => vo.name ? 'Recording chosen: ' + vo.name : (S.cat.voiceSaved && S.cat.voiceSaved.recording ? A() + ' has a recording; it is kept unless you pick a new one.' : 'No recording is saved.');
   // Connect: the questions whose answers the owner's program reads (voice, WhatsApp, the Google calendar id)
   function k2RenderQs(force) {
     if (!S.k2 || (!force && document.getElementById('k2-qs'))) return; // drawn once: what is typed stays
@@ -259,7 +274,7 @@
       <fieldset><legend>Which voice speaks?</legend><div class="ch">${K2_ENGINES.map(([v, t]) => radio('k2voice', v, t, n.voice_engine === v)).join('')}</div></fieldset>
       ${box('k2-voiceid', 'ElevenLabs voice id', n.elevenlabs_voice_id || '', 'Used when ElevenLabs speaks. Leave it as it is to keep it.')}
       <div class="mt10"><label class="f" for="k2-voicewav">A new recording of the voice (.wav, optional)</label><input id="k2-voicewav" type="file" accept=".wav,audio/wav">
-      <p class="hint" id="k2-voicewav-hint">${esc(vo.name ? 'Recording chosen: ' + vo.name : (S.cat.voiceSaved && S.cat.voiceSaved.recording ? A() + ' has a recording; it is kept unless you pick a new one.' : 'No recording is saved.'))}</p>
+      <p class="hint" id="k2-voicewav-hint">${esc(k2VoiceHint(vo))}</p>
       <p class="err" id="k2-voicewav-err" role="alert">${esc(vo.fileErr || '')}</p>
       <label class="f" for="k2-voicewords">The words spoken in it</label><textarea id="k2-voicewords" class="in" rows="3" maxlength="2000">${esc(vo.words || '')}</textarea>
       <p class="err" id="k2-voicewords-err" role="alert"></p></div></div>
@@ -393,20 +408,27 @@
   function k2ReadVoice(f) {
     S.k2voice = S.k2voice || {};
     const rd = new FileReader();
+    const took = (name, sample, problem) => { // a file that will not do also drops the one picked before
+      Object.assign(S.k2voice, { name, sample_b64: sample, fileErr: problem });
+      const e = $('#k2-voicewav-err'); if (e) e.textContent = problem;
+      const h = $('#k2-voicewav-hint'); if (h) h.textContent = k2VoiceHint(S.k2voice);
+    };
     rd.onload = () => {
       const bytes = new Uint8Array(rd.result), problem = L.voiceFileProblem(f.name, f.size, bytes.subarray(0, 64 * 1024));
-      if (problem) Object.assign(S.k2voice, { name: '', sample_b64: '', fileErr: problem });
-      else Object.assign(S.k2voice, { name: f.name, sample_b64: L.toBase64(bytes), fileErr: '' });
-      const e = $('#k2-voicewav-err'); if (e) e.textContent = S.k2voice.fileErr || '';
-      const h = $('#k2-voicewav-hint'); if (h && S.k2voice.name) h.textContent = 'Recording chosen: ' + S.k2voice.name;
+      if (problem) took('', '', problem);
+      else took(f.name, L.toBase64(bytes), '');
     };
-    rd.onerror = () => { S.k2voice.fileErr = 'That file could not be read. Try picking it again.'; };
+    rd.onerror = () => took('', '', K2_UNREAD);
     rd.readAsArrayBuffer(f);
   }
   function k2ReadKeyFile(name, f) {
     const rd = new FileReader();
-    rd.onload = () => { S.k2keyFile = String(rd.result || ''); };
-    rd.onerror = () => { S.k2keyFile = ''; };
+    const took = (text, problem) => {
+      S.k2keyFile = text;
+      const e = $('#k2key-' + name + '-err'); if (e) e.textContent = problem;
+    };
+    rd.onload = () => took(String(rd.result || ''), '');
+    rd.onerror = () => took('', K2_UNREAD);
     rd.readAsText(f);
   }
   document.addEventListener('change', e => {
@@ -437,6 +459,10 @@
     const i = document.getElementById(b.dataset.k2show); if (!i) return;
     const show = i.type === 'password'; i.type = show ? 'text' : 'password';
     b.textContent = show ? 'Hide' : 'Show'; b.setAttribute('aria-pressed', String(show));
+  });
+  document.addEventListener('click', e => {
+    const b = S.k2 && e.target.closest && e.target.closest('[data-k2own]');
+    if (b) k2OwnRemove(b.dataset.k2own, Number(b.dataset.i));
   });
   // what the boxes say now, in the shape changedSettings compares with what they started with
   function k2Now() {

@@ -1,7 +1,8 @@
 ﻿param([string]$LinesFile)
-$Scratch = "C:\Users\you\AppData\Local\Temp\claude\745573d253521210\6185ee80-63be-4951-a3a2-8e84e9a93e1b\scratchpad"
-$win = "$Scratch\win.ps1"
-$serverLog = "C:\Users\you\projects\khadijah\logs\assistant_server.log"
+$Scratch = "$env:USERPROFILE\Claude finished work\demo-video"
+New-Item -ItemType Directory -Force $Scratch | Out-Null
+$win = "$PSScriptRoot\win.ps1"
+$serverLog = "$env:USERPROFILE\projects\khadijah\logs\assistant_server.log"
 $stamp = Join-Path $Scratch "take_lang_steps.log"
 Set-Content $stamp "take started $(Get-Date -Format HH:mm:ss) $LinesFile"
 function Note($m) { Add-Content $stamp "$(Get-Date -Format HH:mm:ss) $m" }
@@ -59,7 +60,7 @@ Start-Sleep 2
 $bin = "C:\Program Files\obs-studio\bin\64bit"
 Start-Process "$bin\obs64.exe" -WorkingDirectory $bin -ArgumentList '--profile','KhadijahDemo','--collection','KhadijahDemo','--startrecording','--disable-shutdown-check'
 Start-Sleep 12
-$rec = Get-ChildItem C:\Users\you\Videos\KhadijahDemo -Filter *.mp4 | Where-Object { $_.LastWriteTime -gt (Get-Date).AddSeconds(-40) }
+$rec = Get-ChildItem "$env:USERPROFILE\Videos\KhadijahDemo" -Filter *.mp4 | Where-Object { $_.LastWriteTime -gt (Get-Date).AddSeconds(-40) }
 if (-not $rec) { throw "OBS did not start a file" }
 [ObsMin]::MinimizeObs()
 Start-Sleep 2

@@ -8,13 +8,11 @@ import logging
 import subprocess
 
 from services import network_doctor, network_doctor_tool
-from services.network_doctor_offers import FIX_NAMES
+from services.network_doctor_offers import FIX_NAMES, UNDO_NAMES
 
 log = logging.getLogger("assistant.network_doctor")
 
 ACTIONS = ("apply", "undo")
-# Clearing the saved list, a new address and switching the adapter off and on leave nothing to put back (R-NDR-34).
-NO_UNDO = ("name-cache", "renew-address", "reset-adapter")
 TIMEOUT_SECONDS = 180  # Windows may wait for his answer to its permission prompt
 
 
@@ -65,8 +63,8 @@ def run_fix(action, name, runner=None):
         _code, out = (runner or network_doctor_tool.run_tool)(tool, args, timeout=TIMEOUT_SECONDS)
     except (OSError, subprocess.SubprocessError) as e:
         log.warning("Network Doctor fix did not run: %s", e)
-        if getattr(e, "winerror", None) in network_doctor.WINDOWS_BLOCKED:
-            return _fail(network_doctor.BLOCKED_NOTE, blocked=True)
+        if network_doctor_tool.was_blocked(e):
+            return _fail(network_doctor_tool.BLOCKED_NOTE, blocked=True)
         return _fail("The fix could not run. Check the setting before you try again.")
     finally:
         network_doctor.end()  # let go of the shared busy flag
@@ -85,6 +83,6 @@ def run_fix(action, name, runner=None):
         result.update(
             before=_words(data, "before"),
             after=_words(data, "after"),
-            can_undo=name not in NO_UNDO,
+            can_undo=name in UNDO_NAMES,
         )
     return result

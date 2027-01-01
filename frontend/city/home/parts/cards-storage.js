@@ -27,7 +27,10 @@ async function openStorage() {
         box.append(
             el('div', 'card-dim', 'Looks first and lists what it would remove. Nothing is deleted until you tick items and confirm.')
         );
-        box.append(cardButton('Scan for junk', () => openStorageCleaner(tk)));
+        box.append(
+            cardButton('Scan for junk', () => openStorageCleaner(tk)),
+            cardButton('What was cleaned', () => openCleanHistory(tk))
+        );
         showCard(tk, box);
     } catch (e) {
         noteCard(tk, 'Audit failed.');
@@ -43,6 +46,7 @@ const cleanerNav = tk => {
     const nav = el('div', 'clean-nav');
     nav.append(
         cardButton('Scan again', () => openStorageCleaner(tk)),
+        cardButton('What was cleaned', () => openCleanHistory(tk)),
         cardButton('Back to the audit', openStorage)
     );
     return nav;
@@ -146,6 +150,9 @@ async function runClean(tk, scan, ids) {
 function paintCleanResult(tk, r) {
     const box = el('section', 'card-team');
     box.append(el('div', 'clean-total', `Freed ${fmtBytes(r.freed)}`), el('div', 'card-txt', diskLineText(r.disk)));
+    if (r.history_saved === false) {
+        box.append(el('div', 'card-dim', 'The clean worked, but it could not all be added to the record.'));
+    }
     r.results.forEach(x => {
         const parts = [`${x.removed} removed`];
         if (x.left) parts.push(`${x.left} left`);
@@ -153,6 +160,43 @@ function paintCleanResult(tk, r) {
         if (x.note) box.append(el('div', 'clean-sub', x.note));
     });
     box.append(cleanerNav(tk));
+    showCard(tk, box);
+}
+
+// ===== What was cleaned: the record of past cleans (kinds, counts, sizes and times only, never a file name) =====
+
+function cleanWhen(iso) {
+    const d = new Date(iso);
+    if (isNaN(d)) return '';
+    const day = d.toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric' });
+    return `${day} · ${fmtWhen(iso).split(' ').slice(1).join(' ')}`; // fmtWhen: the clock chosen at setup
+}
+
+function cleanedText(x) {
+    const size = x.bytes ? ' · ' + fmtBytes(x.bytes) : '';
+    if (!x.removed) return 'Partly removed' + size; // a folder that lost some of what was in it
+    return `${x.removed} item${x.removed === 1 ? '' : 's'}${x.left ? `, ${x.left} left` : ''}${size}`;
+}
+
+async function openCleanHistory(tk) {
+    showCard(tk, el('div', 'card-dim card-loading', 'Reading the record...'));
+    const box = el('section', 'card-team');
+    try {
+        const h = await getJSON('/api/cleaner/history');
+        if (h.ok) {
+            box.append(el('div', 'card-dim', 'A record only. Cleaned items are gone for good and cannot be brought back.'));
+            if (!h.cleans.length) box.append(el('div', 'card-txt', 'No cleans recorded yet.'));
+            h.cleans.forEach(c => {
+                box.append(el('div', 'clean-total', `${cleanWhen(c.at)} · freed ${fmtBytes(c.freed)}`));
+                c.items.forEach(x => box.append(cardRow(x.kind, cleanedText(x))));
+            });
+        } else box.append(el('div', 'card-dim', h.note || 'The record could not be read.'));
+    } catch (e) {
+        box.replaceChildren(el('div', 'card-dim', 'The record could not be read.'));
+    }
+    const nav = el('div', 'clean-nav');
+    nav.append(cardButton('Back to the audit', openStorage));
+    box.append(nav);
     showCard(tk, box);
 }
 

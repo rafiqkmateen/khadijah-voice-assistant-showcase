@@ -113,7 +113,7 @@ let CAL_EV = (() => {
     at(0, '2015', '2330', 'Team game', 'On TV'), at(1, '0900', '0930', 'Dentist', 'Town square'), at(2, '', '', 'Drone registration due', ''),
     at(2, '1400', '1500', 'Flight planning, Punta Canoa', 'Mission Planner'), at(3, '1100', '1130', 'Haircut', 'South Street'),
     at(4, '1930', '2200', 'Team game', 'On TV'), at(5, '0630', '0900', 'Shoot the river at dawn', 'Riverside path'), at(6, '', '', 'Pay the rent', ''),
-    at(-1, '1800', '1900', 'Gym', 'Home'), at(-3, '1200', '1300', 'Lunch with Dave', 'Downtown'), at(-6, '0900', '1000', 'Back up the August footage', 'Home office'),
+    at(-1, '1800', '1900', 'Gym', 'Home'), at(-3, '1200', '1300', 'Lunch with Dave', 'Center City'), at(-6, '0900', '1000', 'Back up the August footage', 'Home office'),
     at(9, '0700', '1300', 'Flight out', 'Airport'), at(12, '1900', '2100', 'Dinner out', 'Old town'), at(15, '', '', 'Independence festival', 'Downtown'),
     at(20, '1000', '1100', 'Car service', 'Harbor'), at(-10, '1900', '2200', 'Team game', 'On TV'), at(25, '1500', '1600', 'Call, accountant', 'Phone'),
     at(-14, '', '', 'Passport photos', '')
@@ -129,16 +129,17 @@ const CAL_READING = 'Reading your calendar. Your events show here as soon as the
 // month given, of "Coming up", which goes by this month and the next. The bridge knows which it is (its state()).
 const calMissing = (y, m) => { const c = window.CityBridge && CityBridge.calendar, s = c && typeof c.state === 'function' ? c.state(y, m) : 'read';
   return s === 'reading' ? CAL_READING : s === 'failed' ? c.NOT_LOADED : ''; };
-const calState = { y: new Date().getFullYear(), m: new Date().getMonth(), pick: null, form: null, armed: false, updated: nowHHMM() }; // form.vals and base: see calKeep
+const calState = { y: new Date().getFullYear(), m: new Date().getMonth(), pick: null, form: null, armed: false, updated: nowHHMM() }; // form.vals and base: see calKeep; form.brief: see calBrief
 const evSort = (a, b) => (a.date + (a.t0 || '0000')).localeCompare(b.date + (b.t0 || '0000'));
 const evPast = e => { const k = dkey(new Date()); return e.end < k || (e.end === k && e.t1 && e.t1 < nowHHMM()); };
 const evOn = k => CAL_EV.filter(e => e.date <= k && e.end >= k).sort(evSort);
 // today's timed events as [start, end, title, where] (Today band); kept under the old name
 const calToday = () => evOn(dkey(new Date())).filter(e => e.t0).map(e => [e.t0, e.t1, e.title, e.where]);
 function calGoto(delta) { const d = new Date(calState.y, calState.m + delta, 1); calState.y = d.getFullYear(); calState.m = d.getMonth(); calState.pick = null; calPanel(); }
-function calRow(e, withDay) {
+const calRow = (e, withDay) => `<button type="button" class="row ev${evPast(e) ? ' past' : ''}" data-ev="${e.id}">${calRowIn(e, withDay)}</button>`;
+function calRowIn(e, withDay) { // what stands in the row of an event: its time, title and place
   const day = dayOf(e.date);
-  return `<button type="button" class="row ev${evPast(e) ? ' past' : ''}" data-ev="${e.id}"><div class="tm"${calTwelve() ? ' style="width:70px"' : ''}>${tmShow(e.t0) || 'All'}<small>${e.t0 ? tmShow(e.t1 === '2400' ? '0000' : e.t1) : 'day'}</small></div><div class="bar2" style="--c:#9fd0ff"></div><div class="tx">${esc(e.title)}<small>${[e.where && esc(e.where), withDay ? ((window.CityBridge && CityBridge.cards && CityBridge.cards.dateText && CityBridge.cards.dateText(day, 'short')) || DOW[day.getDay()] + ' ' + day.getDate() + ' ' + day.toLocaleString('en-US', { month: 'short' })) : ''].filter(Boolean).join(' · ')}</small></div></button>`; // hookup-D
+  return `<div class="tm"${calTwelve() ? ' style="width:70px"' : ''}>${tmShow(e.t0) || 'All'}<small>${e.t0 ? tmShow(e.t1 === '2400' ? '0000' : e.t1) : 'day'}</small></div><div class="bar2" style="--c:#9fd0ff"></div><div class="tx">${esc(e.title)}<small>${[e.where && esc(e.where), withDay ? ((window.CityBridge && CityBridge.cards && CityBridge.cards.dateText && CityBridge.cards.dateText(day, 'short')) || DOW[day.getDay()] + ' ' + day.getDate() + ' ' + day.toLocaleString('en-US', { month: 'short' })) : ''].filter(Boolean).join(' · ')}</small></div>`; // hookup-D
 }
 // The list of a day; a form that is not to be lost waits behind it (form.behind), until the day is left
 const calBehind = f => !!f.behind && f.behind === calState.pick;
@@ -147,9 +148,33 @@ function calList(day) {
   if (v && (v.typed || v.err || (!f.id && v.title))) f.behind = day; else calState.form = null;
   calState.pick = day; calPanel();
 }
+// "Brief me", on a saved event: her server's short text on it takes the place of the form, whose words are kept (calKeep). form.brief is
+// one press: { got: its answer (brief in bridge-calendar.js), null while it is awaited }. A redraw draws it again and asks nothing.
+function calAskBrief() {
+  const p = calState.form.brief = { got: null };
+  calPanel();
+  calLive.brief(calState.form.id).then(got => { p.got = got; // of a brief put away since, or asked again, nothing is drawn; under another card it waits
+    if (calState.form && calState.form.brief === p && panel.classList.contains('open') && panel.dataset.tool === 'calendar') calPanel(); });
+}
+function calBrief(got) {
+  const line = (cls, text) => `<div class="${cls}">${esc(text)}</div>`;
+  const sent = () => { const rows = [...got.notes.map(t => ['Note', t]), ...got.tasks.map(t => ['Task', t])];
+    return line('also', rows.length ? 'Also sent to the AI:' : 'No matching notes or tasks.') + rows.map(([kind, t]) => `<div class="row sent">${line('kind', kind)}${line('tx', t)}</div>`).join(''); };
+  const body = !got ? line('empty card-loading', 'Reading...') : !got.event ? line('empty', got.note)
+    : `<div class="row">${calRowIn(got.event, true)}</div>${got.text ? line('text', got.text) : line('empty', got.note)}${got.sent ? sent() : ''}${got.text ? line('end', 'From the saved event. Written by an AI: check the details.') : ''}`;
+  return `<div class="calBrief"><div class="ch">Brief<button type="button" class="lnk" data-a="brief-back">Back</button></div>${body}</div>`;
+}
+// Under the events of a day: why those on no calendar of the owner's own have no brief. While Google is away the own ones cannot be changed
+// either, but keep their id (herId).
+function calNoBrief(list) {
+  const other = calLive ? list.filter(e => !e.herId) : [];
+  return (other.some(e => e.link) ? '<div class="empty">Events from a read-only link show only their title and time, so there is no brief.</div>' : '')
+    + (other.some(e => !e.link) ? '<div class="empty">Events on read-only calendars have no brief.</div>' : '');
+}
 function calSide() {
   const f = calState.form;
   if (f && !calBehind(f)) {
+    if (f.brief) return calBrief(f.brief.got);
     const e = f.id ? (f.ev = CAL_EV.find(x => x.id === f.id) || f.ev) : null; // f.ev: still known once a refresh has taken it off the list
     const v = Object.assign({}, e || { title: '', date: f.date, end: f.date, t0: '', t1: '', where: '', notes: '' });
     let allDay = e ? !e.t0 : false;
@@ -157,7 +182,7 @@ function calSide() {
     let t1 = e ? e.t1 : pad2(+t0.slice(0, 2) + 1) + '00';
     if (f.vals) { const k = f.vals; v.title = k.title; v.date = k.d0; v.end = k.d1; v.where = k.where; v.notes = k.notes; allDay = k.allday; t0 = k.t0; t1 = k.t1; } // kept across a redraw
     if (!f.vals && e && e.t0 && t1 === '2400') { t1 = '0000'; const nx = dayOf(v.end); nx.setDate(nx.getDate() + 1); v.end = dkey(nx); } // hookup-D an end at midnight shows as 0000 on the next day, as her form does
-    return `<form class="calForm" novalidate data-key="${f.id || 'new:' + f.date}"><div class="ch">${e ? 'Change event' : 'New event'}</div>
+    return `<form class="calForm" novalidate data-key="${f.id || 'new:' + f.date}"><div class="top"><div class="ch">${e ? 'Change event' : 'New event'}</div>${calLive && e && !e.ro ? '<button type="button" class="lnk" data-a="brief">Brief me</button>' : ''}</div>
       <label>Title<input name="title" maxlength="200" value="${esc(v.title)}"></label>
       <label class="ck"><input type="checkbox" name="allday" ${allDay ? 'checked' : ''}>All day</label>
       <div class="two"${calTwelve() ? ' style="grid-template-columns:1fr 104px"' : ''}><label>Starts<input type="date" name="d0" value="${v.date}"></label><label class="tt">Time<input name="t0" inputmode="${calTwelve() ? 'text' : 'numeric'}" maxlength="${calTwelve() ? 10 : 4}" placeholder="${calTwelve() ? '9:00 AM' : '0900'}" value="${tmShow(t0)}" ${allDay ? 'disabled' : ''}></label></div>
@@ -169,7 +194,7 @@ function calSide() {
   }
   if (calState.pick) {
     const d = dayOf(calState.pick), list = evOn(calState.pick);
-    return `<div class="ch">${(window.CityBridge && CityBridge.cards && CityBridge.cards.dateText && CityBridge.cards.dateText(d, 'day')) || `${DOW[d.getDay()]} ${d.getDate()} ${d.toLocaleString('en-US', { month: 'long' })}`}<button type="button" class="lnk" data-a="close-day">Back</button></div>${list.map(e => calRow(e, false)).join('') || '<div class="empty">Nothing on this day.</div>'}${calLive && !calLive.canAddOn(calState.pick) ? '' : `<button type="button" class="addEv" data-a="new" data-day="${calState.pick}">New event on this day</button>`}`; // hookup-D the day heading in the laptop's date order
+    return `<div class="ch">${(window.CityBridge && CityBridge.cards && CityBridge.cards.dateText && CityBridge.cards.dateText(d, 'day')) || `${DOW[d.getDay()]} ${d.getDate()} ${d.toLocaleString('en-US', { month: 'long' })}`}<button type="button" class="lnk" data-a="close-day">Back</button></div>${list.map(e => calRow(e, false)).join('') || '<div class="empty">Nothing on this day.</div>'}${calNoBrief(list)}${calLive && !calLive.canAddOn(calState.pick) ? '' : `<button type="button" class="addEv" data-a="new" data-day="${calState.pick}">New event on this day</button>`}`; // hookup-D the day heading in the laptop's date order
   }
   const k = dkey(new Date()), soon = CAL_EV.filter(e => e.end >= k && !evPast(e)).sort(evSort).slice(0, 7), none = calMissing() || (soon.length ? '' : 'Nothing coming up.');
   return `<div class="ch">Coming up</div>${soon.map(e => calRow(e, true)).join('')}${none && `<div class="empty">${none}</div>`}`;
@@ -238,6 +263,12 @@ function calWire() {
   panel.querySelector('.calWrap').addEventListener('click', e => {
     if (calWaiting()) return; // her calendar is not read yet: nothing to open, nothing to add
     const b = e.target.closest('button'), cell = e.target.closest('.cd[data-day]');
+    if (calState.form && calState.form.brief && (b || cell)) { // Back, an event or a day: the brief is put away first, as all that follows goes by the form
+      if (e.detail > 1) return; // the second click of a double click on "Brief me", which stood where Back is
+      calState.form.brief = null; calPanel();
+      if (b && b.dataset.a === 'brief-back') return;
+    }
+    if (b && b.dataset.a === 'brief') { if (e.detail < 2) calAskBrief(); return; } // nor does a double click on Back ask again
     if (b && b.dataset.ev && !CAL_EV.some(x => x.id === b.dataset.ev)) return calPanel(); // gone from the list since the card was drawn: no form for it, an open one stays
     if (b ? b.dataset.ev || b.dataset.a === 'new' : cell && !e.target.closest('.calForm')) { // it shows a list or another form: no words are lost by it
       const f = calState.form, v = calKeep(), ev = b && CAL_EV.find(x => x.id === b.dataset.ev), day = cell ? cell.dataset.day : b.dataset.day || calState.pick || ev.date;
@@ -379,7 +410,7 @@ const waPh = t => /^\[[^\]]+\]$/.test(String(t).trim());
 const waHost = () => (window.CityBridge && CityBridge.whatsapp && CityBridge.whatsapp.attached ? CityBridge.whatsapp : null);
 const waKey = s => String(s || '').toLowerCase().replace(/\W+/g, '');
 const waByName = n => { const k = waKey(n); return WA.find(c => c.id === k || waKey(c.name) === k) || WA.find(c => waKey(String(c.name).split(/\s+/)[0]) === k) || null; };
-function waState() { return { list: WA, openId: waOpenId, nextSeq: () => ++waSeqN }; }
+function waState() { return { list: WA, openId: waOpenId, nextSeq: () => ++waSeqN, now: nowHHMM }; }
 function waClear() { WA.length = 0; waOpenId = null; if (panel.classList.contains('open') && panel.dataset.tool === 'whatsapp') waRender(); else waSync(); }
 function waSync() { menuCount(); if (cur && cur.view.home) buildToday(); }
 // a message arrives (a new person adds a row under the last; past 10 the chat quiet longest that is not open leaves)
@@ -406,15 +437,15 @@ function waRender(focus, keep) {
   const oldM = panel.querySelector('.waMsgs'), atBottom = !oldM || oldM.scrollHeight - oldM.scrollTop - oldM.clientHeight < 40, oldTop = oldM ? oldM.scrollTop : 0;
   const list = WA.map(x => { const last = x.msgs[x.msgs.length - 1]; return `<button type="button" class="waRow${x.id === waOpenId ? ' on' : ''}${x.unread ? ' new' : ''}" data-chat="${x.id}"${x.id === waOpenId ? ' aria-current="true"' : ''}>
       <span class="av">${esc(waInit(x.name))}</span><span class="wm"><b>${esc(x.name)}</b><span>${last ? esc((last.out ? 'You: ' : '') + last.text) : ''}</span></span>
-      <span class="ws"><span class="wt">${last ? last.time : ''}</span>${x.unread ? `<span class="wb" aria-label="${x.unread} unread">${x.unread}</span>` : ''}</span></button>`; }).join('');
+      <span class="ws"><span class="wt">${last ? tmShow(last.time) : ''}</span>${x.unread ? `<span class="wb" aria-label="${x.unread} unread">${x.unread}</span>` : ''}</span></button>`; }).join('');
   const conv = c ? `<div class="waHead"><span class="av">${esc(waInit(c.name))}</span><div class="who"><b>WhatsApp · ${esc(c.name)}</b><button type="button" class="ib sm" data-a="rename" aria-label="Rename contact" title="Save this contact as">${ICO_PEN}</button>
         <div class="lang">Replies: ${esc(c.lang)}${c.manual ? '' : ' (auto)'}<button type="button" class="ib sm" data-a="lang" aria-label="Reply language" title="Language your replies go out in">${ICO_PEN}</button></div></div>
         <button type="button" class="ib" data-a="dismiss" aria-label="Close this chat" title="Close this chat">${ICO_X}</button></div>
-      <div class="waMsgs">${c.msgs.map(m => `<div class="bub${m.out ? ' me' : ''}${waPh(m.text) ? ' ph' : ''}">${esc(m.text)}<small>${m.time}</small></div>`).join('')}</div>
+      <div class="waMsgs">${c.msgs.map(m => `<div class="bub${m.out ? ' me' : ''}${waPh(m.text) ? ' ph' : ''}">${esc(m.text)}<small>${tmShow(m.time)}</small></div>`).join('')}</div>
       <form class="waReply${c.failed ? ' failed' : ''}"><input name="m" maxlength="${WA_MAX_CHARS}" placeholder="Reply to ${esc(c.name)}..." value="${esc(c.draft)}" spellcheck="true"><span class="cnt${c.draft.length >= WA_MAX_CHARS ? ' limit' : ''}">${c.draft.length}/${WA_MAX_CHARS}</span><button${c.sending ? ' disabled' : ''}>Send</button></form>`
     : '<div class="empty">No conversation yet. A new WhatsApp message opens here.</div>';
   cityOpenPanel(`<div class="grp" style="--c:#8ee6a8"><i></i>WhatsApp${waHost() ? '' : '<span class="sample">Sample</span>'}</div><div class="where" style="margin:8px 0 12px">${WA.length} chats · ${waTotal()} unread · replies go only to the open chat</div>
-    <div class="body waWrap"><div class="waList" role="list">${list}</div><div class="waConv">${conv}</div></div>
+    <div class="body waWrap" data-as-written><div class="waList" role="list">${list}</div><div class="waConv">${conv}</div></div>
     <div class="note">${waHost() ? 'Your real WhatsApp chats. A reply sent here goes out to the open chat.' : 'Sample chats. Inside the app these are your real WhatsApp chats; here nothing is ever sent.'}</div>`, '#8ee6a8', 'whatsapp', true);
   waSync();
   const msgs = panel.querySelector('.waMsgs'); if (msgs) msgs.scrollTop = keep && !atBottom ? oldTop : msgs.scrollHeight; // reading history is not interrupted

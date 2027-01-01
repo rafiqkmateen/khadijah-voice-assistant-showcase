@@ -12,7 +12,7 @@ Purpose: how The City's WhatsApp card runs on her real WhatsApp. Owner: the owne
 - **New message:** it always writes its event line and flashes the gold light. The green glow pulses five times too, except when that chat is already open on screen.
 
 ## What the integration changed (done, WhatsApp C31 block)
-These changes are in City's script, frontend\city\home\app-tool-panels.js (the WhatsApp section; the request line is in app-click-and-talk.js), and change 12 is in frontend\city\home\city.css. They are kept here as the record of each "before" and "after". Change 3 was made in two places.
+These changes are in City's script, frontend\city\home\app-tool-panels.js (the WhatsApp section; the request line is in app-click-and-talk.js), and change 12 is in frontend\city\home\city.css. They are kept here as the record of each "before" and "after"; three details have changed since: `waState()` also hands over the clock (`now: nowHHMM`), a time is drawn by `tmShow`, so it follows the clock you chose, and the sample note says "Inside the app these are your real WhatsApp chats". Change 3 was made in two places.
 1. `function waIncoming(name, text) {` + `const id = name.toLowerCase()` → `function waIncoming(name, text, chatId) {` + `const id = chatId || name.toLowerCase()`.
 2. In `waIncoming`:
    - `WA.push(c);` → `c.id = id; WA.push(c);`

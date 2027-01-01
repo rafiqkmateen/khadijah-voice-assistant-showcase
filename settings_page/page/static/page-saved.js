@@ -193,6 +193,7 @@
     if (plan.calendar === 'no' && S.tools.calendar) S.calendar = 'no';
     Object.assign(S.ans, plan.ans); Object.assign(S.skip, plan.skip); Object.assign(S.bd, plan.bd);
     Object.assign(S.bdNewTitle, plan.titles || {}); // a new file's name; the kept backdrop's saved name is left as it is
+    Object.assign(S.bdTyped, plan.typed || {});
     if (!S.nw) S.nw = {};
     Object.assign(S.nw, plan.words || {}); S.nwSig = null; // R-INS-90: the small words typed so far; the boxes are drawn again
     if (!S.mw) S.mw = {};

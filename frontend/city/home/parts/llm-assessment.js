@@ -1,4 +1,4 @@
-// The Local LLM node's written assessment (R-LLM-01, CL-044): fixed here, never read from a feed or the server. Every fact
+// The LLM node's written assessment (R-LLM-01, CL-044): fixed here, never read from a feed or the server. Every fact
 // carries the address of the page it was checked on; the notes about Khadijah herself are about this project's own code,
 // so they have no web page. Checked 2026-11-03 on the makers' and projects' own pages; update by hand when it is revisited.
 // The "Check for new items" button (cards.js, services/llm_watch.py) never changes anything in this file.
@@ -121,10 +121,10 @@ const LLM_ASSESSMENT = LLM_DEEP_FREEZE([
     },
     {
         id: 'keep_up',
-        title: 'Where to keep up (the button below reads the first eight)',
+        title: 'Where to keep up (the button below reads all but the ones marked)',
         items: [
             { text: 'r/LocalLLaMA — community benchmarks and hardware reports.', url: 'https://www.reddit.com/r/LocalLLaMA/' },
-            { text: 'Hugging Face trending — what people are downloading now; check the model card for license and format.', url: 'https://huggingface.co/models?sort=trending' },
+            { text: 'Hugging Face trending — what people are downloading now; check the model card for license and format (no feed, so not in the button).', url: 'https://huggingface.co/models?sort=trending' },
             { text: 'Hugging Face blog.', url: 'https://huggingface.co/blog' },
             { text: 'Ollama blog and releases — which models and features the runtime supports.', url: 'https://ollama.com/blog' },
             { text: 'llama.cpp releases — whether a new model really runs locally.', url: 'https://github.com/ggml-org/llama.cpp/releases' },
@@ -133,9 +133,9 @@ const LLM_ASSESSMENT = LLM_DEEP_FREEZE([
             { text: 'Interconnects (Nathan Lambert) — weekly analysis of open and closed models.', url: 'https://www.interconnects.ai/' },
             { text: 'LM Studio blog — desktop app compatibility (no feed, so not in the button).', url: 'https://lmstudio.ai/blog' },
             { text: 'Unsloth blog — fine-tuning and memory-saving notes (no feed, so not in the button).', url: 'https://unsloth.ai/blog' },
-            { text: 'daily.dev’s guide to following open-weight news.', url: 'https://daily.dev/blog/where-to-follow-open-weight-local-llm-news/' },
-            { text: 'StarMorph’s guide to local inference tools and quantization.', url: 'https://blog.starmorph.com/blog/local-llm-inference-tools-guide' },
-            { text: 'Awesome Local LLM — a directory of engines, UIs, models and MCP servers, not a news feed.', url: 'https://github.com/rafska/Awesome-local-LLM' }
+            { text: 'daily.dev’s guide to following open-weight news (a guide, not in the button).', url: 'https://daily.dev/blog/where-to-follow-open-weight-local-llm-news/' },
+            { text: 'StarMorph’s guide to local inference tools and quantization (a guide, not in the button).', url: 'https://blog.starmorph.com/blog/local-llm-inference-tools-guide' },
+            { text: 'Awesome Local LLM — a directory of engines, UIs, models and MCP servers, not a news feed (not in the button).', url: 'https://github.com/rafska/Awesome-local-LLM' }
         ]
     }
 ]);

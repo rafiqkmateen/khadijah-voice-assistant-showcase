@@ -1,7 +1,7 @@
 ### 9 The live link
 
 Purpose: how the page and the server stay in touch, what the page can send, and what she does with each message.
-Owner: maintainer. Version 0.5.5 (0.5.4 and 0.5.5: a page that leaves gives up its place also while she is busy with it, what happens to what a closed page had sent, and the first moment of a reply; need_you also tells of a WhatsApp leftover file, 2026-12-26; 0.5.3: which page is the newer one, 2026-12-26; 0.5.2: the unused "rotate satellites" message is gone, CL-290, 2026-12-08; 0.5.1: the "rotate satellites" reply is named, 2026-11-16; 0.5.0: which part of The City opens the link and sends each message, 2026-11-16; 0.4.1: earlier-app wording removed, 2026-11-12; 0.4.0: the need_you notice added, CL-080, 2026-11-09; 0.3.1: update notice added, send order corrected; 0.3.0 agreed by the owner 2026-11-03). Date: 2026-12-26. The code is `routes\ws.py`; its tests are `tests\test_ws.py` and `tests\test_ws_page_leaves.py`, which pass. The server was run for real on 2026-11-01 and a test client used the live link: the `hello`, one reply and `done` arrived; the rest is covered by the tests only.
+Owner: the owner. Version 0.5.5 (0.5.4 and 0.5.5: a page that leaves gives up its place also while she is busy with it, what happens to what a closed page had sent, and the first moment of a reply; need_you also tells of a WhatsApp leftover file, 2026-12-26; 0.5.3: which page is the newer one, 2026-12-26; 0.5.2: the unused "rotate satellites" message is gone, CL-290, 2026-12-08; 0.5.1: the "rotate satellites" reply is named, 2026-11-16; 0.5.0: which part of The City opens the link and sends each message, 2026-11-16; 0.4.1: earlier-app wording removed, 2026-11-12; 0.4.0: the need_you notice added, CL-080, 2026-11-09; 0.3.1: update notice added, send order corrected; 0.3.0 agreed by the owner 2026-11-03). Date: 2026-12-26. The code is `routes\ws.py`; its tests are `tests\test_ws.py` and `tests\test_ws_page_leaves.py`, which pass. The server was run for real on 2026-11-01 and a test client used the live link: the `hello`, one reply and `done` arrived; the rest is covered by the tests only.
 
 **What it is.** One WebSocket at `/ws`. Every spoken or typed line goes up it, and every reply comes back down it. In The City the chat bridge (`frontend\city\bridge-chat.js`) opens it, last, once every other bridge is listening, and it is the only part of the page that may open it (page 11.1).
 
@@ -36,7 +36,7 @@ A frame that is not JSON is dropped and the page stays connected. A frame that i
 
 **When the page leaves.** Its unfinished reply is cancelled and its conversation is forgotten. Nothing is kept between page loads.
 
-**Check it worked.** Run `cd C:\Users\you\projects\khadijah; .venv\Scripts\python.exe -m pytest tests\test_ws.py`. All tests pass.
+**Check it worked.** Run `cd $env:USERPROFILE\projects\khadijah; .venv\Scripts\python.exe -m pytest tests\test_ws.py`. All tests pass.
 
 **If it didn't.** Search `troubleshooting.md` for "Refused WebSocket" or "Session replaced".
 

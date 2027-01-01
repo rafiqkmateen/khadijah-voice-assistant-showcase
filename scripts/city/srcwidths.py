@@ -9,8 +9,8 @@ import subprocess
 import sys
 
 FF = (
-    r"C:\Users\you\AppData\Local\Microsoft\WinGet\Packages"
-    r"\Gyan.FFmpeg_Microsoft.Winget.Source_8wekyb3d8bbwe\ffmpeg-9.0.2-full_build\bin\ffmpeg.exe"
+    os.path.expanduser(r"~\AppData\Local\Microsoft\WinGet\Packages")
+    + r"\Gyan.FFmpeg_Microsoft.Winget.Source_8wekyb3d8bbwe\ffmpeg-9.0.2-full_build\bin\ffmpeg.exe"
 )
 FP = FF.replace("ffmpeg.exe", "ffprobe.exe")
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -29,6 +29,7 @@ for k, v in json.load(open(js)).items():
         continue
     p = v["source"]
     w = 0
+    grid = None
     if os.path.exists(p):
         o = subprocess.run(
             [

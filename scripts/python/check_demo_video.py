@@ -2,7 +2,7 @@ r"""Check a finished demo video against the finished-video test in docs\project\
 
 Purpose: run every check of section 3 that a machine can run on the finished file, say which
 checks only a person can do (and who, and when), and write one results file.
-Owner: maintainer. Version 1.1.0 (1.1.0: amended 2.1.0 rules: 2 to 4 minutes in all, Spanish and
+Owner: the owner. Version 1.1.0 (1.1.0: amended 2.1.0 rules: 2 to 4 minutes in all, Spanish and
 Portuguese each under 30 seconds, checks 5, 6, 7 dropped, check 16 is three lights over the three
 thirds of the English part, closing card without a count; 1.0.0: first version).
 
@@ -78,7 +78,7 @@ WHISPER_ROOT = Path(__file__).resolve().parents[2] / "data" / "whisper-models"
 # Checks that only a person can do: number -> (plain name, who, when).
 PERSON_CHECKS = {
     1: (
-        "the owner's own page closed, one Khadijah tab open",
+        "The owner's own page closed, one Khadijah tab open",
         "the owner",
         "before recording; his page reopened with chrome.exe after the last take",
     ),
@@ -98,7 +98,7 @@ PERSON_CHECKS = {
         "before recording",
     ),
     22: (
-        "the owner watches the whole video and says yes",
+        "The owner watches the whole video and says yes",
         "the owner",
         "after every other check has passed",
     ),

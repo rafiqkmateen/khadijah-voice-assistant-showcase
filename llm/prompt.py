@@ -10,7 +10,7 @@ import appstate
 import features
 from settings import OPEN_SHORTCUTS
 import settings
-from llm import persona_text
+from llm import openai_style, persona_text
 from services import premiere
 from util import clock_style
 
@@ -86,7 +86,7 @@ def _live_rules():
     city = place.get("city") or "local"
     values = {
         "address": settings.USER_ADDRESS,
-        "card": settings.live_card_heading(place.get("city")),  # services/local_digest.py's block heading
+        "card": settings.live_card_heading(place.get("city")),  # services/cartagena_digest.py's block heading
         "city": city,
         "CITY": city.upper(),
         "water_utility": place.get("water_utility") or "city",
@@ -280,6 +280,12 @@ def _ability_list():
     return items
 
 
+def _switch_words(last=", "):
+    """Every model's switch phrase, quoted, from the one list of names."""
+    said = [f'"switch to {name}"' for name in openai_style.SWITCH_NAMES]
+    return ", ".join(said[:-1]) + last + said[-1]
+
+
 def _abilities():
     """Five or six of the whole list, a different handful each time (the prompt is built fresh for every answer), joined as
     one phrase: "a, b, and c" (R-GRT-05, CL-048)."""
@@ -383,7 +389,7 @@ SOURCED EARLIER TURNS: An earlier turn of yours that begins "{SEARCH_LABEL}:", "
 
 ALREADY DONE: An earlier turn of yours that begins "{DONE_LABEL}:" was completed directly by a command, never by you and never using an [ACTION:OPEN] tag{done_nodes}. The website-shortcut list and its refusal rule above apply only to something {settings.USER_NAME} is asking YOU to open right now, never to a line already marked this way. On a later turn, never comment on, apologise for, second-guess or try to redo anything marked this way: it is finished. Never begin a reply with those words.
 
-MODEL SWITCHING: {settings.USER_NAME} can say "switch to Sonnet", "switch to Opus", "switch to Haiku", "switch to Gemini", "switch to ChatGPT", "switch to Grok", "switch to DeepSeek", "switch to Muse", "which model" or "model routing on" / "model routing off". Python handles those words before you ever see them. Never say you cannot switch models, and never say settings or maintainers are needed for it. If a request to change model reaches you anyway, say in one short sentence that the exact words are "switch to Sonnet", "switch to Opus", "switch to Haiku" or "switch to Gemini", and write no action.
+MODEL SWITCHING: {settings.USER_NAME} can say {_switch_words()}, "which model" or "model routing on" / "model routing off". Python handles those words before you ever see them. Never say you cannot switch models, and never say settings or maintainers are needed for it. If a request to change model reaches you anyway, say in one short sentence that the exact words are {_switch_words(" or ")}, and write no action.
 
 PART STATUS: Python answers "system status" and "is your server up" from the live health check. If a question about the state of your own parts reaches you anyway, never guess or search: say in one short sentence that the exact words are "system status", and write no action.
 

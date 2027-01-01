@@ -84,5 +84,8 @@ h1,.lead,.need li,.chip,.sub,legend,label{overflow-wrap:anywhere}
 .svwrap:not(.svsel,.svarea):has(> .sv[hidden]) > .in{margin-bottom:0}
 .svwrap:not(.svsel,.svarea) > .sv{top:auto;right:auto;bottom:0;left:0;transform:none;margin-left:clamp(0px,calc((100% - var(--in))*9999999),calc(100% - var(--mark) - 8px));margin-bottom:clamp(0px,calc((100% - var(--in))*9999999),7px)}
 .fact .svwrap:not(.svsel,.svarea) > .sv{margin-bottom:clamp(0px,calc((100% - var(--in))*9999999),2px)}
+/* a greyed box's mark stands under its box, at the left (page.css): never pushed past the edge */
+.fact .svwrap:not(.svsel,.svarea) > .sv.idle{margin:6px 0 0}
+.fact .svwrap:not(.svsel,.svarea):has(> .sv.idle) > .in{margin-bottom:0;padding-right:10px}
 /* a link in a hint is light enough to read on the dark page */
 :where(.hint a){color:var(--tone)}

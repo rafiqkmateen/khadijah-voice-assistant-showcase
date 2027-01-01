@@ -63,6 +63,7 @@ function llmWatchRows(data) {
 // Every title goes in as text, never as markup; every link opens in a new tab.
 function llmWatchView(data) {
     const wrap = el('div', 'llm-watch');
+    wrap.dataset.asWritten = ''; // headlines: not renamed
     if (!data || data.ok === false) {
         wrap.append(el('div', 'card-dim', (data && data.note) || 'Could not check right now.'));
         return wrap;

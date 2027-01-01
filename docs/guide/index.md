@@ -1,7 +1,7 @@
 # Your assistant's guide: contents
 
 Purpose: the one list of every page, so you can find what you need.
-Owner: the owner. Version 0.4.4 (0.4.4: the page 21a line, add your own items, 2026-12-20; 0.4.3: the page 20 line names the Drone Ops & Editing parts again, 2026-12-07; 0.4.2: the page 21 line says what that page covers now, 2026-12-03; 0.4.1: the page 20 line names only the parts the package has, 2026-11-26; 0.4.0: words for any assistant; Gemini Usage and your GitHub link, 2026-11-25; 0.3.0: the screen is The City; the screen page line names its parts; the credit line, 2026-11-16; 0.2.1: two page lines made complete, 2026-11-05; 0.2.0: agreed by the owner, 2026-11-04; 7 AM is now 0700; 0.1.0 agreed by the owner, 2026-11-02; the features page was added 2026-11-03, not yet agreed). Date: 2026-12-20.
+Owner: the owner. Version 0.4.5 (0.4.5: the page 14 line says the IBKR card is a report, 2026-12-30; 0.4.4: the page 21a line, add your own items, 2026-12-20; 0.4.3: the page 20 line names the Drone Ops & Editing parts again, 2026-12-07; 0.4.2: the page 21 line says what that page covers now, 2026-12-03; 0.4.1: the page 20 line names only the parts the package has, 2026-11-26; 0.4.0: words for any assistant; Gemini Usage and your GitHub link, 2026-11-25; 0.3.0: the screen is The City; the screen page line names its parts; the credit line, 2026-11-16; 0.2.1: two page lines made complete, 2026-11-05; 0.2.0: agreed by the owner, 2026-11-04; 7 AM is now 0700; 0.1.0 agreed by the owner, 2026-11-02; the features page was added 2026-11-03, not yet agreed). Date: 2026-12-30.
 
 The assistant is designed and directed by the owner, built with Claude. Its screen is called The City.
 
@@ -27,13 +27,13 @@ The guide has two parts. Part A is for you. Part B is for whoever builds and rep
 11. [Words used here](11-words-used-here.md): the words this guide uses.
 12. [Spoken commands](12-spoken-commands.md): the short phrases it answers at once.
 13. [WhatsApp](13-whatsapp.md): connect your phone, read messages, reply, translation and voice notes.
-14. [Webull reports](14-webull-reports.md): read your Webull reports and both together, open Interactive Brokers' Client Portal, and see what your assistant's own Claude and Gemini calls cost.
+14. [Webull reports](14-webull-reports.md): read your Webull reports, both together and your Interactive Brokers report (not in a copy made by Setup), and see what your assistant's own Claude and Gemini calls cost.
 15. [Google News](15-google-news.md): read the top stories, your topics and what you follow.
 16. [Local News](16-local-news.md): the weather, headlines, local events and an exchange rate for your city.
 17. [Sports teams](17-sports-teams.md): your teams' last and next games and their standings.
 18. [In Theaters and Coming Soon](18-the-cinema.md): what is playing at your cinema and what is coming.
 19. [Morning brief](19-morning-brief.md): the 0700 WhatsApp message, what it holds, and how to send a test.
-20. [The machine and creative parts](20-machine-and-creative-parts.md): Server Info, Storage, Network, batteries, patches, screen look, teardown, missions, DRS Companion and Premiere Pro (if you chose them), the Local LLM report and the Great Debate.
+20. [The machine and creative parts](20-machine-and-creative-parts.md): Server Info, Storage, Network, batteries, patches, screen look, teardown, Flush System Resources, Restart Claude, missions, DRS Companion and Premiere Pro (if you chose them), the LLM report and the Great Debate.
 21. [Backups and housekeeping](21-backups-and-housekeeping.md): back up the project, move your assistant to another laptop or take it off this one.
 
 21a. [Add your own items](21a-add-your-own-items.md): a link or a card of your own, what shows or hides a card, and why a card is not on the page.

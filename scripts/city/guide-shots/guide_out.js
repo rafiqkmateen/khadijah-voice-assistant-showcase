@@ -3,7 +3,7 @@
 // The personal folder is found the way util\personal.py root() finds it (keep the two the same): for the running program,
 // KHADIJAH_PERSONAL_DIR when set ("" = none), else none in test mode (KHADIJAH_TEST_MODE=1); else config\personal.json
 // "personal_dir", an absolute path (no %var% is expanded). A switch that cannot be followed or a missing folder stops.
-// Nothing here makes a folder. Purpose: one tested place for the folder choice. Owner: maintainer. Version 1.0.0, 2026-12-15.
+// Nothing here makes a folder. Purpose: one tested place for the folder choice. Owner: the owner. Version 1.0.0, 2026-12-15.
 // Run alone: node scripts\city\guide-shots\guide_out.js [outdir] [name ...]   prints the folder, or the reason and exit 2.
 // A plain .js (an ES module by its import lines) so tests can run it: it starts no browser, server or network.
 import { existsSync, readFileSync, statSync } from 'node:fs';

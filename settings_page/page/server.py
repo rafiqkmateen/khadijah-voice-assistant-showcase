@@ -5,7 +5,7 @@ page: first-time setup, the plan page before the install, Settings of a plain in
 and a Finish that saves publicly. The owner mode (owner_mode.py) is the owner's own Settings with
 its private pieces; the mode is chosen once, in make_server (the owner's program has
 config\\personal.json, see is_owner_folder), and never from which arguments arrived. This file keeps
-what the modes share: the guard, the headers, the routes, the session's life and the launch.
+what the modes share: the guard, the headers, the routes, the session and the launch.
 
 Started by Setup (install.ps1) or the SETTINGS button's launcher (settings_page\\open-settings.ps1)
 as `python settings_page\\page\\server.py --folder <folder> [--settings]`; public first-time
@@ -21,8 +21,8 @@ nothing is installed and the choices so far stay in the plan folder.
 
 Routes: GET /start?t=pass, GET / and /static/..., GET /api/catalog, /api/places?q=,
 /api/teams?league=, /api/cinemas, POST /api/check-key, /api/picture-name, /api/progress,
-/api/plan-done, /api/sports-teams, /api/finish, /api/bye (the tab is unloaded: with no request
-within GONE_SECONDS the page counts as closed, so a reload never ends the wait), and the two
+/api/plan-done, /api/sports-teams, /api/finish, /api/bye (the tab is unloaded), GET /api/open (held
+open while the tab lives; page_life.py has what counts as closed), and the two
 uploads POST /api/backdrop and /api/assistant-photo. Every reply says no-store and carries a
 content security policy that lets the page load only its own files. A refused upload's bytes are
 read before the answer, so the page never loses it. What each route does is the mode's:
@@ -49,20 +49,19 @@ if __package__ in (None, ""):  # started as a file: load this folder as k2_setup
 
 import argparse
 import base64
-import contextlib
 import json
 import os
 import socket
 import sys
 import threading
-import time
 import urllib.parse
 import webbrowser
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
 _HERE = os.path.dirname(os.path.abspath(__file__))
 
-from . import choices, guard, k2_page, k2_save, keys, owner_mode, public_mode  # noqa: E402
+from . import choices, guard, k2_page, k2_save, keys, owner_mode  # noqa: E402
+from . import page_life, public_mode  # noqa: E402
 from .owner_mode import SET_IN_CODE, set_in_code  # noqa: E402,F401  (kept here: tests read them)
 from .public_mode import PLAN_ROOT_NAME, plan_folder_for  # noqa: E402,F401
 import first_run  # noqa: E402  (its read-only helpers: the team answer's shape)
@@ -89,9 +88,8 @@ K2_DIR = os.environ.get("ASSISTANT_PROJECT_ROOT") or os.path.dirname(
     os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 KHADIJAH_DIR = ""
 IDLE_SECONDS = 1800  # 30 minutes untouched and the page closes
-# The page says goodbye (POST /api/bye) when its tab is really unloaded; with no request in
-# this many seconds after it, the tab is gone and the wait ends. A reload's first request comes
-# well inside it, so a reload never ends the wait.
+# With no tab holding the page's open request and nothing heard from the page for this many
+# seconds, the tab is gone and the wait ends. A reload is back well inside it (page_life.py).
 GONE_SECONDS = 15
 # Neither time closes the page while a Save runs. One that hangs holds it no longer than this:
 # every loop of the owner's page at FFmpeg's own limit (15 minutes, k2_media), and half an hour.
@@ -173,8 +171,8 @@ class _Listener(ThreadingHTTPServer):
 class SetupServer:
     """One page session: .port, .one_time_url, .start(), .stop(), .wait(timeout).
 
-    The life of the session (the listener, the link, the idle and goodbye watch) is here; what
-    the routes do is public_mode's or owner_mode's, chosen once when the session is made.
+    The life of the session (the listener, the link, the watch) is here, its times are in
+    page_life.py; what the routes do is public_mode's or owner_mode's, chosen once when the session is made.
     """
 
     def __init__(self, folder, assistant_name, port, key_checker, store_secret,
@@ -214,13 +212,8 @@ class SetupServer:
             self.assistant_name = assistant_name or ""
             self.secret_reader = secret_reader
         self.mode.defaults(self, find_places, teams_fn, cinemas_fn)
-        self.idle_seconds = float(idle_seconds)
-        self.gone_seconds = float(gone_seconds)
-        self.save_seconds = float(save_seconds)
-        self._saves = 0  # Saves that run or wait their turn (saving())
-        self._save_began = None  # when the one that runs got its turn
+        self.life = page_life.PageLife(idle_seconds, gone_seconds, save_seconds)
         self.maybe_stored = False  # a Save that was not whole kept a part, or may have
-        self._bye = None  # when the page said goodbye; any later request clears it
         # Audit 2 finding 1: a saved Finish or Settings Save removes this install's plan folder
         # (an abandoned Setup's choices), so a later Setup never starts from choices older than
         # the saved ones. None (tests, the plan page itself, the owner): nothing is removed.
@@ -235,12 +228,9 @@ class SetupServer:
         self.session = guard.Session()
         self.outcome = None
         self._done = threading.Event()
-        self._lock = threading.Lock()
         self.save_lock = threading.Lock()  # one save at a time: progress and finish share files
         self.finished = False
-        self._closed = False
         self._serving = False
-        self._last = time.monotonic()
         self.mode.prepare(self, keep_uploads)
         self._listener = self._bind(port)
         self.port = self._listener.server_address[1]
@@ -264,18 +254,13 @@ class SetupServer:
                 pass
 
     def touch(self):
-        """Note a request: the page is in use, and has not said goodbye."""
-        self._last = time.monotonic()
-        self._bye = None  # a request after a goodbye: the page came back (a reload)
-
-    def page_gone(self):
-        """The page's tab said goodbye: the wait ends unless a request follows soon."""
-        self._bye = time.monotonic()
+        """Note a request of the page itself: it is in use."""
+        self.life.used()
 
     def start(self):
         """Serve in the background and watch for 30 minutes untouched."""
-        with self._lock:
-            if self._closed or self._serving:
+        with self.life.lock:
+            if self.life.closed or self._serving:
                 return
             self._serving = True
         self.touch()
@@ -284,8 +269,9 @@ class SetupServer:
         threading.Thread(target=self._watch_idle, name="setup-page-idle", daemon=True).start()
 
     def _watch_idle(self):
-        step = max(0.05, min(1.0, self.idle_seconds / 4, self.gone_seconds / 4))
+        step = max(0.05, min(1.0, self.life.idle_seconds / 4, self.life.gone_seconds / 4))
         while not self._done.wait(step):
+            self.life.looked()
             if self._close("gone", at_rest=True):
                 self.log("the page's tab was closed, so it closed")
                 return
@@ -293,50 +279,23 @@ class SetupServer:
                 self.log("the page was left alone, so it closed")
                 return
 
-    def _is_time(self, outcome):
-        """Whether a watched time is up and no Save runs or is answered; the caller holds _lock."""
-        now, began = time.monotonic(), self._save_began
-        if self.finished:  # the Save's own close follows its answer
-            return False
-        if self._saves and (began is None or now - began < self.save_seconds):
-            return False
-        if outcome == "gone":
-            return self._bye is not None and now - self._bye >= self.gone_seconds
-        return now - self._last >= self.idle_seconds
-
-    @contextlib.contextmanager
     def saving(self):
         """One Save: the page stays open while it waits its turn and runs (R-STP-48)."""
-        with self._lock:
-            if self._closed:
-                raise ConnectionError("the page is closed")
-            self._saves += 1
-        try:
-            with self.save_lock:
-                self._save_began = time.monotonic()
-                try:
-                    yield
-                finally:
-                    self._save_began = None
-        finally:
-            with self._lock:  # the times count from here; a goodbye said meanwhile still holds
-                self._saves -= 1
-                self._last = time.monotonic()
-                if self._bye is not None:
-                    self._bye = self._last
+        return self.life.saving(self.save_lock)
 
     def may_have_stored(self):
         """Whether a Save that was not whole kept a part, may have, or still runs."""
-        return self.maybe_stored or self.finished or self._saves > 0
+        return self.maybe_stored or self.finished or self.life.saves > 0
 
     def _close(self, outcome, at_rest=False):
         """Close the page; True when it is closed. `at_rest`: only when that time is up."""
-        with self._lock:
-            if self._closed:
+        with self.life.lock:
+            if self.life.closed:
                 return True
-            if at_rest and not self._is_time(outcome):
+            # a good Save closes the page itself, after its answer
+            if at_rest and (self.finished or not self.life.is_time(outcome)):
                 return False
-            self._closed = True
+            self.life.closed = True
             self.outcome = outcome
             serving = self._serving
         if serving:
@@ -548,8 +507,7 @@ class Handler(BaseHTTPRequestHandler):
                 pass
 
     def _guarded(self, method):
-        owner = self.owner
-        owner.touch()
+        owner = self.owner  # only a request that passed the guard counts as the page's own
         if not guard.is_local_caller(self.client_address[0]):
             return self._plain(403, "Only this computer may open the setup page.")
         if not guard.host_ok(self.headers.get("Host"), owner.port):
@@ -561,18 +519,24 @@ class Handler(BaseHTTPRequestHandler):
             if not cookie:
                 return self._plain(403, "This link has already been used. "
                                         "Open Settings again to get a new one.")
+            owner.touch()
             set_cookie = (f"{guard.COOKIE_NAME}={cookie}; HttpOnly; SameSite=Strict; Path=/")
             return self._send(303, b"", "text/plain; charset=utf-8",
                               {"Location": "/", "Set-Cookie": set_cookie})
         if not owner.session.cookie_ok(self.headers.get("Cookie")):
             return self._refused(method, 403, "Open the setup page by the link Setup gave.")
         if method == "GET":
+            if url.path == "/api/open":
+                return self._held_open()
+            owner.touch()
             return self._get(url.path, query)
         if not guard.origin_ok(self.headers.get("Origin"), owner.port):
             return self._refused(method, 403, "Only the setup page itself may send this.")
         site = self.headers.get("Sec-Fetch-Site")
         if site and site != "same-origin":
             return self._refused(method, 403, "Only the setup page itself may send this.")
+        if url.path != "/api/bye":
+            owner.touch()
         if url.path == "/api/backdrop":  # a file's own bytes, never JSON, streamed to disk
             return self._backdrop(query)
         if url.path == "/api/assistant-photo":  # R-INS-68: the photo's own bytes, never JSON
@@ -583,6 +547,15 @@ class Handler(BaseHTTPRequestHandler):
         if refused:
             return self._plain(*refused)
         return self._post(url.path, body)
+
+    def _held_open(self):
+        """Hold the request every open tab keeps; the browser ends it with the tab (R-STP-48)."""
+        life = self.owner.life
+        with life.held():
+            self.send_response(200)
+            self.send_header("Content-Type", "text/event-stream; charset=utf-8")
+            self.end_headers()
+            page_life.hold(life, self.connection, self.wfile.write)
 
     def _sent_length(self):
         """Return the request's Content-Length as a number, or None when it is missing."""
@@ -678,6 +651,7 @@ class Handler(BaseHTTPRequestHandler):
             return (query.get(name) or [None])[0]
 
         if path in ("/", "/index.html"):
+            owner.life.shown()
             return self._file("index.html")
         if path.startswith("/static/"):
             return self._file(path[len("/static/"):])
@@ -712,7 +686,7 @@ class Handler(BaseHTTPRequestHandler):
                 return self.reply(409, first_run.teams_answer(league, why="not-installed"))
             return self.reply(200, owner.sports_teams(league, typed, bool(again)))
         if path == "/api/bye":  # the tab is being unloaded; a reload comes back at once
-            owner.page_gone()
+            owner.life.goodbye()
             return self.reply(200, {"ok": True})
         if path == "/api/progress":
             if set(body) != {"choices"}:

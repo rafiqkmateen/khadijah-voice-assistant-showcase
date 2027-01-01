@@ -1,5 +1,5 @@
 # Purpose: record the Spanish or the Portuguese part of the City demo video (demo-video.md sections 4.2 and 4.3, lines 1 and 2 only) with OBS.
-# Owner: maintainer. Version 1.1.0 (2026-11-16: two lines per language, lines 1 and 2) (2026-11-16).
+# Owner: the owner. Version 1.1.0 (2026-11-16: two lines per language, lines 1 and 2) (2026-11-16).
 # Run:   powershell -File scripts\powershell\demo\city_take_lang.ps1 -Language es    (or pt)
 # Needs: the same state as city_take_english.ps1. The typed lines are read from city_lines.json (UTF-8).
 # Safe to run twice (fresh window, new OBS file, new marks file, nothing deleted). Runs nothing when dot-sourced.

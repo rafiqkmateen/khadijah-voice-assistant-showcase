@@ -132,7 +132,9 @@
     else if (act === 'seccancel') { S.addingSection = false; S.drafts.newsec = ''; S.drafts.newsecErr = ''; renderPicker(); }
     else if (act === 'secadd') {
       const nm = L.oneSpaced(S.drafts.newsec); // spaces as the server keeps them (R-STP-47)
-      const taken = allSecs().some(y => L.oneSpaced(secName(y.def)).toLowerCase() === nm.toLowerCase());
+      // what the save refuses too: every section's id and name, one that is not shown included (choices_check.py _own_sections)
+      const names = S.cat.sections.flatMap(s => [s.id, secName(s)]).concat(S.own.map(o => o.name));
+      const taken = names.some(y => L.oneSpaced(y).toLowerCase() === nm.toLowerCase());
       if (!nm || taken) { S.drafts.newsecErr = nm ? 'There is already a section with that name.' : 'Type a name for your section.'; renderPicker('ns-name'); return; }
       const id = 'own' + (++S.ownSeq);
       S.own.push({ id, name: nm, on: true, nodes: new Set(), own: [] });
@@ -145,9 +147,11 @@
     for (const nd of nodes) { if (count(st) >= MAX()) break; if (nd.id !== PORTFOLIO) st.nodes.add(nd.id); }
     if (nodes.some(nd => nd.id === PORTFOLIO) && count(st) < MAX() && accounts(st) >= ACCOUNTS.length) st.nodes.add(PORTFOLIO);
   }
+  const LOGIN = /^(?:[a-z][a-z0-9+.-]*:)?\/*[^/?#]*@/i; // a web address with a login before the site's name
   function webAddress(raw) {
     let url = str(raw).trim(); if (!url || /\s/.test(url)) return '';
     if (!/^[a-z][a-z0-9+.-]*:/i.test(url)) url = 'https://' + url;
+    if (LOGIN.test(url)) return '';
     try { const u = new URL(url); return (u.protocol === 'https:' || u.protocol === 'http:') && /\./.test(u.hostname) ? url : ''; } catch (_) { return ''; }
   }
   $('#takeall').addEventListener('click', () => {

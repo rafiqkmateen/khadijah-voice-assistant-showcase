@@ -1,7 +1,7 @@
 # Tasks and calendar
 
 Purpose: show you how to keep your task list and read your calendar.
-Owner: the owner. Version 0.7.8 (0.7.8: today a timed event goes before an all-day one, not yet agreed, 2026-12-27; 0.7.7: which event a busy day shows, not yet agreed, 2026-12-27; 0.7.6: a click on another event or day keeps the words you typed, not yet agreed, 2026-12-27; 0.7.5: what a line that names an event means, and where a long refusal is read, not yet agreed, 2026-12-25; 0.7.4: "+N more" keeps a form you were filling in, and what becomes of a correction, not yet agreed, 2026-12-25; 0.7.3: Save pressed again after no answer changes the same event, and how to add another one, not yet agreed, 2026-12-25; 0.7.2: the Undo bar stays in sight, what the card says while your calendar is read or a refresh fails, and what to do when no answer came, not yet agreed, 2026-12-24; 0.7.1: the card names an other calendar it could not read, not yet agreed, 2026-11-16; 0.7.0: your assistant also reads your other Google calendars, read only, and a calendar shared only as free or busy shows as Busy, CL-207, not yet agreed, 2026-11-16; 0.6.0: Tasks and Calendar are The City's own cards: where they open, what they show, a tick saved first, new pictures, 2026-11-16; 0.5.0: agreed by the owner, 2026-11-04; the seven days and six events were checked in the code; no words changed; 2026-11-03: a task may be 400 letters, CL-047, not yet agreed; 2026-11-03: reading tasks aloud added, not yet agreed; 2026-11-03: dates up to a year added, not yet agreed; pictures added 2026-11-02, not yet agreed; 0.1.0 was agreed by the owner, 2026-11-02; the calendar key part and the spoken part were added after, not yet agreed). Date: 2026-12-27.
+Owner: the owner. Version 0.8.1 (0.8.1: which part of a place counts, 2026-12-31; 0.8.0: Brief me on a saved event, CL-401, 2026-12-31; 0.7.9: what "undo that" brings back, 2026-12-30; 0.7.8: today a timed event goes before an all-day one, not yet agreed, 2026-12-27; 0.7.7: which event a busy day shows, not yet agreed, 2026-12-27; 0.7.6: a click on another event or day keeps the words you typed, not yet agreed, 2026-12-27; 0.7.5: what a line that names an event means, and where a long refusal is read, not yet agreed, 2026-12-25; 0.7.4: "+N more" keeps a form you were filling in, and what becomes of a correction, not yet agreed, 2026-12-25; 0.7.3: Save pressed again after no answer changes the same event, and how to add another one, not yet agreed, 2026-12-25; 0.7.2: the Undo bar stays in sight, what the card says while your calendar is read or a refresh fails, and what to do when no answer came, not yet agreed, 2026-12-24; 0.7.1: the card names an other calendar it could not read, not yet agreed, 2026-11-16; 0.7.0: your assistant also reads your other Google calendars, read only, and a calendar shared only as free or busy shows as Busy, CL-207, not yet agreed, 2026-11-16; 0.6.0: Tasks and Calendar are The City's own cards: where they open, what they show, a tick saved first, new pictures, 2026-11-16; 0.5.0: agreed by the owner, 2026-11-04; the seven days and six events were checked in the code; no words changed; 2026-11-03: a task may be 400 letters, CL-047, not yet agreed; 2026-11-03: reading tasks aloud added, not yet agreed; 2026-11-03: dates up to a year added, not yet agreed; pictures added 2026-11-02, not yet agreed; 0.1.0 was agreed by the owner, 2026-11-02; the calendar key part and the spoken part were added after, not yet agreed). Date: 2026-12-31.
 
 ## Your tasks
 
@@ -44,7 +44,7 @@ The list says "No open tasks." The calendar items still show under it.
 
 ### By voice
 
-You can also say "add task buy milk", "change task 2 to buy bread" and "delete task 2". "Undo that" brings back a task you deleted in the last 10 minutes. Say "read my tasks" or "what are my tasks" and your assistant reads your open tasks aloud; your assistant lists them only when you ask. The steps are in **Spoken commands**.
+You can also say "add task buy milk", "change task 2 to buy bread" and "delete task 2". "Undo that" brings back the last task you deleted with such a command, for 10 minutes. For one you deleted with the X, use the **Undo** button. Say "read my tasks" or "what are my tasks" and your assistant reads your open tasks aloud; your assistant lists them only when you ask. The steps are in **Spoken commands**.
 
 ## Your calendar
 
@@ -64,7 +64,7 @@ While a month is being read for the first time, the card says "Reading your cale
 
 ### Your other calendars
 
-Your assistant reads your own calendar and any other Google calendars you list in `config.json` under `google_calendar_extras`. Your assistant only reads them: nothing is ever added, changed or deleted on them. Each one is an id, or an id with a name, for example `{"id": "calendar-id@group.calendar.google.com", "name": "Resilient Core"}`; the name is what shows on the event. The calendar must be shared with your assistant's Google account first (Google Calendar, Settings, "Share with specific people").
+Your assistant reads your own calendar and any other Google calendars you list in `config.json` under `google_calendar_extras`. Your assistant only reads them: nothing is ever added, changed or deleted on them. Each one is an id, or an id with a name, for example `{"id": "calendar-id@group.calendar.google.com", "name": "Family"}`; the name is what shows on the event. The calendar must be shared with your assistant's Google account first (Google Calendar, Settings, "Share with specific people").
 
 If the calendar is shared only as free or busy, Google sends no titles, so each event shows as **Busy** with the calendar's name beside it. That is all your assistant can show until the owner shares the details. Restart your assistant after you change `config.json`. These events are read only on the Calendar screen, so the edit buttons do not appear on them.
 
@@ -75,6 +75,19 @@ Click an empty part of a day's box, and the New event form opens for that day. C
 This only works after you save a second key, the calendar's Google key, and share your calendar with it. The steps are in **Add, change or remove a key**. Until then the screen says "Google Calendar is not connected, so events can be read but not changed." and you change events in Google Calendar itself.
 
 With your real key it has been tried on the screen: a test event was added, changed and deleted, and nothing was left in your calendar.
+
+### Get a brief on an event
+
+1. On the Calendar card, click an event. The Change event form opens.
+2. Click **Brief me**, beside the heading.
+
+**What you should see:** "Reading...", then the event's title, time and place, and a short text by an AI: what the event is, and what to bring, do or ask. Under it, "Also sent to the AI:" lists the notes and open tasks that went with it, or the card says "No matching notes or tasks." Click **Back** to return to the form. Words you had typed there are still in it.
+
+The brief is about the event as it is saved in Google Calendar, not about words you have not saved yet. The AI can be wrong, so check the details.
+
+A note or a task goes along only when it shares at least two words with the event's title or the first part of its place. Small words such as "the", "with" or "para", web addresses and email addresses do not count. Of the place, only what stands before the first comma counts, so the city and country after it send nothing. At most three notes and five tasks go. **Keeping your assistant private** lists what is sent.
+
+Events that can only be read have no brief. Click one, and the list of its day says why. You can ask for 30 briefs an hour, counted together with the **Ask** button on the Flush System Resources card. If no text comes, read **Problems and fixes**, "Brief me gives no text".
 
 ### Ask about your calendar by voice
 

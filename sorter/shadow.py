@@ -11,7 +11,7 @@ from concurrent.futures import ThreadPoolExecutor
 from concurrent.futures import TimeoutError as FutureTimeout
 from pathlib import Path
 
-QUESTION = "emergency"  # R-SRT-16: is this headline an acute emergency for people in Springfield?
+QUESTION = "emergency"  # R-SRT-16: is this headline an acute emergency for people in the city?
 TIMEOUT_SECONDS = 0.2  # R-SRT-14
 _MODEL_FILE = Path(__file__).resolve().parent.parent / "data" / "sorter" / "emergency.joblib"
 

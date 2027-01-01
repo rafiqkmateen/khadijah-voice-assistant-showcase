@@ -34,8 +34,8 @@ import personal_path
 
 from . import choices, city_record, k2_media, k2_page
 from .choices_catalog import TOOL_IDS, current_node
-from .choices_check import web_page
-from .choices_saved import own_label, saved_sections
+from .choices_check import own_gone_keys, web_page
+from .choices_saved import keep_own, own_label, saved_sections
 
 # the one shared key store: Khadijah and Khadijah 2 read the same keys
 KEY_STORE = personal_path.key_service(personal_path.key_store_name(personal_path.PROGRAM_ROOT))
@@ -456,8 +456,8 @@ def _node_words(raw, new, problems):
 def _menu_places(raw, new, problems):
     """Keep each changed side menu line in config.json "page_words" "menu_places" (fix 7).
 
-    Keyed by k2_page.MENU_KEYS (the screen's view ids); any other key is left out quietly. Cleaned
-    as the small words are, at most k2_page.MENU_MAX letters; "" takes the saved line away; a
+    Keys and length are k2_page.menu_rules'; any other key is left out quietly. Cleaned
+    as the small words are; "" takes the saved line away; a
     pasted key or marks only never replace it. Every other line and every other page word stays.
     """
     if raw is None:
@@ -468,14 +468,16 @@ def _menu_places(raw, new, problems):
     words = new.get("page_words") if isinstance(new.get("page_words"), dict) else {}
     menu = dict(words.get("menu_places") if isinstance(words.get("menu_places"), dict) else {})
     before = dict(menu)
+    boxes, most = k2_page.menu_rules(new)
+    keys = {key for key, _label in boxes}
     for key, value in raw.items():
         if not isinstance(value, str):
             problems.append("A side menu line must be words.")
             continue
-        if key not in k2_page.MENU_KEYS:
+        if key not in keys:
             continue
         line = " ".join(_UNSHOWN.sub("", value).replace("&", "").split())
-        line = line[:k2_page.MENU_MAX].strip()
+        line = line[:most].strip()
         if (line and choices.KEY_LOOKS.match(line)) or (not line and value.strip()):
             continue  # a pasted key, or marks only: the saved line stays
         if line:
@@ -730,6 +732,11 @@ def save(folder, picked, keys, *, khadijah_folder, voice=None, clips_dir="", set
     take_titles(picked.get("subs"), new, problems, key="sub")
     _node_words(picked.get("words"), new, problems)
     _menu_places(picked.get("menus"), new, problems)
+    gone = own_gone_keys(picked.get("own_gone"))  # first, so a removed link leaves room for a tick
+    if gone and k2_page.made_by_setup(new):
+        fault = keep_own(new, {"own_gone": gone}, log=log)[1]
+        if fault:
+            problems.append(fault)
     _node_ticks(picked.get("node_ticks"), new, problems, notes)
     _tool_ticks(picked.get("tool_ticks"), saved, new, problems)
     wrong, city_left, city = city_record.check(k2, picked.get("city_record"), new)

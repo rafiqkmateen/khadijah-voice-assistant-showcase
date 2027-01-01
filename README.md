@@ -8,11 +8,10 @@ Khadijah is designed and directed by Rafiq, built with Claude.
 
 ## Watch the demo
 
-[![Khadijah demo video](https://img.youtube.com/vi/nnUDRgRcPVg/maxresdefault.jpg)](https://youtu.be/nnUDRgRcPVg)
+[![Khadijah demo video](https://img.youtube.com/vi/412THofH7Jc/maxresdefault.jpg)](https://youtu.be/412THofH7Jc)
 
-About six and a half minutes: she answers in English, Spanish and Portuguese, reads the weather,
-calendar and tasks, checks the internet connection and takes a website apart. The Spanish and
-Portuguese parts have English subtitles.
+About four minutes: a tour of her screen, The City. She answers in English, Spanish and Portuguese,
+reads the weather, the calendar and the tasks, and tells you which AI model she is using.
 
 This is a showcase copy. It is for reading. See the licence: you may look, but you may not copy
 or reuse it.
@@ -23,6 +22,7 @@ or reuse it.
 - **The guide** (`docs/guide`). Written for the person who uses her, in plain English.
 - **Problems and fixes** (`docs/troubleshooting`). Starts from what you see on the screen.
 - **The Developer Guide** (`docs/developer-guide`). How each part works, for whoever builds on her.
+
 ## What is not here
 
 Her face, her voice, the keys that connect her to other services, the tests, and the owner's

@@ -41,8 +41,8 @@
   const named = s => String(s || '').replace(/Khadijah/g, A);
 
   // the server names two nodes differently (features.py NODE_GROUP)
-  const SERVER_ID = { 'local-news': 'local-news', 'sports-teams': 'sports-teams' };
-  const GATE = { 'local-news': 'local_digest', 'in-theaters': 'cinema', 'coming-soon': 'cinema', 'sports-teams': 'sports' };
+  const SERVER_ID = { 'cartagena-digest': 'local-news', 'philly-sports': 'sports-teams' };
+  const GATE = { 'cartagena-digest': 'local_digest', 'in-theaters': 'cinema', 'coming-soon': 'cinema', 'philly-sports': 'sports' };
   const isOff = id => off.has(id) || off.has(SERVER_ID[id]);
   const nodeOn = (id, always) => (always && !ticked) || (!isOff(id) && (!GATE[id] || feat[GATE[id]] === true));
 
@@ -61,7 +61,7 @@
       word: 'Research', place: 'Research', sub: 'Tools for digging into a question' },
     { id: 'system', group: 'System Applications', always: true, gate: 'system', ids: ['server-info', 'storage-auditor', 'flush-resources', 'network-doctor', 'khadijah-github'],
       word: 'This computer', place: 'This computer', sub: 'Checks and fixes for the machine and the network' },
-    { id: 'personal', group: 'Personal Core', gate: 'sports', ids: sportsHome ? [] : ['sports-teams'],
+    { id: 'personal', group: 'Personal Core', gate: 'sports', ids: sportsHome ? [] : ['philly-sports'],
       word: 'Yours', place: 'Yours', sub: sportsHome ? 'What matters to you' : 'Your teams and what matters to you' },
     { id: 'claude', group: 'AI', gate: 'claude', ids: ['claude-usage', 'gemini-usage'],
       word: 'AI', place: 'AI', sub: 'What your AI services use and cost' },
@@ -71,7 +71,7 @@
   if (city) {
     let group = city;
     if (DEFS.some(d => d.group.toLowerCase() === group.toLowerCase())) group = (city + ' (city)').slice(0, 40); // never two sections of one name
-    DEFS.push({ id: 'city', group, city: true, ids: ['local-news', 'in-theaters', 'coming-soon'].concat(sportsHome ? ['sports-teams'] : []),
+    DEFS.push({ id: 'city', group, city: true, ids: ['cartagena-digest', 'in-theaters', 'coming-soon'].concat(sportsHome ? ['philly-sports'] : []),
       word: 'Your city', place: 'Local', sub: 'News, films' + (sportsHome ? ' and sport' : '') + ' from ' + city });
   }
   // before the cards of your own tools folder, so one that names this section finds it
@@ -97,14 +97,14 @@
   });
 
   const TEXT = { // what a node says in the template: the owner's own words are never carried over
-    'local-news': { label: city + ' News', excerpt: 'Local news for ' + city + ': weather, alerts and headlines.' },
+    'cartagena-digest': { label: city + ' News', excerpt: 'Local news for ' + city + ': weather, alerts and headlines.' },
     'in-theaters': { excerpt: 'Films showing now in ' + (city || 'your city') + '.' },
     'coming-soon': { excerpt: 'Films coming soon to the cinema, by release date.' },
-    'sports-teams': { label: sportsLabel, excerpt: 'Scores and schedules for your teams.' },
+    'philly-sports': { label: sportsLabel, excerpt: 'Scores and schedules for your teams.' },
     'server-info': { label: A + ' Server Info' },
     'khadijah-github': { label: 'Your GitHub', excerpt: 'Opens your own GitHub page in a new browser tab. A plain link: no card, no account, nothing sent to the server.' }
   };
-  const OWN_LOGO = new Set(['local-news', 'in-theaters', 'coming-soon', 'sports-teams']);
+  const OWN_LOGO = new Set(['cartagena-digest', 'in-theaters', 'coming-soon', 'philly-sports']);
   const SYSTEM = new Set(DEFS.find(d => d.id === 'system').ids);
   // what lacks its key, program or file (services/node_ready.py) is off, in System too; one only switched off
   // stays in System until single ticks are sent
@@ -119,7 +119,7 @@
     const always = d.always && !ticked;
     if (!always && !(d.city || d.own || feat[d.gate] === true) && !own.length) continue;
     if (!always && !ids.length && !own.length) continue; // on, but with nothing in it: not shown
-    sections.push({ id: d.id, group: d.group, tone: d.city ? toneOf('city') : toneOf(d.group), def: d, ids: ids.concat(ownIds) });
+    sections.push({ id: d.id, group: d.group, tone: d.city ? toneOf('cartagena') : toneOf(d.group), def: d, ids: ids.concat(ownIds) });
     for (const id of ids) {
       const n = JSON.parse(JSON.stringify(old[id])), t = TEXT[id] || {};
       n.group = d.group;
@@ -208,12 +208,15 @@
     // the cards' fixed titles, read from graph-nodes.js, change with it
     const esc = s => String(s).replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), own = id => (old[id] && old[id].label) || id;
     // a name inside its own new name (Sports Teams in Lisbon Sports Teams) is left, or it would match on every pass
-    const TITLES = [[own('local-news'), (city || 'Local') + ' News'], [own('sports-teams'), sportsLabel]]
+    const TITLES = [[own('cartagena-digest'), (city || 'Local') + ' News'], [own('philly-sports'), sportsLabel]]
       .filter(([from, to]) => from && !to.includes(from)).map(([from, to]) => [new RegExp(esc(from), 'g'), to]);
     // ALL finds the assistant's own name first and leaves it, so a name like Khadijah 2 settles
     const HAS = new RegExp(['khadijah'].concat(TITLES.map(([re]) => re.source)).join('|'), 'i'), ALL = new RegExp(esc(A) + '|khadijah', 'gi'), ATTRS = ['title', 'aria-label', 'placeholder', 'alt'];
     const swap = s => TITLES.reduce((x, [re, to]) => x.replace(re, to), s).replace(ALL, m => (m.toLowerCase() === A.toLowerCase() ? m : m === m.toUpperCase() ? A.toUpperCase() : A));
+    // a box marked data-as-written holds text from outside (messages, headlines): it stays as written
     const fix = n => {
+      const at = n.nodeType === 3 ? n.parentElement : n;
+      if (at && at.closest && at.closest('[data-as-written]')) return;
       if (n.nodeType === 3) { if (HAS.test(n.nodeValue)) { const t = swap(n.nodeValue); if (t !== n.nodeValue) n.nodeValue = t; } return; } // only a change, or it would loop
       if (n.nodeType !== 1 || /^(SCRIPT|STYLE)$/.test(n.tagName)) return;
       for (const a of ATTRS) { const v = n.getAttribute(a); if (v && HAS.test(v)) { const t = swap(v); if (t !== v) n.setAttribute(a, t); } }

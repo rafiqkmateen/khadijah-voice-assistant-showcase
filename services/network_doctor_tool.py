@@ -7,6 +7,21 @@ import subprocess
 
 TIMEOUT_SECONDS = 120  # a check takes about 35 seconds, a device look well under a minute
 
+# Windows refuses to start the program: 4551 is Smart App Control or another application control policy, 1260 is a
+# group policy. Trying again never helps, so the card says what happened instead of "try again" (the owner, 17-NOV-26).
+WINDOWS_BLOCKED = {4551, 1260}
+BLOCKED_NOTE = (
+    "Windows blocked Network Doctor's program file, so the check did not run. "
+    "Windows refuses programs it does not recognize, and this one is free and not signed. "
+    "To use it, turn Smart App Control off in Windows Security. "
+    "Trying again will not help."
+)
+
+
+def was_blocked(error):
+    """True when this failure to start the tool was Windows refusing the program."""
+    return getattr(error, "winerror", None) in WINDOWS_BLOCKED
+
 
 def run_tool(tool, args, timeout=TIMEOUT_SECONDS):
     """Run the tool with a list of arguments (no shell); give its exit code and what it printed.

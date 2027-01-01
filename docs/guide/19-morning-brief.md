@@ -1,9 +1,9 @@
 # Morning brief
 
 Purpose: tell you what the morning brief is, when it comes, and how to send a test.
-Owner: the owner. Version 0.3.3 (0.3.3: no weather warnings in the brief, CL-396, 2026-12-28; 0.3.2: the brief and the page's clock follow the clock your assistant uses, 2026-12-23; 0.3.1: the saved notes line brought up to date, 2026-11-26; 0.3.0: today's events also come from your other Google calendars, CL-207, not yet agreed, 2026-11-16; 0.2.0: agreed by the owner 2026-11-03, with times in military time and the test command fixed to curl.exe; 0.1.1: draft). Date: 2026-12-28.
+Owner: the owner. Version 0.3.4 (0.3.4: empty recent notes are left out, 2026-12-30; 0.3.3: no weather warnings in the brief, CL-396, 2026-12-28; 0.3.2: the brief and the page's clock follow the clock your assistant uses, 2026-12-23; 0.3.1: the saved notes line brought up to date, 2026-11-26; 0.3.0: today's events also come from your other Google calendars, CL-207, not yet agreed, 2026-11-16; 0.2.0: agreed by the owner 2026-11-03, with times in military time and the test command fixed to curl.exe; 0.1.1: draft). Date: 2026-12-30.
 
-Every morning your assistant sends you one WhatsApp message with your day and your city's news. It only reads. It needs WhatsApp paired (see the WhatsApp page) and a place to send to.
+Your assistant is built to send you, every morning, one WhatsApp message with your day and your city's news. It only reads. It needs WhatsApp paired (see the WhatsApp page) and a place to send to.
 
 ## What it holds
 
@@ -14,7 +14,7 @@ Every morning your assistant sends you one WhatsApp message with your day and yo
 - **The exchange rate you chose at Setup, if any:** today's rate and how far it moved since the last reading.
 - **Festivals and events:** up to two.
 
-A part that could not be read is left out. A part with nothing in it says so ("nothing scheduled", "none open", "none today").
+A part that could not be read is left out, and so are your recent notes when there are none. Any other part with nothing in it says so ("nothing scheduled", "none open", "none today").
 
 ## When it comes
 
@@ -38,8 +38,6 @@ curl.exe -X POST http://localhost:8340/wa/briefing/test
 ```
 
 It answers `{"sent":true,"why":""}` when WhatsApp took it, or `sent` false with the reason. A test message has a "(test send)" line under the date. You can send one test a minute. It needs `whatsapp_enabled` to be `true`; otherwise it answers "WhatsApp is switched off." A test never uses up the day's brief.
-
-On 2026-11-03 the owner ran the command above in PowerShell and it answered `{"sent":true,"why":""}`.
 
 ## Not tried yet
 

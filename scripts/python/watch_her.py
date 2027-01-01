@@ -76,10 +76,11 @@ def listener_pid(netstat_text, port):
     """Return the program number listening on this port from `netstat -ano` text, or None."""
     for line in netstat_text.splitlines():
         parts = line.split()
-        if len(parts) < 5 or parts[0] != "TCP" or parts[3] != "LISTENING":
+        # A listener has no far end. The state word is in Windows' language, and may be two words.
+        if len(parts) < 5 or parts[0] != "TCP" or parts[2] not in ("0.0.0.0:0", "[::]:0"):
             continue
         if parts[1].rsplit(":", 1)[-1] == str(port):
-            return int(parts[4])
+            return int(parts[-1])
     return None
 
 

@@ -13,6 +13,7 @@ import asyncio
 import json
 import logging
 import re
+import secrets
 import subprocess
 import sys
 import threading
@@ -174,9 +175,9 @@ async def update_and_notify(result):
     return outcome
 
 
-async def notify_owner(text):
+async def notify_owner(text, request_id=None):
     """Same delivery as the morning briefing: WhatsApp invite link first, else the configured
-    number."""
+    number. None when there is nowhere to send it, else what send_outcome() says."""
     cfg = settings.config
     if not settings.PATCH_CHECK_NOTIFY or not cfg.get("whatsapp_enabled"):
         return
@@ -184,9 +185,29 @@ async def notify_owner(text):
     number = re.sub(r"\D", "", str(cfg.get("whatsapp_briefing_number") or ""))
     if not invite and not number:
         return
+    from services.briefing import send_outcome
     from services.whatsapp import post_send
 
-    await post_send(f"*Security patch check*\n{text}", number=number, invite=invite or None)
+    status, body = await post_send(
+        f"*Security patch check*\n{text}",
+        number=number,
+        invite=invite or None,
+        request_id=request_id,
+    )
+    return send_outcome(status, body)
+
+
+def _keep_state(**changes):
+    state = read_json(settings.PATCH_CHECK_STATE, {})
+    state.update(changes)
+    write_json(settings.PATCH_CHECK_STATE, state)
+
+
+async def send_owed_warning():
+    """A warning that surely did not go stays in the state file and is tried again (R727)."""
+    owed = read_json(settings.PATCH_CHECK_STATE, {}).get("owed")
+    if owed and await notify_owner(owed["text"], owed["id"]) is not False:
+        _keep_state(owed=None)
 
 
 async def patch_check_loop():
@@ -212,13 +233,12 @@ async def patch_check_loop():
             )
             if now >= due:
                 result = await asyncio.to_thread(run_check)
-                write_json(
-                    settings.PATCH_CHECK_STATE, {"last_check": now.isoformat(timespec="seconds")}
-                )
+                _keep_state(last_check=now.isoformat(timespec="seconds"))
                 if needs_attention(result):
+                    _keep_state(owed={"text": format_summary(result), "id": secrets.token_hex(8)})
                     await update_and_notify(result)
-                    await notify_owner(format_summary(result))
                 due = now + timedelta(days=settings.PATCH_CHECK_INTERVAL_DAYS)
+            await send_owed_warning()  # the hourly turn of this loop is the retry
             delay = max(60, min(3600, (due - now).total_seconds()))
         except Exception:
             log.warning("patch-check loop error; trying again in 30 minutes", exc_info=True)

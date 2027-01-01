@@ -2,7 +2,7 @@ r"""Check the second Khadijah demo video (the City demo with the Network Doctor 
 
 Purpose: run every machine-checkable test of ``plan.md`` in the job folder, name the tests only a
 person can do, and write one results file.
-Owner: maintainer. Version 0.1.0 (0.1.0: first version, written before the video, 2026-11-18).
+Owner: the owner. Version 0.1.0 (0.1.0: first version, written before the video, 2026-11-18).
 
 Run it::
 
@@ -31,7 +31,7 @@ from pathlib import Path
 
 from demo_files import probe, read_json
 
-CITY = Path(r"C:\Users\you\Claude finished work\demo-video\city")
+CITY = Path.home() / "Claude finished work" / "demo-video" / "city"
 CITY_MASTER = CITY / "Khadijah-City-demo-2560x1440.mp4"
 STATE = Path(r"C:\ProgramData\NetworkDoctor")
 MASTER_NAME, COPY_NAME = "Khadijah-demo-2-2560x1440.mp4", "Khadijah-demo-2-1080p.mp4"

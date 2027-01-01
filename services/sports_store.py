@@ -56,7 +56,10 @@ def _number(value):
     """Return a finite number (not a bool) as a float, else None."""
     if isinstance(value, bool) or not isinstance(value, (int, float)):
         return None
-    value = float(value)
+    try:
+        value = float(value)
+    except OverflowError:  # a whole number too big for a float
+        return None
     return value if math.isfinite(value) else None
 
 

@@ -13,8 +13,8 @@
     const list = v => (Array.isArray(v) ? v : []);
     // the limits first_run.py checks every screen against (SCREEN_INCHES, SCREEN_PX, SCREEN_SCALE)
     const INCHES = [5, 120], PX = [320, 16000], SCALE = [0.5, 4];
-    const VOICE_MAX = 15000000, WORDS_MAX = 2000, WORDS_FILE_MAX = 100000;
-    const KEY_LOOKS = /^(sk-ant-|sk-|sk_|AIza|tvly-)[A-Za-z0-9_-]{12,}/;
+    const VOICE_MAX = 15 * 1024 * 1024, WORDS_MAX = 2000, WORDS_FILE_MAX = 100000;
+    const KEY_LOOKS = /^(?:(sk-ant-|sk-|sk_|AIza|tvly-|xai-)[A-Za-z0-9_-]{12,}|LLM_\d{6,}_\S{8,})/; // choices_text.py KEY_LOOKS
     // the accounts Stock Portfolio Status reads (choices.ACCOUNT_NODES); it needs both.
     // Interactive Brokers is a link to the person's own page and reads no account, so it never counts.
     const ACCOUNTS = ['webull-main', 'webull-crypto'];
@@ -47,7 +47,7 @@
       const w = ' ' + want + ' ';
       // a short name is a whole-word start or end of the long one, either way round
       return one(all.filter(t => { const n = teamWords(t.name); return n && (w.startsWith(' ' + n + ' ') || w.endsWith(' ' + n + ' ') ||
-        (' ' + n + ' ').startsWith(w)); }));
+        (' ' + n + ' ').startsWith(w) || (' ' + n + ' ').endsWith(w)); }));
     }
     // each saved team as the sports question shows it: kept as new, matched (now a new team), to pick again, or not checked yet.
     // lists: {league key: {state, list}}; leagues: the catalog's league list. A team in a league not on that list is kept as it is.
@@ -338,8 +338,10 @@
       const ans = {}, src = (p && p.ans) || {};
       PAGE_ANS.forEach(k => { if (src[k] !== undefined && src[k] !== '') { const c = clean(src[k]); if (c !== undefined) ans[k] = c; } });
       const skip = {}; Object.keys((p && p.skip) || {}).forEach(k => { if (p.skip[k] === true && /^[a-z]{2,12}$/.test(k)) skip[k] = true; });
+      // the places whose new picture's name the person typed: a suggested name is none of them
+      const typed = {}; Object.keys((p && p.typed) || {}).forEach(k => { if (p.typed[k] === true) typed[k] = true; });
       // the "I have read this list" tick is never kept: a reload or a rerun asks for it again
-      return { max: Math.max(1, Math.min(STEPS, Number(p && p.max) || 1)), steps: STEPS, manual: !!(p && p.manual), units: !!(p && p.units), skip, ans };
+      return { max: Math.max(1, Math.min(STEPS, Number(p && p.max) || 1)), steps: STEPS, manual: !!(p && p.manual), units: !!(p && p.units), typed, skip, ans };
     }
     function progressBody(choices, page) {
       const c = Object.assign({}, choices);
@@ -420,6 +422,9 @@
       // the name typed for a new file comes back with it (audit 1.0.6, other 3)
       const tt = p.backdrop_titles && typeof p.backdrop_titles === 'object' && !Array.isArray(p.backdrop_titles) ? p.backdrop_titles : {};
       plan.titles = {}; Object.keys(tt).forEach(k => { if (plan.bd[k] === 'new' && typeof tt[k] === 'string') plan.titles[k] = tt[k].slice(0, 60); });
+      // a typed name brought back still counts as typed: another file's suggestion never takes its place (progress kept
+      // by an older page does not say which were typed: each counts)
+      plan.typed = {}; Object.keys(plan.titles).forEach(k => { if (plan.titles[k] && (!page.typed || page.typed[k] === true)) plan.typed[k] = true; });
       // R-INS-90: the small words typed so far, an emptied box ('') included
       const nw = p.node_words && typeof p.node_words === 'object' && !Array.isArray(p.node_words) ? p.node_words : {};
       plan.words = {}; Object.keys(nw).forEach(k => { if (typeof nw[k] === 'string') plan.words[k] = nw[k].slice(0, 30); });

@@ -85,7 +85,7 @@
   function renderPhoto() {
     const now = S.cat.photoNow ? 'a photo' + (S.cat.photoNow.name ? ' (' + S.cat.photoNow.name + ')' : '') : 'the turning globe';
     const opt = (val, txt) => `<label><input type="radio" name="ph-pick" data-ph value="${val}"${S.ph === val ? ' checked' : ''}> ${txt}</label>`;
-    const status = S.phSending ? 'Sending it to Setup.' : S.phErr ? S.phErr : S.phUp ? 'Ready: ' + S.phUp + '. It is kept when you press Finish.' : 'No photo picked yet.';
+    const status = S.phSending ? 'Sending it to Setup.' : S.phErr ? S.phErr : S.phUp ? 'Ready: ' + S.phUp + '. It is kept when you press ' + L.nextLabel(STEP.FINISH, S) + '.' : 'No photo picked yet.';
     $('#ph-row').innerHTML = `<p class="hint">Now: ${esc(now)}</p>
       <div class="ch">${opt('keep', 'Leave it as it is')}${opt('none', 'No photo (the globe)')}${opt('new', 'A photo')}</div>
       ${S.ph === 'new' ? `<div class="mt10"><label class="f" for="ph-file">The photo for your assistant</label>

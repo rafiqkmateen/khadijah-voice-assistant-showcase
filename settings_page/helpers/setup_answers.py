@@ -72,7 +72,7 @@ def check(q, raw):
         if q.get("can_be_none") and str(raw).lower() == "none":
             return ""  # the saved one is taken out
         address = web_address(raw)
-        if q.get("github") and not GITHUB_PAGE.match(address):
+        if q.get("github") and (not GITHUB_PAGE.match(address) or re.search(r"/\.\.?$", address)):
             raise BadAnswer("Please type your GitHub page address, for example "
                             "https://github.com/your-name")
         return address

@@ -36,7 +36,12 @@ SECRET_PATTERNS = [
     ("an AWS-style access key (AKIA...)", re.compile(r"AKIA[0-9A-Z]{16}")),
     ("an OpenAI-style API key (sk-...)", re.compile(r"\bsk-[A-Za-z0-9_-]{20,}\b")),
     ("a Tavily API key (tvly-...)", re.compile(r"\btvly-[A-Za-z0-9_-]{20,}")),
-    ("a Google or Gemini API key (AIza...)", re.compile(r"\bAIza[0-9A-Za-z_-]{35}")),
+    ("a Grok API key (xai-...)", re.compile(r"(?<![A-Za-z0-9])xai-[A-Za-z0-9_-]{20,}")),
+    (
+        "a Meta API key (LLM_<digits>_...)",
+        re.compile(r"(?<![A-Za-z0-9])LLM_\d{6,}_[A-Za-z0-9_-]{8,}"),
+    ),
+    ("a Google or Gemini API key (AIza...)",re.compile(r"\bAIza[0-9A-Za-z_-]{35}")),
     ("a Google client secret (GOCSPX-...)", re.compile(r"\bGOCSPX-[A-Za-z0-9_-]{20,}")),
     (
         "a GitHub token",
@@ -128,6 +133,8 @@ def scan_file(path: Path) -> list[str]:
     # stand-in character costs nothing.
     if data[:2] in (b"\xff\xfe", b"\xfe\xff"):
         text = data.decode("utf-16", errors="replace")
+    elif b"\x00" in data:  # UTF-16 with no marker: the plain letters stay once the zeros go
+        text = data.replace(b"\x00", b"").decode("utf-8", errors="replace")
     else:
         text = data.decode("utf-8-sig", errors="replace")
     text = text.replace("\r\n", "\n").replace("\r", "\n")  # Windows line ends, as a text read

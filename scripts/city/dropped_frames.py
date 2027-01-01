@@ -4,11 +4,12 @@
 # opens it (?view=<view>&hour=12 or 22), left to settle, then the video's own counters
 # (getVideoPlaybackQuality) are read before and after a fixed stretch of playing.
 # Writes scripts/city/results-dropped-<label>.json. Run it the same way before and after a change,
-# with nothing else heavy running (no encodes), and compare with tests/test_lighter_loops.py.
+# with nothing else heavy running (no encodes), and compare the two files.
 # Usage: .venv\Scripts\python.exe scripts\city\dropped_frames.py --label before
 #        [--profile <folder outside the repo>] [--seconds 15] [--clips a,b]
 #        [--screens 1707x987,3840x1000]
-# Purpose: the before/after measure for change list CL-186. Version 1.0.0, 2026-11-16
+# Purpose: the before/after measure for change list CL-186.
+# Owner: the owner. Version 1.0.0, 2026-11-16
 # (written by the independent auditor).
 """Measure dropped frames per City clip on port 8399."""
 
@@ -46,8 +47,8 @@ CLIPS = {
     "claude-night": ("claude", 22),
     "google": ("google", 12),
     "google-night": ("google", 22),
-    "city-day": ("city", 12),
-    "city-night": ("city", 22),
+    "cartagena-day": ("cartagena", 12),
+    "cartagena-night": ("cartagena", 22),
     "drone": ("drone", 12),
     "drone-night": ("drone", 22),
 }

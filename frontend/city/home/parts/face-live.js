@@ -7,7 +7,8 @@
 //   The clock     - the audio clock (the page's AudioContext) says which picture is drawn: picture k of a piece is on screen k / 25 s
 //                   after that piece's voice started, so the mouth cannot drift from the words however long the piece is.
 //   Falling back  - FL_LATE_LIMIT pieces that ran out of pictures, or a piece the server says it could not finish, hand the rest of the reply to the loop.
-// Reduced motion and the sphere look never use it. It uses kfBox, kfOn, kfOK and kfReduced, which bridge-mic.js gives it.
+// Reduced motion and the sphere look never use it. It uses kfBox, kfOn, kfOK and kfReduced, which bridge-mic.js gives it,
+// and asks herLook (her-planet.js) which look she is wearing.
 
 const FL_FPS = 25; // pictures a second the server makes
 const FL_HOLD_FIRST = 14; // pictures waiting before a reply's first piece of voice starts (0.56 s of her face, a buffer against the card being shared)
@@ -23,6 +24,11 @@ let flReply = null; // { id, mode: 'wait' | 'live' | 'loop', chunks: {index: pie
 let flShown = null; // the picture last painted
 let flWantedSent = null; // what the server was last told about whether this page can use pictures of her
 
+// Her face is what shows: not the sphere look, which her-planet.js holds.
+function flFaceShows() {
+    return kfOn && !(typeof herLook !== 'undefined' && herLook.wearing() !== 'face');
+}
+
 // The server is told whether this page can use live pictures (not in the sphere look, nor with reduced motion), so it does not make them for nothing.
 function flWanted(on, force = false) {
     const want = !!on && !kfReduced.matches;
@@ -33,15 +39,15 @@ function flWanted(on, force = false) {
 // A reply is about to be asked for: the server is told again what this page wants, worked out from the look itself and not from the
 // last frame drawn (kfOn only changes inside the draw loop, which does not run in a hidden tab). So a wrong flag lasts at most one reply.
 function flReplyStart() {
-    flWanted(typeof kgFaceLook === 'function' ? kgFaceLook() : kfOn, true);
+    flWanted(flFaceShows(), true);
 }
 
 // A new socket knows nothing: say again what this page wants.
 function flResetWanted() {
     flWantedSent = null;
-    flWanted(kfOn);
+    flWanted(flFaceShows());
 }
-kfReduced.addEventListener('change', () => flWanted(kfOn));
+kfReduced.addEventListener('change', () => flWanted(flFaceShows()));
 
 // The reply goes back to the loop video: tell the server to stop making pictures nobody will see.
 function flGiveUp(r) {
@@ -90,7 +96,7 @@ function flPiece(r, index) {
 // A reply whose first message said `face`: pictures are coming. Called before the voice is queued.
 function flBegin(id) {
     flEnd();
-    if (!kfOn || !kfOK() || kfReduced.matches) {
+    if (!flFaceShows() || !kfOK() || kfReduced.matches) {
         wsSend({ type: 'face_stop', id }); // the sphere look, no face video, or reduced motion: the loop's rules stand, and the server stops making pictures
         return;
     }

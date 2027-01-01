@@ -424,7 +424,7 @@ def _pythonw():
 
 
 def task_script():
-    """Return the PowerShell that adds the task, every 2 days (replaces an older copy)."""
+    """Return the PowerShell that adds the daily task (replaces an older copy)."""
     script = Path(__file__).resolve()
     return _remove_task_ps(OLD_TASK_NAMES) + (
         f"$a = New-ScheduledTaskAction -Execute {_ps_quote(_pythonw())}"

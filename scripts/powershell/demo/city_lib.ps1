@@ -1,16 +1,16 @@
 # Purpose: shared helpers for the City demo video take scripts (find and size her recording window, click by measured
 #   place, type a line into her message box, wait until she has finished speaking, start and stop OBS).
-# Owner: maintainer. Version 1.0.0 (2026-11-16). Dot-source it: `. .\city_lib.ps1`. It only defines functions; nothing runs on load.
+# Owner: the owner. Version 1.0.0 (2026-11-16). Dot-source it: `. .\city_lib.ps1`. It only defines functions; nothing runs on load.
 # Rules it keeps (CLAUDE.md): her page is opened only with chrome.exe; one Khadijah window; no click for a money card
 #   or Network Doctor's Devices tab exists in it; WhatsApp is a look only; no Flush run is ever typed or confirmed here.
 
-$script:CityRoot = 'C:\Users\you\projects\khadijah'
+$script:CityRoot = "$env:USERPROFILE\projects\khadijah"
 $script:ServerLog = Join-Path $script:CityRoot 'logs\assistant_server.log'
 $script:ChromeExe = 'C:\Program Files\Google\Chrome\Application\chrome.exe'
-$script:JobDir = 'C:\Users\you\Claude finished work\demo-video\city'
+$script:JobDir = "$env:USERPROFILE\Claude finished work\demo-video\city"
 $script:BuilderLog = Join-Path $script:JobDir 'builder-log.txt'
 $script:ObsBin = 'C:\Program Files\obs-studio\bin\64bit'
-$script:ObsOut = 'C:\Users\you\Videos\KhadijahDemo'
+$script:ObsOut = "$env:USERPROFILE\Videos\KhadijahDemo"
 $script:WinTitle = 'Khadijah'
 # The window title is "Khadijah" and changes with the view ("Khadijah · System Applications"), so it is found by that start.
 # The window is placed so that her page measures 2560 by 1481 screen pixels (1707 by 987 browser pixels at 150 percent).
@@ -302,12 +302,12 @@ function Save-Marks {
 # ---- looks: measured spots (2000-wide measuring picture) -----------------------------------------------------------
 
 $script:Menu = @{ home = 80; financial = 134; market = 188; system = 242; personal = 296; claude = 350; google = 404;
-    city = 458; drone = 511; calendar = 583; tasks = 637; whatsapp = 691 }
+    cartagena = 458; drone = 511; calendar = 583; tasks = 637; whatsapp = 691 }
 
 function Open-Place {
     <# Click a place in the menu. The money place (Financial Engines) is not in this list on purpose; WhatsApp is a look
        only (the owner's order 2026-11-16), never a click inside the card. #>
-    param([Parameter(Mandatory)][ValidateSet('home', 'market', 'system', 'personal', 'claude', 'google', 'city', 'drone', 'calendar', 'tasks', 'whatsapp')][string]$Place)
+    param([Parameter(Mandatory)][ValidateSet('home', 'market', 'system', 'personal', 'claude', 'google', 'cartagena', 'drone', 'calendar', 'tasks', 'whatsapp')][string]$Place)
     Invoke-CityClick 150 $script:Menu[$Place]
     Move-CityCursorAway
 }
@@ -364,7 +364,7 @@ function Wait-LogLine {
 
 function Invoke-WarmPlaces {
     <# Visit every place once before the camera starts, so each place's footage is loaded when the camera sees it. #>
-    foreach ($p in 'market', 'system', 'personal', 'claude', 'google', 'city', 'drone') { Open-Place $p; Hold 3 }
+    foreach ($p in 'market', 'system', 'personal', 'claude', 'google', 'cartagena', 'drone') { Open-Place $p; Hold 3 }
     Open-Place 'home'
     Hold 2
 }

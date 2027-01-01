@@ -1,7 +1,7 @@
 # Spoken commands
 
 Purpose: show you the short phrases your assistant answers at once, without thinking, and what to do when one does not work.
-Owner: the owner. Version 0.7.5 (0.7.5: "right now" and "instead" after a request to change the AI, 2026-12-25; 0.7.4: Claude Opus can be picked by name, CL-387, 2026-12-24; 0.7.3: which installs take "switch to Claude", 2026-12-22; 0.7.2: the switch phrases for all the AI models, CL-383, 2026-12-14; 0.7.1: the battery answer says each connected device's percentage, CL-357, 2026-12-07; 0.7.0: "system status" and questions about one part, CL-356, 2026-12-07; 0.6.0: the place-opening phrases, 2026-11-25; 0.5.2: what your assistant says when it hears a switch request wrong, 2026-11-25; 0.5.1: "rotate the satellites" now gets "There is nothing to rotate on The City.", 2026-11-16; 0.5.0: written for The City, your assistant's new home screen: its answer is written, the event line, the satellites phrase is gone, 2026-11-16; 0.4.1: the count also names each group, 2026-11-12; 0.4.0: the feature-count phrase, 2026-11-12; 0.3.0: three new phrases, 2026-11-09; 0.2.0: agreed by the owner 2026-11-03, with a line added for the missing Anthropic key; 0.1.3: your assistant names five or six things, a different handful each time, CL-048, 2026-11-03). Date: 2026-12-25.
+Owner: the owner. Version 0.7.6 (0.7.6: the time, "remind me to", "put ... on my list" and the portfolio check listed, 2026-12-30; 0.7.5: "right now" and "instead" after a request to change the AI, 2026-12-25; 0.7.4: Claude Opus can be picked by name, CL-387, 2026-12-24; 0.7.3: which installs take "switch to Claude", 2026-12-22; 0.7.2: the switch phrases for all the AI models, CL-383, 2026-12-14; 0.7.1: the battery answer says each connected device's percentage, CL-357, 2026-12-07; 0.7.0: "system status" and questions about one part, CL-356, 2026-12-07; 0.6.0: the place-opening phrases, 2026-11-25; 0.5.2: what your assistant says when it hears a switch request wrong, 2026-11-25; 0.5.1: "rotate the satellites" now gets "There is nothing to rotate on The City.", 2026-11-16; 0.5.0: written for The City, your assistant's new home screen: its answer is written, the event line, the satellites phrase is gone, 2026-11-16; 0.4.1: the count also names each group, 2026-11-12; 0.4.0: the feature-count phrase, 2026-11-12; 0.3.0: three new phrases, 2026-11-09; 0.2.0: agreed by the owner 2026-11-03, with a line added for the missing Anthropic key; 0.1.3: your assistant names five or six things, a different handful each time, CL-048, 2026-11-03). Date: 2026-12-30.
 
 A few phrases are answered right away. Your assistant does not ask the AI for these, so they are fast and they cost nothing. You can say them with the microphone or type them in the message box. Typing works the same.
 
@@ -9,8 +9,8 @@ Your assistant's answers are spoken, and written just above the message box. To 
 
 ## Before you start
 
-- For the "open" commands, the setting `nodes` in `data\config.json` must be `true`, and so must the groups under `features`. On this laptop they are. See **Settings you can change**.
-- You may start with "please", or with "can you", "could you" or "would you". You may end with "for me", "please" or "now". To change the AI you may also end with "right now" or "instead".
+- For the "open" commands, the setting `nodes` in `data\config.json` must be `true`. When your ticks for single cards are saved, they decide which cards open by name; with none saved, the groups under `features` decide. See **Settings you can change**.
+- You may start with "please", or with "can you", "could you" or "would you". You may end with "for me", "please" or "now". To change the AI you may also end with "right now" or "instead". "Remember that" must be the first words you say, with nothing before it.
 
 ## The phrases
 
@@ -20,6 +20,7 @@ Your assistant's answers are spoken, and written just above the message box. To 
 | "which model" | Tells you which AI is in use, and whether automatic switching is on. |
 | "model routing on" or "model routing off" | Turns the automatic move to Sonnet for hard questions on or off. |
 | "which version" | Tells you your assistant's version number. |
+| "what time is it" | Tells you the time, on the clock you chose. |
 | "how many features do you have" | Tells you how many features your assistant has, then how many are in each group, counted from the list of everything it can do. |
 | "system status" | Tells you how your assistant's server, WhatsApp bridge, voice, debug Chrome and Bluetooth batteries are doing, from its live health check. It reads the batteries again when you ask. It says the percentage of each connected device that reports one, and names the low ones. |
 | "is your WhatsApp bridge up?" | Tells you about that one part. The same works for its server, voice, debug Chrome and batteries. For the batteries it says each percentage. |
@@ -33,10 +34,11 @@ Your assistant's answers are spoken, and written just above the message box. To 
 | "flush system resources", then "go" | Lists what your assistant would close, then closes it after you say go and press Yes when Windows asks. |
 | "restart Claude", then "go" | Asks first, then closes every Claude window and opens the app again. |
 | "open Claude" | Opens the Claude website in your browser, not the AI place. "open Anthropic console" opens the console. |
-| "add task buy milk" | Adds a task. |
+| "portfolio status this week" or "check my portfolio for three days" | Shows your portfolio report on the screen (a Setup copy checks Webull only). This one takes longer. Say a time longer than today, or your assistant asks for one. Only when the `money` group under `features` is on. |
+| "add task buy milk", "remind me to call the bank" or "put milk on my list" | Adds a task. "Remind me to" only puts it on the list; no reminder sounds later. |
 | "change task 2 to buy bread" | Changes task number 2. |
 | "delete task 2" | Deletes it. Your assistant says "Say undo that to bring it back." |
-| "undo that" | Brings back the task you deleted, if it was in the last 10 minutes. |
+| "undo that" | Brings back the last task you deleted by command, if it was in the last 10 minutes. |
 
 You can name a task by its number, as the Tasks screen counts them from 1, or by some of its words. Calendar events in the list are not counted.
 
@@ -65,11 +67,7 @@ Your assistant waits two minutes for your answer. After that, your next words ar
 
 - Your assistant speaks the answer at once. There is no pause where your assistant is thinking.
 - After a task command the event line at the lower left says "Tasks updated". It does not repeat what you said.
-- The server log shows your words, then a line that says `Model: none (Python reply)`. That line means no AI was asked.
-
-## Tried on 2026-11-02
-
-In a real Chrome, with the typed box: which model, switch to Sonnet and Haiku, open Calendar, open Home, open a node by name, "Did you mean" answered yes and no, rotate the satellites, add, change, delete and undo a task, and a calendar question with the real key. Each one showed `Model: none (Python reply)` in The server log, except the calendar question, which asked the AI as it should. The task file was put back exactly as it was. **Not tried:** saying them aloud into the microphone. Since 2026-11-16, "rotate the satellites" gets the answer "There is nothing to rotate on The City."
+- For most of these phrases the server log shows your words, then a line that says `Model: none (Python reply)`. That line means no AI was asked. The portfolio, flush, "restart Claude", status and Reverse Engineer answers do not write it.
 
 ## If it did not work
 

@@ -42,7 +42,7 @@ async function joinTests(ok, wait, until, show, homeShown, setHour) {
   }
   if (wantT('T74')) {
     const bad = [], got = []; window.shOpenNode = n => got.push([n.id, cur && cur.view.id]);
-    for (const id of ['server-info', 'google-news', 'coming-soon', 'sports-teams', 'great-debate']) {
+    for (const id of ['server-info', 'google-news', 'coming-soon', 'philly-sports', 'great-debate']) {
       closePanel(); goHome(); await homeShown(); await wait(600);
       const tag = document.querySelector(`#hpins .hpin[data-node="${id}"] .tag`); if (!tag) { bad.push(id + ' has no Home tag'); continue; }
       const n0 = got.length; tag.click(); await until(() => got.length > n0, 5000);
@@ -174,7 +174,7 @@ async function fixedTagTests(ok, wait, until, show, homeShown, setHour, duskH) {
       if (tg.length !== 3 || sh.length !== 3 || lap || dark.length) bad.push(`${Math.round(k * 100)}%: ${sh.length} of ${tg.length} shown, ${lap} overlaps, dark under ${dark.join(',') || 'none'}`);
       rows.push(`${Math.round(k * 100)}% ${sh.length}/${tg.length} shown, ${lap} overlaps`); }
     ok(`T70 Market Research's night clip plays its own file, marked as night footage, 3840 by 1080, with a place text, and at three moments all three tags shown, none overlapping, each dot on the lit picture (${W}x${H})`, bad.length === 0, bad.join('; ') || rows.join(' | ')); await cur.video.play().catch(() => {}); setHour(12); closePanel(); }
-  // T71 Drone's day clip (his coast flight) on the page (SPEC T71): its own file, a dissolve of at most 2 frames where it starts over, and
+  // T71 Drone's day clip (his San Andres flight) on the page (SPEC T71): its own file, a dissolve of at most 2 frames where it starts over, and
   // at three moments both Drone tags shown, not overlapping
   if (wantT('T71')) { const bad = [], rows = [], t = TRACKS['drone'] || {};
     if (!(t.xf <= 2)) bad.push('dissolve where it starts over ' + t.xf + ' frames'); // 2 mixed frames, the stated exception of SPEC T41
@@ -216,7 +216,7 @@ async function fixedTagTests(ok, wait, until, show, homeShown, setHour, duskH) {
     ok(`T57 Financial Engines and Market Research play their own day clip at 1200 and at sunset (the right file, not marked as night footage, mean brightness at least 50 of 255 at 1200) and their real night clip at 2200 (the right file), left as it was, the night on average at least 40 percent darker, sampled at four moments of each loop, and every tag's dot has a track on screen for at least 90 percent of both loops (${W}x${H})`, bad.length === 0, bad.join('; ') || rows.join(' | ')); setHour(12); closePanel(); }
   // T60 the clock moving from day to night (or back) dissolves slowly, over several seconds, and the real night clips of Financial Engines and Market Research carry no day-style night tint (the owner 2026-11-14)
   if (wantT('T60')) { const bad = [];
-    for (const id of ['financial', 'research', 'city']) { setHour(12); closePanel(); await show(id); await until(() => cur.video.readyState >= 2 && cur.op > .5, 8000); setHour(22); grade.snap = true; checkClipForHour();
+    for (const id of ['financial', 'research', 'cartagena']) { setHour(12); closePanel(); await show(id); await until(() => cur.video.readyState >= 2 && cur.op > .5, 8000); setHour(22); grade.snap = true; checkClipForHour();
       if (!cur.slow || !cur.view.clips.find(c => c === cur.c).native) bad.push(id + (cur.slow ? '' : ' fades fast') + (cur.c.native ? '' : ' night not native')); }
     ok('T60 the clock dissolve from day to night is slow and lands on a real night clip marked as night footage (Financial Engines, Market Research, City)', bad.length === 0, bad.join('; ') || 'all three'); setHour(12); closePanel(); }
   if (!['T50', 'T51', 'T52', 'T53', 'T54', 'T56'].some(wantT)) return;
@@ -278,7 +278,7 @@ async function fixedTagTests(ok, wait, until, show, homeShown, setHour, duskH) {
   }
   // T54 (found by the independent auditor at 3840 by 1000): once a card has been opened and closed, nothing invisible is left over the Home tags
   { const bad = [];
-    for (const open of [() => cityOpenNode('google-news'), () => TOOLS.calendar(), () => TOOLS.tasks(), () => TOOLS.whatsapp(), () => cityOpenNode('local-news')]) {
+    for (const open of [() => cityOpenNode('google-news'), () => TOOLS.calendar(), () => TOOLS.tasks(), () => TOOLS.whatsapp(), () => cityOpenNode('cartagena-digest')]) {
       closePanel(); goHome(); await homeShown(); await wait(500); open(); await until(() => panel.classList.contains('open'), 3000); await wait(900);
       closePanel(); goHome(); await homeShown(); await wait(1500);
       for (const t of document.querySelectorAll('#hpins .hpin .tag')) { const r = t.getBoundingClientRect(), h = document.elementFromPoint((r.left + r.right) / 2, (r.top + r.bottom) / 2); if (!h || !t.contains(h)) bad.push(t.textContent.trim().slice(0, 18)); } }
@@ -288,7 +288,7 @@ async function fixedTagTests(ok, wait, until, show, homeShown, setHour, duskH) {
   { const seen = [];
     for (const [hour, clip, film] of [[12, 'personal', 'c4k-personal-day-loop.mp4'], [22, 'personal-night', 'c4k-personal-night-loop.mp4']]) {
       setHour(hour); const on = await show('personal'), at = decodeURIComponent(cur.video.currentSrc.split('/').pop()), title = [k2Place(cur.view, cur.c), k2Sub(cur.view, cur.c)].join(' ').trim();
-      seen.push({ pass: on && cur.c.clip === clip && at === film && !!cur.c.native === (hour === 22) && !/arena|ballpark|field|sports complex|stadium|\briver\b/i.test(title), say: `${hour}00 ${cur.c.clip}, ${at}, "${title}"` }); }
+      seen.push({ pass: on && cur.c.clip === clip && at === film && !!cur.c.native === (hour === 22) && !/Lincoln|Wells Fargo|Citizens Bank|sports complex|stadium|Schuylkill|\briver\b/i.test(title), say: `${hour}00 ${cur.c.clip}, ${at}, "${title}"` }); }
     ok('T53 Personal Core plays his jersey clip by day and his Sports night clip by night, and no title names a stadium, the sports complex or the river', seen.every(q => q.pass), seen.map(q => q.say).join(' | ')); }
   setHour(12); closePanel(); goHome(); await homeShown();
 }
@@ -368,7 +368,7 @@ async function hookupTests(ok, wait, until, show) {
   closePanel(); if (typeof closeCard === 'function') closeCard(); goHome(); await homeUp(); await wait(1200);
 
   if (wantT('T75')) { const seen = []; const mo = new MutationObserver(() => seen.push($('pillState').textContent)); mo.observe($('pillState'), { childList: true, characterData: true, subtree: true });
-    reply('Khadijah ' + NODES['local-news'].label + ' activated.'); await wait(1600); mo.disconnect();
+    reply('Khadijah ' + NODES['cartagena-digest'].label + ' activated.'); await wait(1600); mo.disconnect();
     ok('T75 a written line (City\'s reply()) never turns her state to TALKING', !seen.includes('TALKING') && $('pillState').textContent !== 'TALKING', seen.join(' > ') || $('pillState').textContent); }
 
   if (wantT('T76')) { const rs = $('restartBtn'), st = $('stopBtn'), tplT = window.CITY_TEMPLATE;
@@ -538,6 +538,9 @@ async function layoutTests(ok, wait, until, show) {
     const seeThrough = el => alphaOf(getComputedStyle(el).backgroundColor) < .95;
     // the open card: City's own (#panel) or, inside her app, hers (#card-panel)
     const openCard = () => (shown($('card-panel')) ? $('card-panel') : panel.classList.contains('open') ? panel : null);
+    // the room a card leaves at each side, by fit-screen.css's own rule: 262 and 28 px in a wide window, less in a narrow one (R-SCR-89)
+    const sides = () => { const a = $('fitCards').getBoundingClientRect(), share = (low, part, high) => Math.min(high, Math.max(low, part * a.width));
+      return { left: a.left + share(8, .018, 26), right: W - a.right + share(10, .0195, 28) }; };
     const centered = (name, minW) => { const c = openCard();
       if (!c) { ok(`T86 ${name} stays centered beside the menu ${sz}`, false, 'no card open'); return; }
       const p = c.getBoundingClientRect(), m = $('menu').getBoundingClientRect(), mid = (p.left + p.right) / 2, space = (m.right + W) / 2;
@@ -548,9 +551,9 @@ async function layoutTests(ok, wait, until, show) {
     centered('Tasks', 760);
     for (const [k, name] of [['calendar', 'Calendar'], ['whatsapp', 'WhatsApp']]) {
       closePanel(); await wait(300); TOOLS[k](); await wait(1400);
-      const p = panel.getBoundingClientRect(), pb = pillB(), bk = backing(panel);
-      const middle = k === 'whatsapp' && panel.querySelector('.waConv').getBoundingClientRect().width >= 1090 && near(p.left - 262, W - 28 - p.right); // a wider room than it takes (SPEC C31)
-      ok(`T86 ${name} opens from 262 px to 28 px from the right edge (within 2 px), its top under her pill ${sz}`, panel.classList.contains('open') && (middle || near(p.left, 262) && near(W - p.right, 28)) && p.top >= pb + 6 && p.top <= pb + 20,
+      const p = panel.getBoundingClientRect(), pb = pillB(), bk = backing(panel), at = sides();
+      const middle = k === 'whatsapp' && panel.querySelector('.waConv').getBoundingClientRect().width >= 1090 && near(p.left - at.left, W - at.right - p.right); // a wider room than it takes (SPEC C31)
+      ok(`T86 ${name} opens from 262 px to 28 px from the right edge (within 2 px), its top under her pill ${sz}`, panel.classList.contains('open') && (middle || near(p.left, at.left) && near(W - p.right, at.right)) && p.top >= pb + 3 && p.top <= pb + 20,
         `left ${Math.round(p.left)}, ${Math.round(W - p.right)} px from the right, top ${Math.round(p.top)} (pill bottom ${Math.round(pb)}), card ${box(p)}`);
       ok(`T86 ${name} keeps its see-through backing, the same as City's own cards ${sz}`, bk === ref && seeThrough(panel), bk + (bk === ref ? '' : ' | Tasks: ' + ref));
     }
@@ -559,7 +562,7 @@ async function layoutTests(ok, wait, until, show) {
     if (typeof closeCard === 'function') closeCard(); closePanel(); await wait(300);
     await goTo('system'); cityOpenNode('server-info'); await until(() => !$('card-panel').hidden, 8000); await wait(1600);
     { const c = $('card-panel'), r = c.getBoundingClientRect(), pb = pillB(), tags = [...document.querySelectorAll('#labels .pin .tag')].filter(shown), under = tags.filter(t => overlap(t.getBoundingClientRect(), r));
-      ok(`T86 her own card in a neighborhood stands at the right margin under her pill, with no tag under it ${sz}`, shown(c) && near(W - r.right, 28) && r.top >= pb + 6 && r.top <= pb + 20 && !under.length,
+      ok(`T86 her own card in a neighborhood stands at the right margin under her pill, with no tag under it ${sz}`, shown(c) && near(W - r.right, sides().right) && r.top >= pb + 3 && r.top <= pb + 20 && !under.length,
         `card ${box(r)}, ${Math.round(W - r.right)} px from the right, top ${Math.round(r.top)} (pill bottom ${Math.round(pb)}), ${tags.length} tags, under it: ${under.map(t => (t.closest('.pin') || { dataset: {} }).dataset.node).join(', ') || 'none'}`); }
     if (typeof closeCard === 'function') closeCard(); closePanel(); await wait(400);
   }

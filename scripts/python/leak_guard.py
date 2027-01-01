@@ -18,21 +18,29 @@ What it looks for, in the staged copy and not the disk copy:
 Text is read as UTF-8 or UTF-16 (with or without a byte-order mark). The one credit line
 "Designed and directed by Rafiq, built with Claude" is allowed even when the name is blocked.
 
+Words kept on purpose are in `leak_guard_allow.txt` beside this file: one line per file and word,
+`<path or glob> <fingerprint>`. The fingerprint (`fingerprint` below) stands in for the matched
+text, so the file never spells a blocked word. A line of a file passes only if every match on it
+is allowed there, or lies inside one that is. A commit message is never allowed anything.
+
 It WARNS until separation step 18, then blocks (`MODE` below; `LEAK_GUARD_MODE` overrides it).
 A fault in the guard itself never stops a commit while it only warns, and always does after.
 A finding names the file and line, never the blocked word. At most `SHOWN` findings print.
 """
 
+import hashlib
 import os
 import re
 import subprocess
 import sys
+from fnmatch import fnmatchcase
 from pathlib import Path
 from urllib.parse import unquote
 
 MODE = "warn"  # step 18 changes this one word to "block"
 SHOWN = 10  # findings printed; the rest are counted
 BIGGEST = 2_000_000  # bytes read from one file
+ALLOWLIST = Path(__file__).with_name("leak_guard_allow.txt")  # words kept on purpose, by file
 CREDIT = re.compile(r"designed and directed by rafiq, built with claude", re.IGNORECASE)
 NO_REPLY = re.compile(r"(?:\d+\+)?[\w.-]+@users\.noreply\.github\.com", re.IGNORECASE)
 GENERIC = {
@@ -106,6 +114,39 @@ def load_blocklist(path, bad=None):
     return compile_blocklist(text.splitlines(), bad)
 
 
+def fingerprint(text):
+    """Return the SHA-256 that stands for matched text: any path form and any case give one."""
+    return hashlib.sha256(_flatten(text).lower().encode("utf-8")).hexdigest()
+
+
+def load_allow(path, bad=None):
+    """Return the (path or glob, fingerprint) pairs in an allow file; a missing file has none.
+
+    A line of any other shape is skipped and its line number added to `bad`.
+    """
+    try:
+        text = Path(path).read_text(encoding="utf-8-sig")
+    except OSError:
+        return []
+    entries = []
+    for number, raw in enumerate(text.splitlines(), 1):
+        line = raw.strip()
+        if not line or line.startswith("#"):
+            continue
+        parts = line.rsplit(None, 1)
+        if len(parts) == 2 and re.fullmatch(r"[0-9a-f]{64}", parts[1]):
+            entries.append((parts[0], parts[1]))
+        elif bad is not None:
+            bad.append(number)
+    return entries
+
+
+def _allowed_in(path, allow):
+    """Return the fingerprints allowed in one repository path."""
+    path = path.replace("\\", "/")
+    return {mark for where, mark in allow if fnmatchcase(path, where)}
+
+
 def load_pictures(path):
     """Return the reviewed picture paths (forward slashes, lower case) in a list file."""
     try:
@@ -134,34 +175,69 @@ def decode(data):
     return data.decode("utf-8-sig", errors="replace")
 
 
-def _personal_path(flat):
-    """Return the name in the first personal path of a flattened line, or None."""
-    for pattern in (WIN_PATH, MAC_PATH, LINUX_PATH):
-        for match in pattern.finditer(flat):
-            if match.group(1).strip().lower() not in GENERIC:
-                return match.group(1)
-    return None
+def _personal_paths(flat):
+    """Return the match of every personal path in a flattened line."""
+    return [
+        match
+        for pattern in (WIN_PATH, MAC_PATH, LINUX_PATH)
+        for match in pattern.finditer(flat)
+        if match.group(1).strip().lower() not in GENERIC
+    ]
 
 
-def scan_text(label, text, blocklist):
-    """Return one finding per line of text that holds a blocked word or a personal path."""
+def line_matches(line, blocklist):
+    """Return every match on a line as (entry number, or 0 for a path; text; view; start; end).
+
+    The line is read as written (view "raw") and flattened (view "flat"). A word found as often
+    in both is the same word, so only its flat matches are returned.
+    """
+    line = CREDIT.sub(" ", line)
+    flat = _flatten(line)
+    hits = [(0, m.group(0), "flat", *m.span()) for m in _personal_paths(flat)]
+    for index, pattern in enumerate(blocklist or [], 1):
+        in_flat = [(index, m.group(0), "flat", *m.span()) for m in pattern.finditer(flat)]
+        in_raw = [(index, m.group(0), "raw", *m.span()) for m in pattern.finditer(line)]
+        hits += in_flat
+        flat_marks = [fingerprint(hit[1]) for hit in in_flat]
+        raw_marks = [fingerprint(hit[1]) for hit in in_raw]
+        for hit, mark in zip(in_raw, raw_marks):
+            if raw_marks.count(mark) > flat_marks.count(mark):
+                hits.append(hit)
+    return hits
+
+
+def _not_allowed(hits, allowed):
+    """Return the entry numbers of the matches that are neither allowed nor inside one that is."""
+    if not allowed:
+        return [hit[0] for hit in hits]
+    passed = [hit for hit in hits if fingerprint(hit[1]) in allowed]
+    return [
+        entry
+        for entry, _, view, start, end in hits
+        if not any(view == v and s <= start and end <= e for _, _, v, s, e in passed)
+    ]
+
+
+def scan_text(label, text, blocklist, allowed=frozenset()):
+    """Return the findings in text: at most one blocked word and one personal path per line.
+
+    `allowed` holds the fingerprints of the texts that are kept on purpose where this text is.
+    """
     findings = []
     for number, line in enumerate(text.splitlines(), 1):
-        line = CREDIT.sub(" ", line)
-        flat = _flatten(line)
-        for index, pattern in enumerate(blocklist or [], 1):
-            if pattern.search(line) or pattern.search(flat):
-                findings.append(f"{label}:{number} holds a blocked word (blocklist entry {index})")
-                break
-        if _personal_path(flat):
+        left = _not_allowed(line_matches(line, blocklist), allowed)
+        words = [entry for entry in left if entry]
+        if words:
+            findings.append(f"{label}:{number} holds a blocked word (blocklist entry {words[0]})")
+        if 0 in left:
             findings.append(f"{label}:{number} holds a personal path")
     return findings
 
 
-def scan_bytes(label, data, blocklist):
+def scan_bytes(label, data, blocklist, allowed=frozenset()):
     """Return the findings in a file's bytes; a binary file has none."""
     text = decode(data[:BIGGEST])
-    return [] if text is None else scan_text(label, text, blocklist)
+    return [] if text is None else scan_text(label, text, blocklist, allowed)
 
 
 def forbidden_name(path):
@@ -199,7 +275,7 @@ def _names(raw):
     return [p.decode("utf-8", "replace") for p in raw.split(b"\0") if p]
 
 
-def _file_findings(path, data, blocklist, pictures, noted):
+def _file_findings(path, data, blocklist, pictures, noted, allow=()):
     """Return the findings for one file path and its bytes."""
     found = []
     why = forbidden_name(path)
@@ -213,21 +289,21 @@ def _file_findings(path, data, blocklist, pictures, noted):
         elif path.replace("\\", "/").lower() not in pictures:
             found.append(f"{path} is a picture that is not on the reviewed list")
         return found
-    return found + scan_bytes(path, data, blocklist)
+    return found + scan_bytes(path, data, blocklist, _allowed_in(path, allow))
 
 
-def check_staged(repo, blocklist, pictures=None):
+def check_staged(repo, blocklist, pictures=None, allow=()):
     """Return the findings in the staged copy of each file about to be committed."""
     names = _names(_git(repo, "diff", "--cached", "--name-only", "--diff-filter=ACMR", "-z"))
     found, noted = [], []
     for path in names:
         data = _git(repo, "show", ":" + path)
-        found += _file_findings(path, data, blocklist, pictures, noted)
+        found += _file_findings(path, data, blocklist, pictures, noted, allow)
     return found
 
 
 def check_message(text, blocklist):
-    """Return the findings in a commit message."""
+    """Return the findings in a commit message (the allow file never counts here)."""
     found = scan_text("message", text, blocklist)
     return [f.replace("message:", "commit message line ") for f in found]
 
@@ -243,7 +319,7 @@ def check_identity(repo):
     return found
 
 
-def check_push(repo, ref_lines, blocklist, pictures=None):
+def check_push(repo, ref_lines, blocklist, pictures=None, allow=()):
     """Return the findings in every commit the push would send."""
     found = []
     for line in ref_lines:
@@ -254,11 +330,11 @@ def check_push(repo, ref_lines, blocklist, pictures=None):
         span = ["--not", "--remotes"] if remote == ZERO else [f"^{remote}"]
         shas = _git(repo, "rev-list", local, *span).decode().split()
         for sha in shas:
-            found += _commit_findings(repo, sha, blocklist, pictures)
+            found += _commit_findings(repo, sha, blocklist, pictures, allow)
     return found
 
 
-def _commit_findings(repo, sha, blocklist, pictures):
+def _commit_findings(repo, sha, blocklist, pictures, allow=()):
     """Return the findings for one outgoing commit: message, addresses, files."""
     short = sha[:8]
     shown = _git(repo, "log", "-1", "--format=%ae%x00%ce%x00%B", sha).decode("utf-8", "replace")
@@ -274,7 +350,7 @@ def _commit_findings(repo, sha, blocklist, pictures):
     noted = []
     for path in _names(changed):
         data = _git(repo, "show", f"{sha}:{path}")
-        got = _file_findings(path, data, blocklist, pictures, noted)
+        got = _file_findings(path, data, blocklist, pictures, noted, allow)
         found += [f"commit {short}: {f}" for f in got]
     return found
 
@@ -309,6 +385,13 @@ def _words():
     return words, [f"blocked-words file line {n} is not a valid pattern: skipped" for n in bad]
 
 
+def _allowed():
+    """Return (entries, notes): the allow file, and a note for each line that is not valid."""
+    bad = []
+    entries = load_allow(ALLOWLIST, bad)
+    return entries, [f"allow file line {n} is not valid: skipped" for n in bad]
+
+
 def _pictures():
     given = os.environ.get("LEAK_GUARD_PICTURES")
     return load_pictures(given) if given else None
@@ -317,17 +400,19 @@ def _pictures():
 def _run(argv, repo, stdin):
     """Return (findings, what) for the named check."""
     words, notes = _words()
+    allow, allow_notes = _allowed()
+    notes = notes + allow_notes
     pictures = _pictures()
     command = argv[0] if argv else ""
     if command == "pre-commit":
-        return notes + check_staged(repo, words, pictures), "commit"
+        return notes + check_staged(repo, words, pictures, allow), "commit"
     if command == "commit-msg":
         message = Path(argv[1]).read_text(encoding="utf-8", errors="replace")
         lines = [ln for ln in message.splitlines() if not ln.startswith("#")]
         return check_message("\n".join(lines), words) + check_identity(repo), "commit"
     if command == "pre-push":
         refs = [ln for ln in stdin if ln.strip()]
-        return notes + check_push(repo, refs, words, pictures), "push"
+        return notes + check_push(repo, refs, words, pictures, allow), "push"
     raise ValueError("usage: leak_guard.py pre-commit | commit-msg <file> | pre-push | install")
 
 

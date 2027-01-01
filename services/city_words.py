@@ -19,18 +19,77 @@ class Words(NamedTuple):
     traffic: tuple = ()
 
 
+def _unless_ready(word, event, ready, purpose, trouble):
+    """The pattern of a bare `word` (emergency), quiet only in a headline about getting ready.
+
+    Such a headline is one plain sentence (no comma, colon or the like), tells of new gear or staff
+    (`ready`) and what it is for (`purpose`), has no sign of `trouble`, and never uses the word for
+    one emergency (`event`), only in general, as in "emergency services". In doubt: an alert.
+    """
+    return (rf"(?s:^(?!(?=[^,:;.!?–—]*[.!]?\s*$)(?=.*{ready})(?=.*{purpose})"
+            rf"(?!.*{trouble})(?!.*{event})).*{word})")
+
+
+_GEAR_EN = (r"(?:vehicles?|trucks?|engines?|ambulances?|equipment|gear|boats?|helicopters?"
+            r"|motorcycles?|stations?)")
+_EMERGENCY_EN = _unless_ready(
+    r"\bemergency\b",
+    event=r"\bemergency\b(?!\s+(?:response|services?|care|equipment|gear|vehicles?|rooms?|units?"
+          r"|departments?|cent(?:er|re)s?|staff|capacity)\b)",
+    ready=r"\b(?:(?:new|donat\w+|deliver\w*|receiv\w+|inaugurat\w+|acquir\w+|buys?|bought"
+          rf"|purchas\w+|unveil\w*)\s+(?:[\w-]+\s+){{0,3}}{_GEAR_EN}"
+          r"|(?:new|train\w*|hir(?:es?|ed|ing))\s+(?:[\w-]+\s+){0,3}(?:firefighters?|paramedics?"
+          r"|nurses?|doctors?|staff))\b",
+    purpose=r"\b(?:(?:strengthen|improv|boost|reinforc|enhanc|upgrad|expand|moderni[sz])\w*\s+"
+            rf"(?:[\w-]+\s+){{0,3}}emergency|{_GEAR_EN}\s+for\s+(?:the\s+)?emergency"
+            r"|inaugurat\w+|donat\w+)\b",
+    trouble=r"\b(?:after|amid|as|during|while|because|due|dead|deaths?|die[sd]?|kill\w*|injur\w+"
+            r"|wound\w*|hurt|victims?|explo\w+|blasts?|burn\w*|blaze|smoke|flood\w*|storms?"
+            r"|hurricanes?|wildfires?|landslides?|mudslides?|cholera|dengue|hit|declar\w*"
+            r"|crash\w*|collid\w*|overturn\w*"
+            r"|collaps\w*|leak\w*|spill\w*|missing|trapped|rescued|stranded|evacu\w*|outbreak"
+            r"|battl\w+|attack\w*|shooting|threat\w*|sink\w*|sank|calls?|called|rush\w*|sent"
+            r"|disasters?|calamity|warn\w*|alerts?|respond\w*|deploy\w*|arriv\w*|rains?|rainfall"
+            r"|rivers?|ris(?:es?|ing)|drought|heat\w*|winds?|waves?|quakes?|crisis"
+            r"|fires?(?!\s+(?:trucks?|engines?|departments?|stations?|services?|brigades?|boats?"
+            r"|vehicles?|equipment)\b))\b")
+_EMERGENCY_ES = _unless_ready(
+    "emergencia",
+    event=r"(?<!\bde )emergencia(?!s)",
+    ready=r"\b(?:(?:nuev[oa]s?|modern[oa]s?|entreg\w+|don(?:a|an|ó|aron|ad[oa]s?)|recib\w+"
+          r"|inaugur\w+|ad(?:quier|quir)\w+|compr(?:a|an|ó|aron)|estren\w+)\s+(?:[\w-]+\s+){0,3}"
+          r"(?:vehículos?|cami(?:ón|ones)|máquinas?|maquinaria|carros?|ambulancias?|equipos?"
+          r"|equipamiento|lanchas?|motos?|motocicletas?|helicópteros?|estaci(?:ón|ones))"
+          r"|(?:nuev[oa]s?|capacit\w+|entren\w+)\s+(?:[\w-]+\s+){0,3}(?:bomber[oa]s?|socorristas?"
+          r"|paramédicos?|personal))\b",
+    purpose=r"\b(?:(?:fortalec|mejor|refuerz|reforz|moderniz|amplí|ampli)\w*\s+"
+            r"(?:[\w-]+\s+){0,3}emergencias?"
+            r"|para\s+(?:atender|responder|la\s+atención|mejorar|fortalecer|reforzar)\s+"
+            r"(?:[\w-]+\s+){0,4}emergencias?|inaugur\w+)\b",
+    trouble=r"\b(?:tras|luego\s+de|después\s+de|por|ante|durante|mientras|debido|mur\w+|muer\w+"
+            r"|fallec\w*|herid\w*|lesionad\w*|víctimas?|explo(?:sión|siones|siv\w+|t\w+)|arde\w*"
+            r"|fuego|humo|quema\w*|incendios?|declar\w*|estado\s+de|zona\s+de|situación\s+de"
+            r"|caso\s+de|calamidad\w*|colaps\w*|derrumb\w*|deslizamientos?|vendaval\w*|huracanes"
+            r"|fugas?|derrame\w*|desaparecid\w*|atrapad\w*|rescatad\w*|cho(?:ca|can|có"
+            r"|caron|ques?)"
+            r"|volc\w+|balacera|accidente\w*|brotes?|ataque\w*|inund\w*|damnificad\w*|afectad\w*"
+            r"|evacu\w*|desastre\w*|tragedia|llamad\w*|alertas?|desplieg\w*|despleg\w*|lluvias?"
+            r"|aguaceros?|r[ií]os?|crecientes?|crecidas?|sequías?|calor|vientos?|oleaje|crisis"
+            r"|anegad\w*|aislad\w*|incomunicad\w*|bloquead\w*|intoxicad\w*|ahogad\w*|dengue)\b")
+
 ROWS = {
     "en": Words(
         alert=(r"\b(?:water|power)\s+(?:outage|cut|shut-?off)s?\b", r"\bblackout\b",
                r"\bboil[- ]water\b", r"\bflood(?:s|ing)?\b", r"\bflash\s+flood",
                r"\bhurricane\b", r"\btornado\b", r"\btyphoon\b", r"\bcyclone\b",
                r"\bearthquake\b", r"\bwildfire\b", r"\bevacuat\w*", r"\bcurfew\b",
-               r"\bstate\s+of\s+emergency\b", r"\bemergency\b",
+               r"\bstate\s+of\s+emergency\b", _EMERGENCY_EN,
                r"\b(?:storm|weather|red|amber)\s+(?:warning|alert)\b", r"\blandslide\b"),
         # "exercise caution" is advice in a real alert, not a practice
         drill=(r"\bdrills?\b",
                r"\bexercise\b(?!\s+(?:(?:the|all|every|due|utmost|extreme|extra|great|greater|more"
-               r"|increased|heightened|high|maximum|proper|reasonable|particular|special|a|degree|of)"
+               r"|increased|heightened|high|maximum|proper|reasonable|particular|special|a"
+               r"|degree|of)"
                r"\s+){0,5}"
                r"(?:caution|care|vigilance|restraint|patience|prudence|judge?ment"
                r"|common\s+sense)\b)"),
@@ -38,7 +97,7 @@ ROWS = {
     "es": Words(
         alert=(r"cortes?\s+de\s+agua", r"sin\s+agua\b", r"cortes?\s+de\s+luz", "apagón",
                r"sin\s+energía", r"sin\s+luz\b", "derrumbe", "colapso",
-               "inundaci(?:ón|ones)", "emergencia", r"alerta\s+(?:roja|naranja|amarilla)",
+               "inundaci(?:ón|ones)", _EMERGENCY_ES, r"alerta\s+(?:roja|naranja|amarilla)",
                "huracán", "tormenta", "ciclón", r"toque\s+de\s+queda", "evacuación",
                r"alerta\s+de\s+seguridad",
                r"\bterremotos?\b(?!\s+(?:polític|financier))", r"\bsismos?\b",

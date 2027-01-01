@@ -7,7 +7,7 @@ Purpose: how City's Tasks card is fed by her real tasks. Owner: the owner. Versi
 - Tick, pencil, x, Undo and Add go to her `POST /api/tasks/toggle`, `/edit`, `/delete`, `/restore`, `/add`. The card is redrawn from her answer, and from every list she sends. The Add box and an open edit box stay through that redraw, with their words, focus and caret; an edit box follows its task when the task moves, and closes with "That task is no longer in Tasks.md." when the task has left the list. If a change fails, her words show on the card's note line.
 - Only the list scrolls. The Undo bar, the foot note and the Add box stand under it, in that order, so all three stay in sight. Undo is outside the list, so the bridge listens to its button by itself.
 - The Add box sends an id of its own with each Add (header `Idempotency-Key`, 32 characters 0-9 and a-f). When an Add gets no yes, the same words sent again carry the same id, and her server writes them once. Other words, or the same words after a yes or after that task has left the list, get a new id. Her server remembers the last 200 ids until it restarts.
-- City's typed "add a task" goes to `/api/tasks/add`, without an id.
+- City's typed "add a task" goes to `/api/tasks/add` too, with an id by the same rule.
 - When she sends a changed list, Tasks blinks. Our own changes do not make it blink.
 
 ## What the integration did (done)

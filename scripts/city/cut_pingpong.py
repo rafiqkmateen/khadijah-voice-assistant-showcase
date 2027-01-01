@@ -1,6 +1,6 @@
 # Makes a night clip of The City from one of the owner's own cuts as a there-and-back loop (Market
 # Research night, 2026-11-15). Why there-and-back: the shot moves one way only (the drone sinks and
-# pushes toward the tall tower, so the near towers slide against the bay behind them), so no
+# pushes toward the Pandora tower, so the near towers slide against the bay behind them), so no
 # later moment ever matches an earlier one and any dissolve at the wrap doubles the picture (a
 # ghost). Needs market_stab.npy (the camera path, made by stab.py) next to it.
 # Played forward and then backward, the loop wraps on the very picture it started from: nothing is
@@ -29,8 +29,8 @@ import numpy as np
 from frame_count import count_frames
 
 FF = (
-    r"C:\Users\you\AppData\Local\Microsoft\WinGet\Packages"
-    r"\Gyan.FFmpeg_Microsoft.Winget.Source_8wekyb3d8bbwe\ffmpeg-9.0.2-full_build\bin\ffmpeg.exe"
+    os.path.expanduser(r"~\AppData\Local\Microsoft\WinGet\Packages")
+    + r"\Gyan.FFmpeg_Microsoft.Winget.Source_8wekyb3d8bbwe\ffmpeg-9.0.2-full_build\bin\ffmpeg.exe"
 )
 FP = FF.replace("ffmpeg.exe", "ffprobe.exe")
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -41,7 +41,7 @@ CFG = {
     # turn path: camera path file (stab.py) whose vertical shift the window follows; anchor: the
     # point (picture-p0 px) kept at strip row 'row'
     "research": dict(
-        src=r"C:\Users\you\Media to work on\market.mp4",
+        src=os.path.expanduser(r"~\Media to work on\market.mp4"),
         off=0,
         p0=0,
         p1=176,
@@ -49,15 +49,15 @@ CFG = {
         path="market_stab.npy",
         anchor=(1930, 1190),
         row=930,
-        how="his harbor cut (the tall tower), the 5.9 s before the camera tilts up, one "
+        how="his Panama cut (the Pandora tower), the 5.9 s before the camera tilts up, one "
         "copy of each picture, real speed; played forward then back with eased turns, "
         "so the wrap lands on the same picture (no dissolve); full-size window that "
         "rides up and down with the tower",
     ),
-    # Drone night (CL-187, 2026-11-16): all 24 s of Circle.mp4 at real speed, there and back.
+    # Drone night (CL-187, the owner 2026-11-16): 24 s of Circle.mp4, real speed, there and back.
     # keys: (seconds of his film, window top row in source px); the window only moves up and down.
     "drone-night": dict(
-        src=r"C:\Users\you\Media to work on\Circle.mp4",
+        src=os.path.expanduser(r"~\Media to work on\Circle.mp4"),
         off=0,
         p0=0,
         p1=719,

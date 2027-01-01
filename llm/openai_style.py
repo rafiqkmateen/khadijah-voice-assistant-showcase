@@ -50,6 +50,8 @@ BY_ID = {a.id: a for a in AIS}
 NAMES = {a.id: a.name for a in AIS}
 MODELS = {a.id: a.model for a in AIS}
 PRICES = {a.model: a.price for a in AIS}
+# every AI she can be switched to, by the name she says: Claude's three and Gemini, then these four
+SWITCH_NAMES = ("Haiku", "Sonnet", "Opus", "Gemini", *NAMES.values())
 
 REPLY_TIMEOUT = 90.0  # seconds: twice llm/client.py's, because these models think before answering
 

@@ -172,13 +172,16 @@ def read_saved(tool=None, now=None):
 
 
 def _run(runner, tool, args):
-    """Run one command; its exit code, or None when the program would not start."""
+    """Run one command; its exit code and {}, or None and what to tell the card when the program
+    would not start."""
     try:
         code, _ = (runner or network_doctor_tool.run_tool)(tool, args)
     except (OSError, subprocess.SubprocessError) as e:
         log.warning("Network Doctor did not run: %s", e)
-        return None
-    return code
+        if network_doctor_tool.was_blocked(e):
+            return None, {"note": network_doctor_tool.BLOCKED_NOTE, "blocked": True}
+        return None, {"note": NOT_RUN}
+    return code, {}
 
 
 def _look(tool, runner, now):
@@ -186,17 +189,17 @@ def _look(tool, runner, now):
 
     Exit 1 means no new saved answer (the look failed or the file was not written), never
     "nothing red": the saved list stays the answer."""
-    code = _run(runner, tool, DEVICES_ARGS)
+    code, failed = _run(runner, tool, DEVICES_ARGS)
     if code == 0:
         answer = read_saved(tool, now=now)
         answer["new"] = True
         return answer
     answer = read_saved(tool, now=now)
     answer["new"] = False
-    if answer.get("ok"):
-        answer["note"] = NO_NEW_LIST if code is not None else NOT_RUN
-    elif code is None:
-        answer["note"] = NOT_RUN
+    if failed:
+        answer.update(failed)
+    elif answer.get("ok"):
+        answer["note"] = NO_NEW_LIST
     return answer
 
 
@@ -232,7 +235,7 @@ def trust(mac, name, runner=None, now=None):
     cleaned = clean_name(name)
     if cleaned:
         args.append(cleaned)
-    code = _run(runner, tool, args)
+    code, failed = _run(runner, tool, args)
     if code != 0:
-        return _note(NOT_SAVED if code is not None else NOT_RUN)
+        return {**_note(NOT_SAVED), **failed}
     return _look(tool, runner, now)

@@ -18,7 +18,7 @@ from packaging.utils import canonicalize_name
 
 import settings
 from services import patch_notice, patch_versions
-from util.jsonfile import read_json, write_json
+from util.jsonfile import read_json, write_atomic, write_json
 
 log = logging.getLogger("assistant.patch_check")
 
@@ -300,12 +300,8 @@ def write_saved_list(path, frozen):
     that says how many packages it holds, so a list cut short can be told from a whole one
     (CL-125)."""
     lines = [ln.strip() for ln in frozen.splitlines() if ln.strip() and not ln.startswith("#")]
-    tmp = path + ".tmp"
-    with open(tmp, "w", encoding="utf-8", newline="") as f:
-        f.write("\n".join(lines + [SAVED_LIST_END.format(len(lines))]) + "\n")
-        f.flush()
-        os.fsync(f.fileno())
-    os.replace(tmp, path)
+    text = "\n".join(lines + [SAVED_LIST_END.format(len(lines))]) + "\n"
+    write_atomic(path, text, encoding="utf-8", newline="")
 
 
 def read_saved_list(path):

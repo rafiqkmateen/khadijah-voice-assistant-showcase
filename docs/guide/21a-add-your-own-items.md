@@ -1,7 +1,7 @@
 # Add your own items
 
 Purpose: show you how to add your own item to your assistant's screen: a link of your own, or a card from your own tools folder.
-Owner: the owner. Version 0.3.4 (0.3.4: what a click says when a link cannot be opened, and how to put it right, 2026-12-27; 0.3.3: links Settings cannot show stay when you save, and where the settings file is, 2026-12-26; 0.3.2: joining marks in an address, an address your browser cannot read, and a name made only of signs, 2026-12-25; 0.3.1: how many letters of a badge fit its chip, 2026-12-26; 0.3.0: the screen draws your links and sections, and what shows a section is brought up to date, 2026-12-22; 0.2.0: the financial card example, 2026-12-21; 0.1.0: first written, not yet agreed, 2026-12-20). Date: 2026-12-27.
+Owner: the owner. Version 0.4.0 (0.4.0: taking a link out on a Settings page that has no boxes to add one, 2026-12-30; 0.3.4: what a click says when a link cannot be opened, and how to put it right, 2026-12-27; 0.3.3: links Settings cannot show stay when you save, and where the settings file is, 2026-12-26; 0.3.2: joining marks in an address, an address your browser cannot read, and a name made only of signs, 2026-12-25; 0.3.1: how many letters of a badge fit its chip, 2026-12-26; 0.3.0: the screen draws your links and sections, and what shows a section is brought up to date, 2026-12-22; 0.2.0: the financial card example, 2026-12-21; 0.1.0: first written, not yet agreed, 2026-12-20). Date: 2026-12-30.
 
 You can add two kinds of item of your own. A link is a name and a web address. A card comes from a small tool you keep in your own folder. A card can start a script of yours and show what it prints.
 
@@ -39,7 +39,7 @@ To make a section of your own:
 
 The name cannot be one a section already has. A section of your own with no link in it is not saved.
 
-**In this version:** the same boxes are on Settings, where you can add and remove links and then save. On a Settings page that shows your picks greyed out, links cannot be changed: use Setup. Your links are on the screen the next time the page loads: each in its section, after the program's own items, and your own sections after the others. Click a link and its page opens in a new browser tab. If the address of a link cannot be opened, a click says so. Remove the link on Settings, under **What it does**, and add it again with the right address. If Settings does not show it, correct it in the settings file.
+**In this version:** the same boxes are on Settings, where you can add and remove links and then save. A Settings page with no boxes for adding a link can only take links out: press **Remove** beside the link, then save. To add one there, use Setup. Your links are on the screen the next time the page loads: each in its section, after the program's own items, and your own sections after the others. Click a link and its page opens in a new browser tab. If the address of a link cannot be opened, a click says so. Remove the link on Settings, under **What it does**, and add it again with the right address. If Settings does not show it, correct it in the settings file.
 
 **Links you wrote in the settings file yourself:** saving takes out only the links you removed on the page. Settings cannot show some links, for example http://localhost:8123, whose site name has no dot. Such a link stays in the file as you wrote it. The last page names it, says why, and says how to take it out.
 

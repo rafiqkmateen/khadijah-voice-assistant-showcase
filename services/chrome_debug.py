@@ -485,6 +485,22 @@ async def connect(playwright, tries=3, delay=1.0):
     raise last
 
 
+@contextlib.asynccontextmanager
+async def new_tab():
+    """Open a new tab in the debug Chrome, closed again on the way out."""
+    from playwright import async_api  # here: plain-Python callers load this module without it
+
+    async with async_api.async_playwright() as pw:
+        browser = await connect(pw)
+        context = browser.contexts[0] if browser.contexts else await browser.new_context()
+        page = await context.new_page()
+        try:
+            yield page
+        finally:
+            with contextlib.suppress(async_api.Error):
+                await page.close()
+
+
 @contextlib.contextmanager
 def in_use():
     """Held around every read that needs the debug Chrome.

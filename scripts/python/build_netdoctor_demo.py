@@ -3,7 +3,7 @@ r"""Join the plain Network Doctor demo takes into the three finished files.
 Purpose: cut the page take and the terminal take, show the speed-test wait sped up (--wait-speed),
 hold each answer long enough to read, put the opening and closing cards and the captions on,
 drop all sound, and write the 4K, 1080p and small copies.
-Owner: maintainer. Version 0.4.0 (0.4.0: --fix cuts in the fix list take, 2026-11-18; 0.3.0: the
+Owner: the owner. Version 0.4.0 (0.4.0: --fix cuts in the fix list take, 2026-11-18; 0.3.0: the
 wait speed is a setting, 8 times for the 48-second cut, and the label follows it, his go
 2026-11-18; 0.2.0: the wait is shown at double speed and labelled, the answers are held
 longer, after the auditor's look at the frames; 0.1.0: first version, 2026-11-18).
@@ -106,7 +106,10 @@ def main() -> int:
     cap2 = text("It answers first, then shows the numbers.", 72, "h-260", box=True)
     cap3 = text("The same answer in a terminal. On Windows, Mac and Linux.", 72, "h-260", box=True)
     shown = "double speed" if a.wait_speed == 2 else "%g times speed" % a.wait_speed
-    note = text("The speed test takes about 35 seconds. Shown at %s." % shown, 52, "h-420")
+    waited = a.result - a.click
+    note = text(
+        "The speed test takes about %.0f seconds. Shown at %s." % (waited, shown), 52, "h-420"
+    )
     fix_inputs: list[str] = []
     fix_graph = ""
     fix_labels = ""
@@ -120,7 +123,10 @@ def main() -> int:
             box=True,
         )
         note2 = text(
-            "Reading the settings takes about 13 seconds. Shown at %s." % shown, 52, "h-420"
+            "Reading the settings takes about %.0f seconds. Shown at %s."
+            % (fresult - fstart, shown),
+            52,
+            "h-420",
         )
         fix_inputs = segment(fpath, fstart, fresult) + segment(fpath, fresult, fend)
         fix_graph = (

@@ -1,4 +1,5 @@
-"""The Calendar screen's routes: one month of events, and create, change and delete an event on Google Calendar."""
+"""The Calendar screen's routes: one month of events, create, change and delete an event on Google
+Calendar, and a brief on one event."""
 
 import asyncio
 import logging
@@ -6,8 +7,9 @@ import logging
 from fastapi import APIRouter, Request
 from fastapi.responses import JSONResponse, Response
 
-from routes.schemas import CalDelete, CalEvent
+from routes.schemas import CalBrief, CalDelete, CalEvent
 from routes.security import same_origin_local
+from services import event_brief
 from services import google_calendar as gcal
 from services.calendar_agenda import calendar_timezone, get_month_events, invalidate_cache
 from services.tasks import get_month_agenda, refresh_tasks
@@ -18,6 +20,8 @@ log = logging.getLogger("assistant.calendar")
 router = APIRouter()
 # One change at a time, in the order they came: a change that the page gave up on still runs here, and would else land after the next one.
 _one_at_a_time = asyncio.Lock()
+# The status of a CalendarError -> the status of the answer; any other becomes 502.
+_CODES = {404: 404, 410: 404, 403: 403, 409: 409, 0: 503, 429: 503, 503: 503}
 
 
 def _no(status, note):
@@ -75,8 +79,7 @@ async def _change(label, fn, *args):
         return _no(400, str(e))
     except gcal.CalendarError as e:
         print(f"  Calendar event not {label}: status {e.status}", flush=True)
-        codes = {404: 404, 410: 404, 403: 403, 409: 409, 0: 503, 429: 503, 503: 503}
-        return _no(codes.get(e.status, 502), e.note)
+        return _no(_CODES.get(e.status, 502), e.note)
     except RuntimeError:
         return _no(500, "config.json could not be read")
     print(f"  Calendar event {label}", flush=True)
@@ -106,3 +109,21 @@ async def calendar_delete(request: Request, body: CalDelete):
     if not same_origin_local(request):
         return Response(status_code=403)
     return await _change("deleted", gcal.delete_event, body.id)
+
+
+@router.post("/api/calendar/event/brief")
+async def calendar_brief(request: Request, body: CalBrief):
+    """Give a short text by the AI on the event named by `id`, with what was sent to the AI.
+
+    It only reads, so it takes no lock and rebuilds no list."""
+    if not same_origin_local(request):
+        return Response(status_code=403)
+    try:
+        return await event_brief.brief(body.id)
+    except gcal.CalendarInputError as e:
+        return _no(400, str(e))
+    except gcal.CalendarError as e:
+        print(f"  Calendar event not read: status {e.status}", flush=True)
+        return _no(_CODES.get(e.status, 502), e.note)
+    except RuntimeError:
+        return _no(500, "config.json could not be read")

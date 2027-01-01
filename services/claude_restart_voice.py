@@ -18,8 +18,9 @@ def restart_pattern():
     """The words that ask for a restart of Claude, with or without her name in front."""
     address = address_pattern()
     if _compiled["address"] != address:
-        _compiled["address"] = address
+        # The pattern first: another thread that sees the new address must find its pattern there.
         _compiled["restart"] = re.compile(command_lead(address) + _RESTART + COMMAND_TAIL, re.I)
+        _compiled["address"] = address
     return _compiled["restart"]
 
 
@@ -33,6 +34,7 @@ def reply(user_text, now=None):
     if _GO.match(text) and claude_restart.is_armed(now) and go_pending.latest(now) == "restart":
         done = claude_restart.confirm(now)
         if done.get("started"):
-            return "Closing Claude now. It opens again by itself, and I will tell you if it does not."
+            line = "Closing Claude now. It opens again by itself. If not, open it from the Start menu."
+            return f"{done['note']} {line}" if done["note"] else line
         return done.get("message") or claude_restart.QUESTION
     return None

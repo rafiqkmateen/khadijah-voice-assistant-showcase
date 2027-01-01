@@ -1,4 +1,4 @@
-"""Graph-node endpoints: portfolio report per node, debug Chrome status, the Sample Cinema cards, the poster pictures and
+"""Graph-node endpoints: portfolio report per node, debug Chrome status, the cinema cards, the poster pictures and
 the sports card."""
 
 import asyncio
@@ -24,12 +24,13 @@ from market.runner import (
     market_debug_chrome_ready,
     market_script_for,
     missing_script_note,
+    report_reusable,
     run_market_script,
 )
 from market.sanitizer import market_report_or_error
 from routes.security import same_origin_local
 from services.sports import sports_card_data
-from settings import MARKET_CACHE_SECONDS, MARKET_MIN_INTERVAL_SECONDS, PROJECT_ROOT
+from settings import MARKET_MIN_INTERVAL_SECONDS, PROJECT_ROOT
 from util import tool_cards
 
 
@@ -88,7 +89,7 @@ async def graph_query(node_id: str, request: Request):
 
     now = time.time()
     cached = market_cache.get(cache_key)
-    if cached and now - cached[0] < MARKET_CACHE_SECONDS and "data unavailable" not in cached[1]:
+    if report_reusable(cached, now):
         return result(True, cached[1], "cached")
     script_account = None if account == "all" else account
     added = card_runs.script_for(account)  # a tool's own script: card_runs asks for its browser
@@ -141,7 +142,7 @@ async def graph_query(node_id: str, request: Request):
 
 @router.post("/graph/cinema")
 async def graph_cinema(request: Request):
-    """The subtitled Sample Cinema showings still to come (cached; one page read at a time). A POST because a read opens a
+    """The subtitled showings still to come (cached; one page read at a time). A POST because a read opens a
     tab in the debug Chrome: the foreign-origin check in security.py covers every non-GET."""
     if not same_origin_local(request):
         return Response(status_code=403)
@@ -150,7 +151,7 @@ async def graph_cinema(request: Request):
 
 @router.post("/graph/llm-watch")
 async def graph_llm_watch(request: Request):
-    """The Local LLM node's "Check for new items": the latest items of the fixed feed list (cached 15 minutes; one read
+    """The LLM node's "Check for new items": the latest items of the fixed feed list (cached 15 minutes; one read
     at a time). A POST for the same reason as /graph/cinema: the foreign-origin check in security.py covers every non-GET."""
     if not same_origin_local(request):
         return Response(status_code=403)
@@ -171,7 +172,7 @@ async def graph_poster(release_id: str):
 
 @router.post("/graph/coming-soon")
 async def graph_coming_soon(request: Request):
-    """The films coming soon at Sample Cinema, filtered to the chosen genres (cached; one page read at a time). A POST for the
+    """The films coming soon at the cinema, filtered to the chosen genres (cached; one page read at a time). A POST for the
     same reason as /graph/cinema: a read opens tabs in the debug Chrome."""
     if not same_origin_local(request):
         return Response(status_code=403)

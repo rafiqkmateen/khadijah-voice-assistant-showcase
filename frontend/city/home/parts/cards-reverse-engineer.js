@@ -70,9 +70,11 @@ async function openReverseEngineer() {
     input.placeholder = 'Website address, or a program name or path';
     input.setAttribute('aria-label', 'Website, program or app to read');
     const resultBox = el('div');
+    let asked = false; // once Read is pressed, the saved teardown is no longer wanted
     const go = cardButton('Read', async () => {
         const url = input.value.trim();
         if (!url) return;
+        asked = true;
         go.disabled = true;
         resultBox.replaceChildren(el('div', 'card-dim card-loading', `Reading ${url}... a website takes about 30 s, a program up to a few minutes.`));
         try {
@@ -96,8 +98,8 @@ async function openReverseEngineer() {
     const wrap = el('div');
     wrap.append(input, go, resultBox);
     showCard(tk, wrap);
-    const last = await getJSON('/api/rea/last');
-    if (tk === cardToken && last.ok && last.result) {
+    const last = await getJSON('/api/rea/last').catch(() => null); // only a convenience
+    if (tk === cardToken && !asked && last && last.ok && last.result) {
         // a cleaned address may be another page, so it is never left in the box for Read to open
         input.value = last.cleaned ? '' : last.url || '';
         resultBox.replaceChildren(el('div', 'card-txt', `Last teardown: ${last.url}`));
