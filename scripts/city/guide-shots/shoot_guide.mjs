@@ -37,7 +37,7 @@ const k = d => d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0')
 const ev = (id, summary, n, s, e, where) => ({ id, summary, location: where || '', start_date: k(day(n)), end_date: k(day(n)),
   start_time: s || '', end_time: e || '', all_day: !s, editable: false, recurring: false, start_iso: k(day(n)) + (s ? 'T' + s + ':00' : '') });
 const EVENTS = [ev('e1', 'Morning walk, river trail', 0, '08:30', '09:00', 'River park'), ev('e2', 'Lunch with Sam', 0, '13:00', '14:00', 'Central market'),
-  ev('e3', 'Dentist', 1, '09:00', '09:30', 'Rittenhouse Square'), ev('e4', 'Drone registration due', 2), ev('e5', 'Haircut', 3, '11:00', '11:30'),
+  ev('e3', 'Dentist', 1, '09:00', '09:30', 'Town square'), ev('e4', 'Drone registration due', 2), ev('e5', 'Haircut', 3, '11:00', '11:30'),
   ev('e6', 'Pilots game', 4, '19:30', '22:00', 'On TV'), ev('e7', 'Shoot the riverside', 5, '06:30', '08:00'), ev('e8', 'Gym', -1, '18:00', '19:00'),
   ev('e9', 'Flight planning, harbor', 2, '14:00', '15:00'), ev('e10', 'Dinner in the old town', 9, '19:00', '21:00')];
 const CHATS = [['Sam Rivera', 'Still on for lunch tomorrow?'], ['Mariana', 'Good morning! The apartment is ready for your dates.'],

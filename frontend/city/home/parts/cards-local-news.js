@@ -85,7 +85,7 @@ async function openLocalNews() {
             const parts = [w.temp, w.condition, w.humidity && 'humidity ' + w.humidity, w.precip && 'precipitation ' + w.precip];
             box.append(el('div', 'card-txt', 'Weather: ' + parts.filter(Boolean).join(', '))); // what the service left out is not named
         }
-        const rate = d.bullets.find(b => /\bCOP\b/.test(b)) || d.bullets.find(b => /\b1 [A-Z]{3} = [\d.,]+ [A-Z]{3}\b/.test(b)); // any currency
+        const rate = d.bullets.find(b => /\bEUR\b/.test(b)) || d.bullets.find(b => /\b1 [A-Z]{3} = [\d.,]+ [A-Z]{3}\b/.test(b)); // any currency
         if (rate) box.append(el('div', 'card-txt', rate));
         const spark = fxSparkline(d.rate_history);
         if (spark) box.append(spark);
