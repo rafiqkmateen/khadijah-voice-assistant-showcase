@@ -1,7 +1,7 @@
 # Welcome
 
 Purpose: tell you what your assistant is, what it can do today, and what it cannot do yet.
-Owner: the owner. Version 0.7.3 (0.7.3: the IBKR report, 2026-12-30; 0.7.1: the money reports and Reverse Engineer lines brought up to date, 2026-11-26; 0.7.0: your assistant's screen is The City; your assistant's answers are also written; the satellites line is gone; the credit line and a short part on how your assistant works, with two drawings, 2026-11-16; 0.6.0: agreed by the owner, 2026-11-04; "7 AM" is now 0700; 0.5.4: a line reworded, 2026-11-03; 0.5.3: the link to the full list was added 2026-11-03; 0.5.2: 0.2.0 was agreed by the owner, 2026-11-02; the lists of what your assistant can and cannot do were changed after, not yet agreed). Date: 2026-12-30.
+Owner: the owner. Version 0.7.4 (0.7.4: the morning brief and the face brought up to date, 2027-01-01; 0.7.3: the IBKR report, 2026-12-30; 0.7.1: the money reports and Reverse Engineer lines brought up to date, 2026-11-26; 0.7.0: your assistant's screen is The City; your assistant's answers are also written; the satellites line is gone; the credit line and a short part on how your assistant works, with two drawings, 2026-11-16; 0.6.0: agreed by the owner, 2026-11-04; "7 AM" is now 0700; 0.5.4: a line reworded, 2026-11-03; 0.5.3: the link to the full list was added 2026-11-03; 0.5.2: 0.2.0 was agreed by the owner, 2026-11-02; the lists of what your assistant can and cannot do were changed after, not yet agreed). Date: 2027-01-01.
 
 This is your own voice assistant. Your assistant runs on this laptop only. You talk to your assistant or type to it, and it answers in its own voice. Each answer is also written on your assistant's screen.
 
@@ -22,17 +22,16 @@ The full list, with how to start each thing, is in **[What your assistant can do
 - **Show your WhatsApp.** Read messages, reply by typing, see other languages in English, and read voice notes as words. See **WhatsApp**.
 - **Show your money reports.** Read-only reports of Webull Main and Webull Crypto, a report of Interactive Brokers (IBKR), all of them together in Stock Portfolio Status (a copy made by Setup does not read IBKR), and what your assistant's own Claude and Gemini calls cost. Your assistant never trades. You can also ask for your portfolio by voice. See **Webull reports**.
 - **Show the news and the local cards.** Google News, your own city's weather, news and exchange rate, your own sports teams, and what is in theaters and coming soon at your cinema. See their pages in the contents.
-- **Send the morning brief.** It is built to send, at 0700, a WhatsApp message with your day; the automatic send is not yet confirmed. See **Morning brief**.
+- **Send the morning brief.** Each morning at 0700 it sends a WhatsApp message with your day, once WhatsApp is linked and you gave a number for it. If your assistant was off at 0700, it sends the brief when it starts, up to 1100. See **Morning brief**.
 - **Look after the laptop.** The Storage cleaner (only what you tick), Network Doctor's device list, the Bluetooth batteries, the weekly patch check, a look at your screen when you say yes, and Reverse Engineer for websites, programs and apps. See **The machine and creative parts**.
 - **Plan drone missions and edit video.** Plan a flight on a map and save the flight file for the controller. Move the photos and videos into one folder for each mission. DRS Companion is its own app, for editing in DaVinci Resolve Studio: the card opens it. Adobe Premiere Pro, for now, only opens. Each of the three is there only if you chose it at Setup.
-- **Listen and speak.** The listening and speaking parts are built. Your assistant's face in the corner of the screen moves only while it talks. That is your assistant's recorded face video; the separate live mouth that follows each word exactly is off on this laptop for now.
+- **Listen and speak.** The listening and speaking parts are built. Your assistant's face is in the corner of the screen. In a copy made by Setup it is your own photo, or the globe when you gave none. In the full program it is a recorded face video, which moves only while it talks.
 
 ## What your assistant cannot do yet
 
-Every part is built. Some Mission Planner parts have not been tried yet. These are still open:
+Some Mission Planner parts have not been tried yet. This is still open:
 
-- The live mouth that follows each word exactly. It is off on this laptop.
-- The 0700 morning brief arriving by itself. A test message works.
+- The live mouth that follows each word exactly. It is switched off, and a copy made by Setup does not include it.
 
 ## Who can reach your assistant
 

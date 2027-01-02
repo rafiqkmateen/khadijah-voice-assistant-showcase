@@ -1,7 +1,7 @@
 # WhatsApp
 
 Purpose: show you how to connect WhatsApp, read messages, and reply.
-Owner: the owner. Version 0.8.0 (0.8.0: the code page opens in the browser picked at Setup, 2026-12-30; 0.7.7: waiting languages are tried again every 15 seconds or so, 2026-12-26; 0.7.6: a very long file name is cut on the event line, 2026-12-26; 0.7.5: a list that is gone, a leftover file in its place, and one more try at STOP and RESTART, 2026-12-26; 0.7.4: the letter or number must be in the first 40 characters, 2026-12-26; 0.7.3: accents are kept, and how long a contact name may be, 2026-12-25; 0.7.2: what a contact name needs, 2026-12-25; 0.7.1: a full disk has its own words, and languages learned meanwhile are saved once the list can be used, 2026-12-25; 0.7.0: what it means when a name or a language is not saved, and what to do, 2026-12-25; 0.6.2: the pointer to Problems and fixes uses that page's own heading, 2026-12-23; 0.6.1: linking at start brought up to date and out-of-date lines taken out, 2026-11-26; 0.6.0: Linking at start added, 2026-11-16; 0.5.0: WhatsApp is The City's own card: where it opens, 10 chats, the event line, a new picture, 2026-11-16; 0.4.0: agreed by the owner 2026-11-03; 0.3.1: more pictures added 2026-11-02). Date: 2026-12-30.
+Owner: the owner. Version 0.8.2 (0.8.2: the words under a photo, video or document go to the AI too, and where the WhatsApp tick is with a personal folder, 2027-01-01; 0.8.1: which messages go to the AI, and turning WhatsApp on in Settings, 2027-01-01; 0.8.0: the code page opens in the browser picked at Setup, 2026-12-30; 0.7.7: waiting languages are tried again every 15 seconds or so, 2026-12-26; 0.7.6: a very long file name is cut on the event line, 2026-12-26; 0.7.5: a list that is gone, a leftover file in its place, and one more try at STOP and RESTART, 2026-12-26; 0.7.4: the letter or number must be in the first 40 characters, 2026-12-26; 0.7.3: accents are kept, and how long a contact name may be, 2026-12-25; 0.7.2: what a contact name needs, 2026-12-25; 0.7.1: a full disk has its own words, and languages learned meanwhile are saved once the list can be used, 2026-12-25; 0.7.0: what it means when a name or a language is not saved, and what to do, 2026-12-25; 0.6.2: the pointer to Problems and fixes uses that page's own heading, 2026-12-23; 0.6.1: linking at start brought up to date and out-of-date lines taken out, 2026-11-26; 0.6.0: Linking at start added, 2026-11-16; 0.5.0: WhatsApp is The City's own card: where it opens, 10 chats, the event line, a new picture, 2026-11-16; 0.4.0: agreed by the owner 2026-11-03; 0.3.1: more pictures added 2026-11-02). Date: 2027-01-01.
 
 Your assistant shows your WhatsApp chats on one card. You read each message there and type your replies there. Your assistant never answers a message for you.
 
@@ -9,8 +9,8 @@ Your assistant shows your WhatsApp chats on one card. You read each message ther
 
 You do this once.
 
-1. Open `data\config.json` in Notepad. Set `"whatsapp_enabled": true`. Save it.
-2. Restart your assistant.
+1. Click **SETTINGS**, tick **WhatsApp** on the step **What it does** (if you made a personal folder, tick **WhatsApp on** on the step **Connect**), and press **Save** on the last step. Or open your settings file in Notepad (see **Settings you can change**), set `"whatsapp_enabled": true`, and save it.
+2. After a change in the file, restart your assistant. After a Save in Settings it restarts by itself.
 3. Open `http://localhost:8340/wa/pair` in Chrome. A code appears.
 4. On your phone, open WhatsApp. Go to Linked devices, and scan the code.
 
@@ -42,7 +42,7 @@ The WhatsApp card opens beside the menu. On a laptop it reaches near the right e
 - The X at the top of a chat closes it.
 - A reload of the page empties the list. A message that arrived while no page was open is shown when a page connects.
 
-Your assistant does not read a message aloud. The words of a message go to the AI only to be put into English.
+Your assistant does not read a message aloud. Every text message in a one-to-one chat goes to the AI, in English or not: the AI finds out its language and puts it into English. So do the words of a voice note or a sound file that was written out. Your own reply goes to the AI too when it is sent in another language. The words typed under a photo, video or document go too, and with them a document's file name. The name of a file, contact, poll, event or sticker pack goes even on its own if it has a ] in it. The picture, video or document itself never goes, nor does a photo with no words under it, nor a group post. If an Anthropic key is saved, the AI that gets these words is Claude, even when you picked another AI to answer first; without one, it is the AI that answers first.
 
 ## Send a reply
 
@@ -73,7 +73,7 @@ A voice note shows as "[Voice note]" and then the words, in English. Your assist
 - If the words cannot be written, you see only "[Voice note]".
 - A note longer than five minutes, or bigger than about 6 MB, is not written out.
 - The first time, your assistant downloads the listening model. It is about 460 MB.
-- To turn this off, set `"wa_voice_transcribe": false` in `config.json`, and restart your assistant.
+- To turn this off, set `"wa_voice_transcribe": false` in your settings file, and restart your assistant.
 
 ## Rename a contact
 

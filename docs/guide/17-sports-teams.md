@@ -1,7 +1,7 @@
 # Sports teams
 
 Purpose: show you what the sports card shows for the teams you chose, and when a team appears.
-Version 1.1.1 (1.1.1: the card's name, and a card with no teams, 2026-12-30; 1.1.0: the scores come from Highlightly with your own free key, one team in each league, setup 1.0.11).
+Version 1.1.3 (1.1.3: when the card is left out after the typed Setup, 2027-01-01; 1.1.2: what a card with no teams says in a copy made by Setup, 2027-01-01; 1.1.1: the card's name, and a card with no teams, 2026-12-30; 1.1.0: the scores come from Highlightly with your own free key, one team in each league, setup 1.0.11).
 
 The sports card follows the teams you picked at Setup: one team in each league, up to six leagues. The games, scores and tables come from Highlightly, a sports data service, with your own free key from highlightly.net. Its free plan allows 100 requests a day. Setup or Settings adds the key, on the Connect step under Sports Teams; it is kept in Windows' password safe like your other keys and goes only to Highlightly. You can change the teams in Settings.
 
@@ -30,6 +30,6 @@ NFL, MLB, NBA and NHL teams come from a list built into the app, so Setup lists 
 - A live score saved a while ago says when it was saved, so an old score is never shown as live.
 - If one team cannot be read, the others still show, and its block says so.
 - A team picked at an earlier setup, before the scores came from Highlightly, is found again by its name the next time you open the sports question in Settings. One that cannot be found shows a line on the card saying to pick it again in Settings; until then it stays saved.
-- If you picked no teams, the card says so and shows nothing else. A Setup copy hides the card until you pick one.
+- If you picked no teams, the card says so and shows nothing else. In a copy made by Setup, a card you ticked on the setup page stays and tells you what it still needs; after the typed Setup it may be left out until you pick a team.
 
 If the card is empty or shows an error, see **Problems and fixes**.

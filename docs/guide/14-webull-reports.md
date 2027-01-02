@@ -1,11 +1,11 @@
 # Webull reports
 
 Purpose: show you how to read your Webull accounts in the Financial Engines place, and what the IBKR Tracker, Claude Usage and Gemini Usage cards do.
-Owner: the owner. Version 0.13.0 (0.13.0: a report with a part missing is read afresh, 2026-12-30. 0.12.3: the Restart Claude button needs Claude's desktop app and its restart script, not a saved key, 2026-12-24. 0.12.2: Claude Usage and Gemini Usage read the usage pages of Claude and Google and show your plan limits, and Gemini Usage may ask you to sign in, 2026-12-23. 0.12.1: the Restart Claude line says it also needs a saved Anthropic key, 2026-12-20. 0.12.0: no card reads an account page any more: IBKR Tracker is a plain link to Interactive Brokers' Client Portal, Stock Portfolio Status adds up your Webull accounts only, Claude Usage shows your assistant's own use and cost with a button to Claude's page, and the hidden-window sign-in is gone from this page, 2026-11-25; 0.11.0: Gemini Usage, and the Claude place is now called AI, 2026-11-25). Date: 2026-12-30.
+Owner: the owner. Version 0.13.1 (0.13.1: what IBKR Tracker does in a Setup copy, 2027-01-01. 0.13.0: a report with a part missing is read afresh, 2026-12-30. 0.12.3: the Restart Claude button needs Claude's desktop app and its restart script, not a saved key, 2026-12-24. 0.12.2: Claude Usage and Gemini Usage read the usage pages of Claude and Google and show your plan limits, and Gemini Usage may ask you to sign in, 2026-12-23. 0.12.1: the Restart Claude line says it also needs a saved Anthropic key, 2026-12-20. 0.12.0: no card reads an account page any more: IBKR Tracker is a plain link to Interactive Brokers' Client Portal, Stock Portfolio Status adds up your Webull accounts only, Claude Usage shows your assistant's own use and cost with a button to Claude's page, and the hidden-window sign-in is gone from this page, 2026-11-25; 0.11.0: Gemini Usage, and the Claude place is now called AI, 2026-11-25). Date: 2027-01-01.
 
 Two reports read your Webull accounts: **Webull Main** and **Webull Crypto**. A third, **Stock Portfolio Status**, adds both up in one card, with your Interactive Brokers (IBKR) account (not in a copy made by Setup). They only read. Nothing on these screens can buy, sell, change or cancel anything.
 
-**IBKR Tracker** shows a report of your Interactive Brokers (IBKR) account; a copy made by Setup does not read IBKR and shows no figures. **Claude Usage** and **Gemini Usage**, in the AI place, show what your assistant's own calls cost and how much of your plan is used. For the plan they read Claude's and Google's usage pages in a hidden browser, and Gemini Usage may ask you to sign in to Google.
+**IBKR Tracker** shows a report of your Interactive Brokers (IBKR) account; in a copy made by Setup it opens Interactive Brokers' own website instead, and shows no figures. **Claude Usage** and **Gemini Usage**, in the AI place, show what your assistant's own calls cost and how much of your plan is used. For the plan they read Claude's and Google's usage pages in a hidden browser, and Gemini Usage may ask you to sign in to Google.
 
 ## Before you start
 
@@ -36,7 +36,7 @@ Click **Stock Portfolio Status** for today, or say "portfolio status" with a lon
 
 ## IBKR Tracker
 
-Click **IBKR Tracker**. Your assistant asks Claude's website, in a hidden browser, for a summary of your IBKR account and shows the answer in the card. That browser must be signed in to Claude, and Claude must have its Interactive Brokers tools. A report less than 10 minutes old is shown again instead of asking anew. In a copy made by Setup nothing is read from IBKR, and the card shows no figures.
+Click **IBKR Tracker**. Your assistant asks Claude's website, in a hidden browser, for a summary of your IBKR account and shows the answer in the card. That browser must be signed in to Claude, and Claude must have its Interactive Brokers tools. A report less than 10 minutes old is shown again instead of asking anew. In a copy made by Setup the click opens Interactive Brokers' own website (the Client Portal) in a new tab. Nothing is read from IBKR, and no figures are shown.
 
 ## Good to know
 
@@ -72,10 +72,5 @@ Gemini Usage shows what your assistant's own Gemini calls cost, and how much of 
 - **Plan limits:** how much of your Gemini plan is used in the current session (5 hours) and this week, and when each starts again. A number that Google's page did not give reads "not set".
 - **Your assistant's own use:** how many Gemini calls it made, the tokens in and out, and what they cost from its price list, counted from the same day as Claude's (the card shows the date).
 - Two buttons. **Plan limits** opens Google's usage page (in Gemini, **Settings**, then **Usage Limits**) and **API usage** opens the usage page of Google AI Studio, where your API keys are counted. Each opens in a new tab, and only when you press it.
-
-## What is not tried yet
-
-- **Saying "portfolio status for this week".** The spoken check is built and tested, and it has not been tried by voice.
-- **Stock Portfolio Status with both Webull accounts.** The combined card is built from the two Webull reports and, in the full program, the IBKR report (not in a copy made by Setup). It has not been tried on a real pair of accounts.
 
 If a report says "data unavailable", see **Problems and fixes**.

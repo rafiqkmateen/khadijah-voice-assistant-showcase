@@ -3,11 +3,11 @@
 Purpose: show you what the two cinema cards show for the cinema you chose, and what to do when one cannot be read.
 Version 1.1.1 (1.1.1: films already out, and what the key is for, 2026-12-30; 1.1.0: choosing what the cards show, 2026-12-24).
 
-Two cards read the website of the cinema you picked at Setup: **In Theaters** (what is playing there) and **Coming Soon** (films that open soon). Setup lists real cinemas in your city from free map data and lets you pick one, or all of them. Coming Soon also needs the cinema's coming-soon page address, which Setup asks for and you may skip.
+Two cards read the website of the cinema you picked at Setup: **In Theaters** (what is playing there) and **Coming Soon** (films that open soon). Setup lists real cinemas in your city from free map data and lets you pick one, or up to five together. Coming Soon also needs the cinema's coming-soon page address, which Setup asks for and you may skip.
 
 ## In Theaters
 
-1. Click your city's section in the menu. The cinema cards are listed at the right.
+1. Click your city's section in the menu. The cinema cards are listed at the right. In a copy made by Setup, only the cards you ticked are there.
 2. Click **In Theaters**.
 
 **What you should see:** a card headed "In Theaters" with the cinema's name, then today's showings with their times by the cinema's own clock. If nothing plays today, the card shows the next day within a week that has showings. Links go only to the cinema's own website.
@@ -15,9 +15,9 @@ Two cards read the website of the cinema you picked at Setup: **In Theaters** (w
 ## Coming Soon
 
 1. Click your city's section, then **Coming Soon**.
-2. Wait. The first read can take up to two minutes.
+2. Wait. The first read can take up to two and a half minutes.
 
-**What you should see:** the films coming soon, by release date, each with its date and a link to the cinema's film page. A film that is already out stays on the card for as long as the cinema keeps it on its own list; a Setup copy leaves it out.
+**What you should see:** the films coming soon, in the cinema site's own order, each with its date and a link to the cinema's film page. A film that is already out stays on the card for as long as the cinema keeps it on its own list; a Setup copy leaves it out.
 
 ## Choose what the cards show
 

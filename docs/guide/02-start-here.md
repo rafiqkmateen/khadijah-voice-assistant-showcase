@@ -1,7 +1,7 @@
 # Start here
 
 Purpose: walk you from a switched-off laptop program to asking your assistant a question, and then shutting it down.
-Owner: the owner. Version 0.6.0 (0.6.0: your page opens in the browser picked at Setup, and the restart wait, 2026-12-30; 0.5.3: Home is not named after your city, the event line does not show your question, and SETTINGS sits beside RESTART and STOP, 2026-12-23; 0.5.2: an out-of-date line about ports taken out, 2026-11-26; 0.5.1: the restart button reads RESTART and your assistant's name; the picture of the box is unchanged, not yet agreed, 2026-11-16; 0.5.0: written for The City, your assistant's new home screen: the opening title, its written answer line, the event line, the restart steps and new pictures, 2026-11-16; 0.4.0: agreed by the owner, 2026-11-04; Escape now says it stops your assistant's reply, and the restart wait is about ten seconds; 0.2.0 was agreed by the owner, 2026-11-02). Date: 2026-12-30.
+Owner: the owner. Version 0.6.1 (0.6.1: the Desktop and Start menu icons come first, 2027-01-01; 0.6.0: your page opens in the browser picked at Setup, and the restart wait, 2026-12-30; 0.5.3: Home is not named after your city, the event line does not show your question, and SETTINGS sits beside RESTART and STOP, 2026-12-23; 0.5.2: an out-of-date line about ports taken out, 2026-11-26; 0.5.1: the restart button reads RESTART and your assistant's name; the picture of the box is unchanged, not yet agreed, 2026-11-16; 0.5.0: written for The City, your assistant's new home screen: the opening title, its written answer line, the event line, the restart steps and new pictures, 2026-11-16; 0.4.0: agreed by the owner, 2026-11-04; Escape now says it stops your assistant's reply, and the restart wait is about ten seconds; 0.2.0 was agreed by the owner, 2026-11-02). Date: 2027-01-01.
 
 Do these steps in order the first time. It takes about five minutes.
 
@@ -11,8 +11,8 @@ Do these steps in order the first time. It takes about five minutes.
 
 ## 1. Start your assistant
 
-1. Open your assistant's folder, `<your assistant's folder>`.
-2. Double-click `start-assistant.bat`.
+1. In a copy made by Setup, double-click your assistant's icon on the Desktop, or click its name in the Start menu. That is all: go to "What you should see".
+2. With no icon, open your assistant's folder, `<your assistant's folder>`, and double-click `start-assistant.bat`.
 
 A black window may flash up for a few seconds and go down again. That means the start worked. Your assistant's working rooms (the server and the file watcher) run out of sight, so there is nothing to leave open. After a short wait, your assistant's page opens at `http://localhost:8340`, in the browser you picked at Setup, or else in Chrome.
 

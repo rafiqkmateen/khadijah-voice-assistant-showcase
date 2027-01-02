@@ -1,7 +1,7 @@
 # Add your own items
 
 Purpose: show you how to add your own item to your assistant's screen: a link of your own, or a card from your own tools folder.
-Owner: the owner. Version 0.4.0 (0.4.0: taking a link out on a Settings page that has no boxes to add one, 2026-12-30; 0.3.4: what a click says when a link cannot be opened, and how to put it right, 2026-12-27; 0.3.3: links Settings cannot show stay when you save, and where the settings file is, 2026-12-26; 0.3.2: joining marks in an address, an address your browser cannot read, and a name made only of signs, 2026-12-25; 0.3.1: how many letters of a badge fit its chip, 2026-12-26; 0.3.0: the screen draws your links and sections, and what shows a section is brought up to date, 2026-12-22; 0.2.0: the financial card example, 2026-12-21; 0.1.0: first written, not yet agreed, 2026-12-20). Date: 2026-12-30.
+Owner: the owner. Version 0.5.2 (0.5.2: adding a link when you have a personal folder, and city records when you put it back, 2027-01-01; 0.5.1: a link of your own also shows a section, 2027-01-01; 0.5.0: how to take your personal folder out before an update or an uninstall, 2027-01-01; 0.3.4: what a click says when a link cannot be opened, and how to put it right, 2026-12-27; 0.3.3: links Settings cannot show stay when you save, and where the settings file is, 2026-12-26; 0.3.2: joining marks in an address, an address your browser cannot read, and a name made only of signs, 2026-12-25; 0.3.1: how many letters of a badge fit its chip, 2026-12-26; 0.3.0: the screen draws your links and sections, and what shows a section is brought up to date, 2026-12-22; 0.2.0: the financial card example, 2026-12-21; 0.1.0: first written, not yet agreed, 2026-12-20). Date: 2027-01-01.
 
 You can add two kinds of item of your own. A link is a name and a web address. A card comes from a small tool you keep in your own folder. A card can start a script of yours and show what it prints.
 
@@ -9,7 +9,7 @@ This page covers the link first, then the card. Then it says what shows or hides
 
 ## Add a link of your own
 
-You type your own links at Setup, on the step **What it does**. Each section there has two boxes and a button at its bottom.
+You type your own links at Setup, on the step **What it does**. Each ticked section there has two boxes and a button at its bottom.
 
 1. In **Your own node: name**, type the name. A name can be up to 40 letters.
 2. In **Web address it opens**, type the address, for example example.com. An address can be up to 300 letters.
@@ -39,7 +39,7 @@ To make a section of your own:
 
 The name cannot be one a section already has. A section of your own with no link in it is not saved.
 
-**In this version:** the same boxes are on Settings, where you can add and remove links and then save. A Settings page with no boxes for adding a link can only take links out: press **Remove** beside the link, then save. To add one there, use Setup. Your links are on the screen the next time the page loads: each in its section, after the program's own items, and your own sections after the others. Click a link and its page opens in a new browser tab. If the address of a link cannot be opened, a click says so. Remove the link on Settings, under **What it does**, and add it again with the right address. If Settings does not show it, correct it in the settings file.
+**In this version:** the same boxes are on Settings, where you can add and remove links and then save. If you made a personal folder (below), Settings has no boxes for adding a link: at most it lets you take one out. Add or correct a link in the settings file instead. Only a copy made by Setup shows links of your own on its screen. Your links are on the screen the next time the page loads: each in its section, after the program's own items, and your own sections after the others. Click a link and its page opens in a new browser tab. If the address of a link cannot be opened, a click says so. Remove the link on Settings, under **What it does**, and add it again with the right address. If Settings does not show it, or has no boxes for adding a link, correct it in the settings file.
 
 **Links you wrote in the settings file yourself:** saving takes out only the links you removed on the page. Settings cannot show some links, for example http://localhost:8123, whose site name has no dot. Such a link stays in the file as you wrote it. The last page names it, says why, and says how to take it out.
 
@@ -53,6 +53,8 @@ A card of your own needs four things: your personal folder, a tools folder in it
 
 Your personal folder is a folder of your own, outside your assistant's folder. A small switch file in your assistant's folder points to it: personal.json, in the config folder. Without that file there is no personal folder, and no card of your own loads.
 
+**Before you start:** while `personal.json` is there, Setup will not update your assistant and Windows will not uninstall it. Both say that the private folder is on, and nothing is changed. **Take your personal folder out**, below, says how to switch it off and on again.
+
 To set it up, with your assistant stopped:
 
 1. Make the folder, for example D:\My assistant files. Your assistant never makes it.
@@ -65,6 +67,27 @@ To set it up, with your assistant stopped:
 ```
 
 **If it does not start:** open the server log (see **Why a card is not on the page**). A folder that is missing gives "the personal folder is missing". Settings not copied give "the settings are not in your folder yet", with where to copy them.
+
+### Take your personal folder out
+
+Do this before you update or uninstall your assistant. Nothing in your personal folder is deleted. If another tool made the folder for you, or the folder holds a file named `key-store.json`, do not follow these steps: use that tool's own way to take it out.
+
+1. Stop your assistant.
+2. In your assistant's `data` folder, rename `config.json` to `config-before.json`, if it is there. It is an old copy of your settings. If that name is taken, use another.
+3. Copy `config.json` from your personal folder into the `data` folder. These are the settings you use now.
+4. If your personal folder holds a folder named `city-records`, copy it into the `data` folder too.
+5. Move `personal.json` out of your assistant's `config` folder and into your personal folder, so you still have it.
+
+Now update or uninstall. Until you put the folder back, your assistant works without your own cards and tools.
+
+To put it back after an update:
+
+1. Stop your assistant.
+2. In your personal folder, rename `config.json` to `config-before.json`. If that name is taken, use another.
+3. Copy `config.json` from your assistant's `data` folder into your personal folder. It holds any change made since.
+4. If the `data` folder holds a folder named `city-records`, copy it into your personal folder too, over the one there.
+5. Move `personal.json` back into your assistant's `config` folder.
+6. Start your assistant.
 
 ### The tools folder and tools.json
 
@@ -225,7 +248,7 @@ The picture must be a PNG, named by its plain file name in `logo`, and kept in t
 
 Your assistant loads your tools when it starts. So after you add or change a tool, restart your assistant: click the **RESTART** button beside the message bar (its label ends with your assistant's name), then click **OK**. See **Start here**.
 
-**What you should see:** after the restart, **Garden Notes** is in Personal Core. On an assistant made by Setup, Personal Core is there only when you ticked your sports teams; without them, set `section` to a section that is in your menu. Click it. The card says "Reading the garden notes..." and then shows the report.
+**What you should see:** after the restart, **Garden Notes** is in Personal Core. On an assistant made by Setup, Personal Core is there only when you ticked your sports teams or put a link of your own in it; without either, set `section` to a section that is in your menu. Click it. The card says "Reading the garden notes..." and then shows the report.
 
 ### A financial card of your own
 
@@ -331,7 +354,7 @@ Do not paste your password, your key or your account number into the AI tool. If
 
 ## What shows or hides a card
 
-- **Your picks at Setup.** On an assistant made by Setup, every section but your city's is on only when your picks switch it on: at least one of its items ticked at Setup or Settings. Personal Core's one item is your sports teams. After the typed Setup, System Applications is always on. A card of yours never switches a section on. A card in a section that is off is not shown.
+- **Your picks at Setup.** On an assistant made by Setup, every section but your city's is on only when your picks switch it on: at least one of its items ticked at Setup or Settings, or a link of your own in it. Personal Core's one item is your sports teams. After the typed Setup, System Applications is always on. A card of yours never switches a section on. A card in a section that is off is not shown.
 - **Your city's section takes no card of yours on an assistant made by Setup.** A card there is not shown, with no warning. Use another section.
 - **A full section.** On an assistant made by Setup a section shows six items, the program's own and your cards first, then your links. What comes after the sixth is not shown.
 - **Financial Engines switched off.** A money card is hidden while Financial Engines is off. A money card is one in `financial` with an `account`, or one naming a built-in account.

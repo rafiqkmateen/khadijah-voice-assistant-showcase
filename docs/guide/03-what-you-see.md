@@ -1,7 +1,7 @@
 # What you see on the screen
 
 Purpose: name each part of the screen and say what it does, so you always know where to look.
-Owner: the owner. Version 0.13.0 (0.13.0: the smaller words in the menu show on any screen with room, 2026-12-30; 0.12.6: the label NO AI ANSWERING, 2026-12-27; 0.12.5: a link whose address cannot be opened says so, 2026-12-27; 0.12.4: STANDBY also shows just after your assistant stops talking, 2026-12-26; 0.12.3: "Off" beside WhatsApp, the dark chip of a high number and a low battery, and films that stand still under reduce motion, 2026-12-26; 0.12.2: the clock follows the 12-hour choice, and SETTINGS sits beside RESTART and STOP, 2026-12-23; 0.12.1: STANDBY and MIC say what a muted microphone and a lost voice detector show, 2026-12-23; 0.12.0: the screen draws your own links and sections, and every place follows your ticks, 2026-12-22; 0.11.3: System Applications is always in the menu, as the screen shows, 2026-12-20; 0.11.2: the own-links paragraph and the menu table say only what the screen draws today, 2026-12-20; 0.11.1: the own-links paragraph points to Add your own items, 2026-12-20; 0.10.1: the blink and card-closing sentences brought up to date, 2026-11-26; 0.10.0: the Claude place holds Usage and controls, and the red mark in the menu says whose limit it is, 2026-11-25; 0.9.2: the names can be reached with the Tab key, 2026-11-19; 0.9.1: the restart button reads RESTART and your assistant's name; its picture still shows the old label until it is retaken, not yet agreed, 2026-11-16; 0.9.0: your assistant's planet, its second look in the pill, and the G key, 2026-11-16; 0.8.0: rewritten for The City, your assistant's new home screen, with its own pictures, 2026-11-16; 0.7.1: System Subsystems is now called System Applications, the owner's order, 2026-11-15; 0.7.0 and earlier described your assistant's old screen, which is switched off; 0.6.0 was agreed by the owner, 2026-11-04). Date: 2026-12-30.
+Owner: the owner. Version 0.13.2 (0.13.2: where the sample video link stands, 2027-01-01; 0.13.1: the face in both kinds of copy, cards that lack a key, and what turning the microphone off does, 2027-01-01; 0.13.0: the smaller words in the menu show on any screen with room, 2026-12-30; 0.12.6: the label NO AI ANSWERING, 2026-12-27; 0.12.5: a link whose address cannot be opened says so, 2026-12-27; 0.12.4: STANDBY also shows just after your assistant stops talking, 2026-12-26; 0.12.3: "Off" beside WhatsApp, the dark chip of a high number and a low battery, and films that stand still under reduce motion, 2026-12-26; 0.12.2: the clock follows the 12-hour choice, and SETTINGS sits beside RESTART and STOP, 2026-12-23; 0.12.1: STANDBY and MIC say what a muted microphone and a lost voice detector show, 2026-12-23; 0.12.0: the screen draws your own links and sections, and every place follows your ticks, 2026-12-22; 0.11.3: System Applications is always in the menu, as the screen shows, 2026-12-20; 0.11.2: the own-links paragraph and the menu table say only what the screen draws today, 2026-12-20; 0.11.1: the own-links paragraph points to Add your own items, 2026-12-20; 0.10.1: the blink and card-closing sentences brought up to date, 2026-11-26; 0.10.0: the Claude place holds Usage and controls, and the red mark in the menu says whose limit it is, 2026-11-25; 0.9.2: the names can be reached with the Tab key, 2026-11-19; 0.9.1: the restart button reads RESTART and your assistant's name; its picture still shows the old label until it is retaken, not yet agreed, 2026-11-16; 0.9.0: your assistant's planet, its second look in the pill, and the G key, 2026-11-16; 0.8.0: rewritten for The City, your assistant's new home screen, with its own pictures, 2026-11-16; 0.7.1: System Subsystems is now called System Applications, the owner's order, 2026-11-15; 0.7.0 and earlier described your assistant's old screen, which is switched off; 0.6.0 was agreed by the owner, 2026-11-04). Date: 2027-01-01.
 
 Your assistant's screen is called **The City**. It is one browser window. A moving picture fills the whole screen: the photo or video picked for each place in Setup, or plain dark when there is none. The picture follows the real time of day: bright by day, darker at dusk, and darkest at night. You never set the light. It changes by itself.
 
@@ -23,7 +23,7 @@ The page always opens on **Home**.
 
 ## Home
 
-Home shows the photo or video picked for it in Setup or Settings, with the name given to it there, never the city (with no name, only the small word Home). With none chosen it is plain dark, with a note to open Settings to put a photo or video behind Home and each place.
+Home shows the photo or video picked for it in Setup or Settings, with the name given to it there, never the city (with no name, only the small word Home). With none chosen it is plain dark, with a note to open Settings to put a photo or video behind Home and each place. In a copy made by Setup, a "Watch the sample video" link always stands beside the word Home.
 
 Every card your assistant has is a name on the picture, with a colored dot. The names sit in groups, one for each place in the menu. Each group has its place's color. The names stay in the same spot while the footage moves. You can also reach a name with the Tab key: press Enter or Space on it to open its card. A name that is faded out, or hidden behind a card or the opening title, is skipped.
 
@@ -37,9 +37,9 @@ If **Claude Usage** or **Gemini Usage** reaches 90 percent of a limit, its own d
 
 ## The places
 
-The menu holds the places you chose at Setup. Each one is one of your assistant's groups of cards, shown on its own loop from your media. When you used the setup page, only the cards you ticked are on your screen, and a place with no card ticked is not in the menu. When you answered the typed Setup instead, each place is on or off as a whole, and System Applications is always in the menu. In both cases a card that lacks its key, program or file is left out. A place holds six cards at most, your assistant's own first.
+The menu holds the places you chose at Setup. Each one is one of your assistant's groups of cards, shown on its own loop from your media. When you used the setup page, only the cards you ticked are on your screen, and a place with no card ticked is not in the menu. When you answered the typed Setup instead, each place is on or off as a whole, and System Applications is always in the menu. After the setup page, a card you ticked stays on your screen, and says what it still needs when it lacks its key, program or file. After the typed Setup, such a card is left out. A place holds six cards at most, your assistant's own first.
 
-Your own links, each a name and a web address, sit in the place you typed them in, after your assistant's own cards, until the place holds six. A link opens its page in a new browser tab. If its address cannot be opened, a line above the message bar says so. A place with a link of yours is in the menu even when none of its cards is ticked. A section of your own is a place too, after the others, and holds only your links; when its name is already taken, a number is put after it. You can also add a card of your own. See [Add your own items](21a-add-your-own-items.md).
+Your own links, each a name and a web address, sit in the place you typed them in, after your assistant's own cards, until the place holds six. Only a copy made by Setup shows them. A link opens its page in a new browser tab. If its address cannot be opened, a line above the message bar says so. A place with a link of yours is in the menu even when none of its cards is ticked. A section of your own is a place too, after the others, and holds only your links; when its name is already taken, a number is put after it. You can also add a card of your own. See [Add your own items](21a-add-your-own-items.md).
 
 | Place | What it holds | When it is in the menu |
 |---|---|---|
@@ -67,7 +67,7 @@ If you leave a place alone for about a minute with no card open, the screen goes
 
 Each place opens your assistant's own cards: Webull, IBKR, Google News, the cinema, your sports teams, the machine parts and the rest. Each one opens in its own place, at the right side of the screen. A wide card, such as a money report, the cinema list or the Great Debate, uses the whole width. The names it covers go away while it is open.
 
-A card stays open for its own time. Most stay 1 minute. The cinema and Network Doctor stay 3 minutes. The Great Debate and Mission Planner stay 5. A money report stays 10. Close a card sooner with its X, or press Escape.
+A card stays open for its own time. Most stay 1 minute. The cinema and Network Doctor stay 3 minutes. The Great Debate and Mission Planner stay 5. A money report stays 10, and so does Reverse Engineer in a copy made by Setup. Close a card sooner with its X, or press Escape.
 
 **Calendar, Tasks and WhatsApp** are The City's own cards. Calendar and WhatsApp fill the screen beside the menu and reach near the right edge. Tasks is a wide list in the middle. See **Tasks and calendar** and **WhatsApp**.
 
@@ -104,9 +104,9 @@ The date and the clock sit at the right end of the strip. The time is four digit
 
 The pill holds your assistant's face, its name, its state and the AI it answers with. It never moves.
 
-- **Your assistant's photo**, if you added one on the Backdrops step of Setup or Settings, fills the circle, centred.
-- **The turning globe** is the circle's other look: a small turning globe in a circle. With a photo added, the circle in the pill, upper right, shows your photo. Press **G** to swap between your photo and the turning globe. It remembers your last choice. With no photo, the circle shows the globe and G does nothing. G does nothing while you are typing.
-- The circle is never empty: with no photo, or a photo that will not load, it shows the turning globe. Add, change or remove the photo on the Backdrops step of Setup or Settings.
+- **The face.** In a copy made by Setup it is your own photo, if you added one on the Backdrops step of Setup or Settings. It fills the circle, centred. In the full program it is a recorded face video, which moves only while your assistant talks.
+- **The turning globe** is the circle's other look. Press **G** to swap between the face and the globe. It remembers your last choice. In a copy made by Setup with no photo, the circle shows the globe and G does nothing. G does nothing while you are typing.
+- The circle is never empty: in a copy made by Setup with no photo, or a photo that will not load, it shows the turning globe. Add, change or remove the photo on the Backdrops step of Setup or Settings.
 - **Your assistant's state** is one word:
   - **STANDBY**: your assistant is not listening. The microphone is off, still opening or muted, or your assistant has only just stopped talking.
   - **LISTENING**: the microphone is on and your assistant is listening.
@@ -128,7 +128,7 @@ The pill holds your assistant's face, its name, its state and the AI it answers 
 The event line sits under the menu. It shows the newest four events, each with its time. For example: "Mic on", "Link lost", "Tasks updated", "Calendar event added", "WhatsApp: reply sent" or "Report opened". It shows what happened. It does not repeat what you said, because the typing bar shows that, and it never shows your assistant's answers.
 
 
-**Narrate** is a small switch on the event line's top row. When it is on, your assistant says one short line when you open a part, for example "Calendar. Four events this month." It is on until you turn it off, and it remembers your choice.
+**Narrate** is a small switch on the event line's top row. When it is on, your assistant says one short line when you open a part from the menu, for example "Calendar. Four events this month." It is on until you turn it off, and it remembers your choice.
 
 ## The message bar (bottom)
 
@@ -157,9 +157,9 @@ Only one page can be live. If you open your assistant's page in a second tab, th
 
 | Key | What it does |
 |---|---|
-| **M** or **Space** | Turns the microphone on or off. It is off every time the page opens. |
+| **M** or **Space** | Turns the microphone on or off. Turning it off also stops your assistant's reply and closes the open card. It is off every time the page opens. |
 | **Escape** | Stops your assistant's spoken reply, and closes the open card. |
-| **G** | With a photo added, swaps the circle between your photo and the turning globe; it remembers your last choice. With no photo, or while you are typing, it does nothing. |
+| **G** | Swaps the circle between the face and the turning globe; it remembers your last choice. In a copy made by Setup with no photo, or while you are typing, it does nothing. |
 | **Up and Down arrows** | Move through the menu. |
 | **Enter** | Opens the part you moved to in the menu. |
 | **Shift+F10**, or a right-click | On a misspelled word in the message box or the WhatsApp reply box: shows spellings and lets you add the word to the dictionary. |

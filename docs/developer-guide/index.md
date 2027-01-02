@@ -3,6 +3,8 @@
 Purpose: the builder's notes on how Khadijah works inside, and the one list of those pages.
 Owner: the owner. Version 0.7.1 (0.7.1: page 18.5 renamed The models, CL-387, 2026-12-24; 0.7.0: page 19.56, recording the demo video, 2026-11-26; 0.6.0: pages 19.10, 19.55 and 22 added and pages 14.4, 20 and 21 extended from the earlier guides, 2026-11-16; 0.5.0: the screen pages describe The City, pages 11.1 and 11.2 added, 2026-11-16; 0.4.5: page 19.65 renamed the health check (every second day) and it says how to take every scheduled task off the laptop, CL-190, 2026-11-15; 0.4.4: page 19.65 the weekly health check added, 2026-11-13; 0.4.3: page 19.64 the reply checker added, 2026-11-07; 0.4.2: page 13.17 the sorter added; 0.4.1: agreed by the owner 2026-11-03; 0.4.0: groups sorted by page number). Date: 2026-12-24.
 
+The tests and planning papers named in these pages are not in this copy.
+
 This guide is for whoever builds and repairs her. It uses file names, settings and tests. The plain pages for using her are in the [Guide](../guide/index.md).
 
 **Page numbers.** These pages keep the numbers they had in the first guide, because other documents and code comments cite them (for example "guide 11.15"). The numbers have gaps because pages for parts that are not built yet are not written.
